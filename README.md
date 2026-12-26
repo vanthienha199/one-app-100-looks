@@ -4,6 +4,10 @@
 
 ![The same to-do app changes its look again and again: a ticket roll, an airmail envelope, an almanac page, a bakery box and 96 more](assets/looks.webp)
 
+The film, 25 seconds:
+
+https://github.com/user-attachments/assets/0e02d1d1-515b-4486-be28-f727dc832cc6
+
 ## Give your app one of these looks
 
 In Claude Code:
