@@ -1,0 +1,100 @@
+/* while-you-were-out: a pink phone message pad. A narrow gummed pad with a heavy black heading, fill-in blanks written in blue pen, and the tasks set out as the pad's two-column grid of printed lines that each end in a tick box. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Covered+By+Your+Grace&display=swap");
+
+:root{
+  --desk:#cfc9b8; --pink:#f6b8c6; --pink-deep:#e99fb1; --ink:#161214; --pen:#1a3aa8; --gum:#7c1f2c;
+  --head:"Archivo Black","Arial Black","Helvetica Neue",Arial,sans-serif; --form:"Helvetica Neue",Helvetica,Arial,sans-serif; --hand:"Covered By Your Grace","Bradley Hand","Segoe Print",cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--desk)}
+body{margin:0;min-height:100vh;padding:26px 14px 46px;color:var(--ink);font:700 12px/1.2 var(--form);
+  background:radial-gradient(rgba(60,50,30,.16) 1px,transparent 1.4px) 0 0/7px 7px,radial-gradient(rgba(255,255,255,.3) 1px,transparent 1.4px) 3px 4px/11px 11px,var(--desk)}
+
+/* the pad: gummed at the top, a stack of sheets under the first one */
+.page{position:relative;max-width:600px;margin:0 auto;padding:0 26px 16px;display:flex;flex-direction:column;background:var(--pink);
+  border-top:20px solid var(--gum);box-shadow:0 3px 0 -1px var(--pink-deep),0 6px 0 -2px var(--pink),0 9px 0 -3px var(--pink-deep),0 12px 0 -4px var(--pink),0 22px 26px rgba(50,40,20,.45)}
+
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"title title" "kicker kicker" "count meter";column-gap:18px;align-items:end}
+.title{grid-area:title;margin:16px 0 0;padding:6px 0 8px;border-top:5px solid var(--ink);border-bottom:5px solid var(--ink);text-align:center;font:400 62px/.95 var(--head);letter-spacing:.01em;text-transform:uppercase}
+/* every header value is a blank filled in by pen, with its printed caption underneath */
+.kicker{grid-area:kicker;margin:10px 0 0;display:grid;grid-template-columns:1fr 1.5fr .8fr;gap:0 14px}
+.kicker span,.count b{display:block;padding:0 6px;border-bottom:1.5px solid var(--ink);font:400 27px/1.15 var(--hand);color:var(--pen);transform-origin:left bottom}
+.kicker span::after{display:block;margin:0 -6px;padding-top:3px;font:700 10px/1 var(--form);letter-spacing:.14em;color:var(--ink);border-top:1.5px solid var(--ink);position:relative;top:1.5px;background:var(--pink)}
+.day::after{content:"DAY"}.date::after{content:"DATE"}.year::after{content:"YEAR"}
+.kicker span{border-bottom:0}
+.count{grid-area:count;margin:10px 0 0;display:grid;grid-template-columns:64px auto auto 64px;gap:0 10px;align-items:end;font:700 12px/1.6 var(--form);letter-spacing:.14em;text-transform:uppercase}
+.count b{text-align:center}
+.count i{font-style:normal}
+/* meter: the last blank, underlined by pen as far as the work has got */
+.meter{grid-area:meter;height:24px;border-bottom:1.5px solid var(--ink)}
+.meter-fill{height:100%;width:calc(var(--part)*100%);transition:width .4s cubic-bezier(.2,.8,.2,1);
+  background:repeat-x 0 60%/26px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 14'%3E%3Cpath d='M0 7c4-8 9-8 13 0s9 8 13 0' fill='none' stroke='%231a3aa8' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+.deco{display:none}
+
+/* filters: three printed options with tick boxes, like URGENT on the pad */
+.filters{order:1;display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border:2.5px solid var(--ink);border-bottom:0}
+.filters button{position:relative;height:40px;padding:0 44px 0 12px;border:0;border-right:1.5px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);text-align:left;font:400 15px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.filters button:last-child{border-right:0}
+.filters button::after,.box{content:"";width:22px;height:22px;border:2px solid var(--ink);background:rgba(255,255,255,.35)}
+.filters button::after{position:absolute;right:10px;top:8px}
+.filters button:hover::after,.check:hover .box{background:#fff}
+.filters button[aria-pressed="true"]::after,.check input:checked+.box{background:rgba(255,255,255,.35) no-repeat center/34px 34px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M5 6c8 7 15 14 24 23M28 4C20 12 12 21 4 30' fill='none' stroke='%231a3aa8' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+
+/* the tick-box grid */
+.sheet{order:2}
+.sheet-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2.5px solid var(--ink);border-bottom-width:1px;border-right-width:1px}
+.task{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:"text check" "meta del";gap:0 6px;align-items:center;min-height:62px;padding:7px 8px 4px 12px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.task:last-child:nth-child(odd){grid-column:1/-1}
+.num{position:absolute;left:3px;top:3px;font:700 8px/1 var(--form);opacity:.01;width:1px;height:1px;overflow:hidden}
+.text{grid-area:text;font:700 13px/1.15 var(--form);letter-spacing:.07em;text-transform:uppercase;overflow-wrap:anywhere}
+.when{grid-area:meta;font:400 23px/1 var(--hand);color:var(--pen)}
+.tag{grid-area:meta;justify-self:end;padding-right:2px;font:400 21px/1 var(--hand);color:var(--pen)}
+.tag::before{content:"\2013  "}
+.task:nth-child(odd) .when{transform:rotate(-2deg)}
+.check{grid-area:check;position:relative;width:34px;height:34px;display:grid;place-items:center}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.check input:focus-visible+.box{outline:3px solid var(--pen);outline-offset:2px}
+.check input:checked+.box{transform:rotate(-4deg)}
+.task[data-done="true"] .text{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:2px}
+.del{grid-area:del;justify-self:center;width:28px;height:24px;padding:0;border:0;background:none;color:var(--ink);font:400 17px/1 var(--form);cursor:pointer}
+.del:hover{color:var(--gum)}
+.empty{margin:0;padding:22px 12px;border:2.5px solid var(--ink);border-top:0;font:400 26px/1.1 var(--hand);color:var(--pen)}
+
+/* message lines: the add form */
+.add{order:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:end;margin-top:12px;padding-bottom:36px;
+  background:repeating-linear-gradient(transparent 0 34.5px,var(--ink) 34.5px 36px)}
+.add label{grid-column:1/-1;height:36px;padding-top:16px;font:400 14px/1 var(--head);letter-spacing:.08em;text-transform:uppercase}
+.add input{width:100%;height:36px;padding:4px 4px 0;border:0;border-radius:0;background:transparent;color:var(--pen);font:400 27px/1 var(--hand)}
+.add input::placeholder{color:#3c2f55;opacity:1}
+.add button{height:32px;min-width:84px;margin-bottom:3px;padding:0 16px;border:0;border-radius:0;background:var(--ink);color:var(--pink);font:400 15px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:transform .15s ease-out,background .15s ease-out}
+.add button:hover{background:var(--gum);color:#fff}
+.add button:active{transform:scale(.96)}
+.add input:focus-visible,.add button:focus-visible,.filters button:focus-visible,.clear:focus-visible,.del:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+
+.foot{order:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:10px;padding-top:10px;border-top:5px solid var(--ink)}
+.clear{height:32px;padding:0 12px;border:2px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:400 13px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .15s ease-out}
+.clear:hover{background:var(--ink);color:var(--pink)}
+.note{margin:0;font:700 10px/1.2 var(--form);letter-spacing:.14em;text-transform:uppercase}
+
+/* a pencil and the handset cord on the desk */
+@media (min-width:1040px){
+  .d4{display:block;position:absolute;left:calc(100% + 70px);top:150px;width:18px;height:430px;border-radius:2px 2px 0 0;transform:rotate(14deg);
+    background:linear-gradient(#d98c9a 0 26px,#b9b6aa 26px 46px,transparent 46px),linear-gradient(90deg,#d49a12,#f5c52c 35%,#f8d75a 50%,#e4ae1a 65%,#c18b0c);box-shadow:6px 8px 8px rgba(50,40,20,.35)}
+  .d4::after{content:"";position:absolute;left:0;top:100%;border:9px solid transparent;border-top:26px solid #e2c08f;border-bottom:0}
+  .d5{display:block;position:absolute;right:calc(100% + 40px);top:330px;width:340px;height:26px;border-radius:13px;transform:rotate(-24deg);
+    background:repeating-linear-gradient(104deg,#1b1b1d 0 6px,#47474b 6px 7px,transparent 7px 12px);filter:drop-shadow(3px 6px 3px rgba(50,40,20,.4))}
+}
+@media (max-width:480px){
+  body{padding:12px 8px 36px}
+  .page{padding:0 12px 14px}
+  .title{font-size:50px;margin-top:12px}
+  .kicker{gap:0 8px}.kicker span{font-size:23px;padding:0 3px}.kicker span::after{margin:0 -3px}
+  .count{grid-template-columns:44px auto auto 44px;gap:0 6px}
+  .top{column-gap:10px}
+  .filters button{padding:0 34px 0 8px;font-size:13px}
+  .filters button::after{right:6px}
+  .list{grid-template-columns:minmax(0,1fr)}
+  .task{min-height:56px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

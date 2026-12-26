@@ -1,0 +1,77 @@
+/* origami: a folding instruction sheet. Each task is a numbered step with a square diagram of its fold, dashed for valley and dot-dash for mountain, and a finished step shows the paper folded over to its coloured side. */
+@import url("https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap");
+:root{--sheet:#fbf8f1;--ink:#1f2430;--mute:#565b68;--red:#b8321f;--paper:#e4573d;--line:#c9c2b2;--font:"Zen Kaku Gothic New","Hiragino Sans",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 16px;color:var(--ink);font:400 15px/1.4 var(--font);background:#56687a}
+.title,.kicker,.count,.note,.empty,.sheet-title,.list{margin:0;padding:0}.list{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1080px;margin:0 auto;background:var(--sheet);padding:32px 40px;box-shadow:0 16px 36px #0006;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:end}
+.top,.sheet,.foot{grid-column:1/-1}
+.top{display:grid;grid-template-columns:auto 1fr auto;column-gap:28px;align-items:end;border-bottom:4px solid var(--ink);padding-bottom:14px}
+.title{grid-row:1/3;font:900 72px/.95 var(--font);letter-spacing:-.02em}
+.kicker{grid-column:2;font-size:13px;color:var(--mute)}
+.count{grid-column:2;font-weight:700;font-size:18px}.count i{font-style:normal}.count b{font-size:26px;color:var(--red)}
+/* the key to the fold lines */
+.d1,.d2{display:block;grid-column:3;font:700 12px/1.2 var(--font);text-align:right}
+.d1{grid-row:1}.d2{grid-row:2;align-self:center}
+.d1::before,.d2::before{content:"";display:inline-block;width:72px;height:2px;margin-right:10px;vertical-align:middle}
+.d1::before{background:repeating-linear-gradient(90deg,var(--ink) 0 8px,#0000 8px 13px)}
+.d1::after{content:"valley fold"}
+.d2::before{background:repeating-linear-gradient(90deg,var(--ink) 0 10px,#0000 10px 13px,var(--ink) 13px 15px,#0000 15px 18px)}
+.d2::after{content:"mountain fold"}
+.meter{grid-column:1/-1;grid-row:3;height:6px;margin-top:14px;background:var(--line)}.meter-fill{height:100%;width:calc(var(--part)*100%);background:var(--paper);transition:width .4s ease-out}
+.add{grid-column:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:20px}
+.add label{font-weight:900}
+.add input{min-width:0;height:40px;border:0;border-bottom:2px dashed var(--ink);border-radius:0;background:none;font-size:17px}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{height:40px;padding:0 24px 0 18px;border:0;background:var(--ink);color:var(--sheet);font-weight:700;cursor:pointer;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+.add button:hover{background:var(--red)}
+.filters{grid-column:2;display:flex;gap:6px}
+.filters button{min-width:64px;height:40px;border:2px solid var(--ink);border-radius:20px;background:none;font-weight:700;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.sheet{margin-top:24px}
+.sheet-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.task{display:grid;grid-template-columns:30px 1fr 28px;grid-template-rows:auto auto auto auto;align-content:start;gap:4px 6px;padding:10px 12px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.num{grid-column:1;grid-row:1;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--sheet);display:grid;place-items:center;font-weight:900}
+.del{grid-column:3;grid-row:1;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.del:hover{background:var(--red);color:#fff}
+.check{grid-column:1/-1;grid-row:2;justify-self:center;position:relative;width:136px;height:136px;margin:2px 0 14px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+/* six diagrams, taken in turn: valley = dash, mountain = dot-dash */
+.box{--v:repeating-linear-gradient(90deg,var(--ink) 0 8px,#0000 8px 13px);--m:repeating-linear-gradient(90deg,var(--ink) 0 10px,#0000 10px 13px,var(--ink) 13px 15px,#0000 15px 18px);position:absolute;inset:8px;background:#fff;border:2px solid var(--ink)}
+.box::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--v)}
+.box::after{content:"\2935";position:absolute;right:6px;top:2px;font:400 40px/1 var(--font);color:var(--red)}
+.task:nth-child(6n+2) .box::before{left:-21%;right:-21%;transform:rotate(45deg);background:var(--v)}
+.task:nth-child(6n+2) .box::after{content:"\2934";right:auto;left:8px;top:6px}
+.task:nth-child(6n+3) .box::before{left:0;right:0;top:50%;transform:rotate(90deg);background:var(--m)}
+.task:nth-child(6n+3) .box::after{content:"\21B7";right:auto;left:40px}
+.task:nth-child(6n+4) .box::before{left:-21%;right:-21%;transform:rotate(-45deg);background:var(--m)}
+.task:nth-child(6n+4) .box::after{content:"\2935";right:auto;left:10px}
+.task:nth-child(6n+5) .box::before{top:28%;background:var(--v);box-shadow:none}
+.task:nth-child(6n+5) .box::after{content:"\21BB";right:auto;left:42px;top:54px}
+.task:nth-child(6n) .box::before{left:-21%;right:-21%;transform:rotate(45deg);background:var(--m)}
+.task:nth-child(6n) .box::after{content:"\21B6";top:auto;bottom:4px}
+.check:hover .box{transform:rotate(-3deg)}
+.text{grid-column:1/-1;grid-row:3;text-align:center;font:700 16px/1.3 var(--font);overflow-wrap:anywhere;min-height:42px}
+.when{grid-column:1/3;grid-row:4;font-weight:900;padding-left:4px}
+.tag{grid-column:2/4;grid-row:4;justify-self:end;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.1em}
+.task .box{transition:transform .2s ease-out}
+[data-done="true"] .box{background:linear-gradient(135deg,#0000 0 50%,#fff 50%);border-color:#0000}
+.task[data-done="true"] .box::before{content:"";inset:0;height:auto;transform:none;background:var(--paper);clip-path:polygon(0 0,100% 0,0 100%);filter:none}
+.task[data-done="true"] .box::after{content:"\2713";left:14px;right:auto;top:10px;bottom:auto;color:#fff;font:900 40px/1 var(--font)}
+[data-done="true"] .check::after{content:"";position:absolute;inset:8px;background:linear-gradient(135deg,#0000 0 49%,var(--ink) 49.5% 50.5%,#0000 51%),linear-gradient(90deg,#0000 calc(100% - 2px),var(--ink) 0),linear-gradient(#0000 calc(100% - 2px),var(--ink) 0);pointer-events:none}
+[data-done="true"] .text{color:var(--mute);text-decoration:line-through 2px var(--red)}
+[data-done="true"] .num{background:#f08670;color:var(--ink)}
+.empty{padding:48px;text-align:center;font-weight:700;border:2px dashed var(--line)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:20px}
+.note{font-size:13px;color:var(--mute)}
+.clear{min-height:36px;padding:0 18px;border:2px dashed var(--ink);background:none;font-weight:700;cursor:pointer}
+.clear:hover{background:var(--ink);color:var(--sheet)}
+.d3,.d4,.d5,.d6{display:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.check input:focus-visible+.box{outline:3px solid var(--red);outline-offset:4px}
+@media (max-width:840px){.page{grid-template-columns:minmax(0,1fr)}.filters{grid-column:1;margin-top:14px}.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){body{padding:8px}.page{padding:18px 12px}.top{grid-template-columns:auto 1fr;column-gap:16px}.title{font-size:44px}.d1,.d2{grid-column:1/-1;grid-row:auto;text-align:left;margin-top:8px}.meter{grid-row:auto}
+ .add{grid-template-columns:1fr auto}.add label{grid-column:1/-1}.filters button{flex:1}.list{grid-template-columns:repeat(2,minmax(0,1fr))}.task{padding:8px}.check{width:118px;height:118px}.foot{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

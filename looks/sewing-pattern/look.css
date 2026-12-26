@@ -1,0 +1,71 @@
+/* sewing-pattern: a sewing pattern envelope with line drawings and a size table. The front shows the pattern number and two drawn garments, and each task is a numbered piece cut along a dashed line when done. */
+@import url("https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&family=Bodoni+Moda:opsz,wght@6..96,500;6..96,800&display=swap");
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 14px 44px;font:400 16px/1.35 Jost,Futura,"Century Gothic",sans-serif;color:#1c2b30;background:repeating-linear-gradient(90deg,#0000 0 23px,#ffffff22 23px 24px),repeating-linear-gradient(0deg,#0000 0 23px,#ffffff22 23px 24px),#869890}
+.page{max-width:1080px;margin:0 auto;background:#f3e7cd;display:grid;grid-template-columns:360px 1fr;grid-template-rows:auto auto auto 1fr;column-gap:0;box-shadow:0 20px 30px -18px #000a;border:1px solid #1c2b3055}
+:focus-visible{outline:3px solid #1c2b30;outline-offset:2px;box-shadow:0 0 0 6px #ffcf3f}
+.deco{display:none}
+.top{grid-column:1;grid-row:1/-1;border-right:3px double #1c2b30;padding:22px 24px;display:flex;flex-direction:column;background:#f9f1dd}
+.kicker{margin:0;font-size:13px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid #1c2b30;padding-bottom:6px}
+.title{margin:8px 0 0;font:800 84px/.92 "Bodoni Moda",Didot,serif;color:#a8341f}
+.title::after{content:"an easy pattern";display:block;font:500 14px/2 Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#1c2b30}
+.count{order:3;margin:12px 0 0;display:flex;align-items:baseline;justify-content:space-between;border:2px solid #1c2b30;padding:4px 14px;text-transform:uppercase;letter-spacing:.14em;font-size:13px;gap:8px}
+.count b.open-n{font:800 64px/1 "Bodoni Moda",serif;margin-right:auto}
+.count b.all-n{font-size:22px}.count i{font-style:normal}
+/* front and back views, drawn */
+.top .d1{display:block;order:2;height:330px;margin-top:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 320' fill='none' stroke='%231c2b30' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg%3E%3Cpath fill='%23a8341f' fill-opacity='.85' d='M58 62l14-28h8c4 14 20 14 24 0h8l14 28-12 8-6-10-4 56c24 40 38 100 42 162-36 14-92 14-128 0 4-62 18-122 42-162l-4-56-6 10z'/%3E%3Cpath d='M60 116c18 8 46 8 64 0M76 130c-10 40-22 90-24 148M108 130c10 40 22 90 24 148M92 122v164M72 34c2 20 38 20 40 0'/%3E%3C/g%3E%3Cg transform='translate(168 12) scale(.82)'%3E%3Cpath fill='%23f3e7cd' d='M38 62l14-28h40l14 28-12 8-6-10-4 56c24 40 38 100 42 162-36 14-92 14-128 0 4-62 18-122 42-162l-4-56-6 10z'/%3E%3Cpath d='M40 116c18 8 46 8 64 0M72 34v252M52 130l-20 148M92 130l20 148M66 44h12M66 58h12M66 72h12'/%3E%3C/g%3E%3Ctext x='60' y='316' font-family='sans-serif' font-size='13' fill='%231c2b30' stroke='none'%3EFRONT%3C/text%3E%3Ctext x='206' y='316' font-family='sans-serif' font-size='13' fill='%231c2b30' stroke='none'%3EBACK%3C/text%3E%3C/svg%3E") center/contain no-repeat}
+.meter{order:4;height:22px;margin-top:14px;background:repeating-linear-gradient(90deg,#1c2b30 0 1px,#0000 1px 10px) 0 100%/100% 8px no-repeat,#ffe27a;border:1px solid #1c2b30}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:#a8341f;opacity:.85;transition:width .4s ease-out}
+.add,.filters,.sheet,.foot{grid-column:2;margin:0 28px}
+.add{grid-row:1;display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding-top:22px}
+.add label{grid-column:1/-1;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:13px}
+.add input{min-width:0;height:42px;border:1px solid #1c2b30;background:#fffaf0;border-radius:0;padding:0 12px;font:400 17px Jost,sans-serif;color:#1c2b30}
+.add input::placeholder{color:#55605f}
+.add button{height:42px;padding:0 24px;border:0;background:#1c2b30;color:#f9f1dd;font:700 15px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.add button:hover{background:#a8341f}
+.filters{grid-row:2;display:flex;margin-top:16px;border-bottom:2px solid #1c2b30;gap:4px}
+.filters button{min-height:34px;padding:0 18px;border:1px solid #1c2b30;border-bottom:0;background:none;color:#1c2b30;font:500 13px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.filters button[aria-pressed="true"]{background:#1c2b30;color:#f9f1dd}
+.sheet{grid-row:3}
+.sheet-title{margin:14px 0 6px;font:800 22px/1.2 "Bodoni Moda",serif}
+.sheet-title::before{content:"Pattern pieces: ";}
+.list{list-style:none;margin:0;padding:0;border:2px solid #1c2b30;counter-reset:piece}
+.list::before{content:"PIECE";display:block;padding:4px 10px;background:#1c2b30;color:#f9f1dd;font:700 12px/1.5 Jost,sans-serif;letter-spacing:.2em}
+.task{position:relative;display:grid;grid-template-columns:54px minmax(0,1fr) 62px 62px 48px 30px;grid-template-areas:"num text tag when check del";align-items:center;min-height:56px;border-top:1px solid #1c2b30}
+.num{grid-area:num;align-self:stretch;display:grid;place-items:center;border-right:1px solid #1c2b30;font:800 22px/1 "Bodoni Moda",serif}
+.text{grid-area:text;padding:8px 10px;font-size:18px;font-weight:500;overflow-wrap:anywhere}
+.tag{grid-area:tag;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#46555a}
+.when{grid-area:when;text-align:center;font-variant-numeric:tabular-nums;border-left:1px solid #1c2b3066;align-self:stretch;display:grid;place-items:center}
+.check{grid-area:check;position:relative;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;justify-self:center}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:30px;height:30px;border:2px dashed #1c2b30;display:block}
+input:checked+.box{border-style:solid;background:#a8341f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='6' cy='7' r='3'/%3E%3Ccircle cx='6' cy='17' r='3'/%3E%3Cpath d='M8.5 8.5L20 17M8.5 15.500L20 7'/%3E%3C/svg%3E") center/22px no-repeat}
+input:focus-visible+.box{outline:3px solid #1c2b30;outline-offset:2px;box-shadow:0 0 0 6px #ffcf3f}
+.del{grid-area:del;width:28px;height:28px;padding:0;border:0;background:none;color:#46555a;font-size:20px;cursor:pointer}
+.del:hover{background:#a8341f;color:#fff}
+.task[data-done="true"]{background:#e5d6b4}
+.task[data-done="true"] .text{color:#46555a;text-decoration:line-through dashed #a8341f 2px}
+.task[data-done="true"]::after{content:"\2702  cut";position:absolute;right:250px;top:50%;margin-top:-11px;color:#a8341f;font:700 14px/22px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.empty{margin:0;padding:30px;text-align:center;border:2px dashed #1c2b30;border-top:0}
+.foot{grid-row:4;align-self:end;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
+.clear{min-height:34px;padding:0 14px;border:1px dashed #1c2b30;background:none;color:#1c2b30;font:500 13px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.clear:hover{background:#1c2b30;color:#f9f1dd}
+.note{margin:0;font-size:13px}
+@media (max-width:860px){
+ body{padding:12px 8px 30px}
+ .page{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+ .top{grid-column:1;grid-row:auto;border-right:0;border-bottom:3px double #1c2b30;padding:16px;display:grid;grid-template-columns:1fr 46%;grid-template-rows:auto auto 1fr auto;column-gap:8px}
+ .kicker{grid-column:1/-1}
+ .title{grid-column:1;font-size:54px}.title::after{font-size:10px;letter-spacing:.14em}
+ .top .d1{grid-column:2;grid-row:2/4;height:190px;margin:8px 0 0}
+ .count{grid-column:1;grid-row:3;align-self:end;flex-wrap:wrap;gap:4px;padding:4px 8px}.count b.open-n{font-size:44px}
+ .meter{grid-column:1/-1}
+ .add,.filters,.sheet,.foot{grid-column:1;grid-row:auto;margin-inline:12px}
+ .task{grid-template-columns:40px minmax(0,1fr) 48px 30px;grid-template-areas:"num text check del" "num tag check del" }
+ .when{grid-area:tag;justify-self:end;border:0;padding:0 8px 8px;display:block}
+ .tag{padding:0 10px 8px}
+ .text{padding:8px 10px 2px}
+ .task[data-done="true"]::after{right:84px;top:5px;margin:0;font-size:11px}
+ .task[data-done="true"] .text{padding-right:50px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,0 +1,81 @@
+/* almanac: a farmer's almanac page with moon phases. Each task is a line in the month's table with its moon, which is a thin crescent while open and full once done. */
+@import url("https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap");
+:root{--paper:#efe4c6;--ink:#2b2014;--mute:#54442c;--night:#22263a;--moon:#f3e7b8;--red:#8c2a17;--board:#3b2d20;
+  --fell:"IM Fell English",Garamond,Georgia,serif;--sc:"IM Fell English SC",Garamond,Georgia,serif}
+*{box-sizing:border-box}
+html{background:var(--board)}
+body{margin:0;padding:24px 16px 40px;color:var(--ink);font:400 17px/1.35 var(--fell)}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:980px;margin:0 auto;background:radial-gradient(ellipse at 50% 40%,#0000 55%,#8a6a2a33),var(--paper);padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 236px;grid-template-rows:auto 1fr auto;box-shadow:inset 0 0 0 8px var(--paper),inset 0 0 0 10px var(--ink),inset 0 0 0 13px var(--paper),inset 0 0 0 14px var(--ink),0 18px 30px -12px #000c}
+.top{grid-column:1/-1;display:grid;grid-template-columns:132px 1fr 132px;align-items:center;text-align:center;margin:10px 12px 0;border-bottom:4px double var(--ink);padding-bottom:8px}
+.kicker{grid-column:1/-1;grid-row:1;display:flex;justify-content:center;gap:10px;font:400 18px var(--sc);border-bottom:1px solid var(--ink);padding:2px 0 4px}
+.title{grid-column:2;grid-row:2;font:400 76px/1 var(--sc);letter-spacing:.03em}
+.title::before{content:"The Household Almanack of Things";display:block;font:italic 20px var(--fell);letter-spacing:0}
+.title::after{content:"with the Phases of the Moon";display:block;font:italic 16px var(--fell);letter-spacing:0}
+/* the moon in the corner waxes with the work done */
+.meter{grid-column:1;grid-row:2;justify-self:center;width:100px;height:100px;border-radius:50%;background:var(--night);overflow:hidden;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--ink);margin-top:6px}
+.meter-fill{height:100%;margin-left:auto;width:calc(var(--part)*100%);background:radial-gradient(circle at 30% 30%,#d9c98e 0 8px,#0000 9px),radial-gradient(circle at 70% 65%,#d9c98e 0 12px,#0000 13px),var(--moon);transition:width .5s ease-out}
+.count{grid-column:3;grid-row:2;font:400 16px/1.2 var(--sc)}
+.count b{display:block;font:400 52px/1 var(--fell)}
+.count b.all-n{display:inline;font-size:18px}
+.count i{font-style:italic}
+.deco{display:none}
+.filters{grid-column:2;grid-row:2;align-self:start;display:grid;margin:14px 12px 0 0;border:1px solid var(--ink)}
+.filters::before{content:"Shew";font:400 18px var(--sc);text-align:center;border-bottom:3px double var(--ink);padding:4px}
+.filters button{min-height:34px;border:0;border-bottom:1px solid var(--ink);background:none;font:400 18px var(--sc);cursor:pointer}
+.filters button:last-child{border-bottom:0}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.filters button[aria-pressed="true"]::before{content:"\261E  "}
+.filters button:hover{text-decoration:underline}
+.sheet{grid-column:1;grid-row:2/4;margin:10px 12px 12px;border-right:1px solid var(--ink);padding-right:14px}
+.sheet-title{text-align:center;font:400 24px var(--sc);border-bottom:1px solid var(--ink)}
+.sheet-title::after{content:"Moon · Day · Business to be done · Hour · Sign";display:block;font:italic 14px var(--fell);border-top:1px solid var(--ink);padding:2px 0}
+.task{display:grid;grid-template-columns:44px 34px minmax(0,1fr) 62px 64px 28px;align-items:stretch;min-height:56px;border-bottom:1px solid var(--ink)}
+.task>*{align-self:center}
+.task>.num,.task>.when,.task>.tag{align-self:stretch;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--ink)}
+.check{position:relative;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:32px;height:32px;border-radius:50%;background:var(--night);box-shadow:inset calc(-4px - var(--i)*1.4px) 0 0 var(--moon),0 0 0 1px var(--ink);transition:box-shadow .3s ease-out}
+.check:hover .box{box-shadow:inset -18px 0 0 var(--moon),0 0 0 2px var(--ink)}
+[data-done="true"] .box,[data-done="true"] .check:hover .box{box-shadow:inset -32px 0 0 var(--moon),0 0 0 1.5px var(--ink);background:radial-gradient(circle at 35% 35%,#0000 0 4px,#0000 5px),var(--moon)}
+.num{font-size:19px;color:var(--red)}
+.text{font-size:21px;line-height:1.2;padding:4px 10px;border-left:1px solid var(--ink);align-self:stretch!important;display:flex;align-items:center;overflow-wrap:anywhere}
+[data-done="true"] .text{font-style:italic;color:var(--mute);text-decoration:line-through 1px}
+.when{font-variant-numeric:lining-nums;font-size:17px}
+.tag{font:400 16px var(--sc);border-right:1px solid var(--ink)}
+.del{justify-self:end;width:26px;height:26px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;padding:0}
+.del:hover{color:var(--paper);background:var(--red)}
+.empty{text-align:center;font-style:italic;padding:36px 0;font-size:21px}
+.foot{grid-column:2;grid-row:3;align-self:end;display:grid;justify-items:center;gap:10px;margin:0 12px 14px 0;text-align:center}
+.foot::before{content:"Counsel for the season: mend the gate before the wind finds it, and return what you borrow while it is still remembered.";font:italic 17px/1.35 var(--fell);border-top:4px double var(--ink);border-bottom:4px double var(--ink);padding:10px 0;margin-bottom:6px}
+.clear{min-height:32px;padding:0 14px;background:none;border:1px solid var(--ink);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--ink);font:400 17px var(--sc);cursor:pointer}
+.clear:hover{background:var(--ink);color:var(--paper)}
+.note{font-size:14px;font-style:italic}
+.add{grid-column:2;grid-row:2;align-self:start;margin:196px 12px 0 0;display:grid;gap:8px;border-top:1px solid var(--ink);padding-top:10px;text-align:center}
+.add label{font:400 19px var(--sc)}
+.add input{min-width:0;width:100%;height:38px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;font:italic 17px var(--fell);text-align:center}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{min-height:34px;border:0;background:var(--red);color:var(--paper);font:400 18px var(--sc);cursor:pointer}
+.add button:hover{background:var(--ink)}.add button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.check input:focus-visible+.box{outline:3px solid var(--red);outline-offset:3px}
+@media (max-width:760px){
+  body{padding:10px 8px 28px}
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:14px}
+  .page>*{grid-column:1}
+  .top{grid-row:auto;grid-template-columns:76px 1fr 56px;margin:6px 6px 0}
+  .title{font-size:46px}.title::before,.title::after{font-size:13px}
+  .meter{width:62px;height:62px}.count{font-size:13px}.count b{font-size:36px}
+  .kicker{font-size:16px}
+  .add{grid-row:auto;margin:10px 6px 0;border:0;padding:0;grid-template-columns:1fr auto;gap:4px 8px}.add label{grid-column:1/-1}.add button{padding:0 14px}
+  .filters{grid-row:auto;margin:10px 6px 0;grid-template-columns:repeat(3,1fr)}.filters::before{display:none}
+  .filters button{border-bottom:0;border-right:1px solid var(--ink)}.filters button:last-child{border-right:0}
+  .sheet{grid-row:auto;margin:10px 6px;border:0;padding:0}
+  .sheet-title::after{content:"Moon · Business · Hour"}
+  .task{grid-template-columns:44px minmax(0,1fr) 56px 26px}
+  .task>.num,.task>.tag{display:none}
+  .text{font-size:18px;padding:4px 8px}
+  .foot{grid-row:auto;margin:0 6px 8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

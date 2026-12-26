@@ -1,0 +1,78 @@
+/* weather-map: a newspaper weather map with isobars and symbols. Tasks are weather stations plotted over one map of isobars, each drawn as a station circle with its time as the big reading, and clear skies once done. */
+@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap");
+:root{--news:#ece9df;--ink:#1b1b19;--mute:#46453f;--sea:#d6e1e2;--land:#f4f1e4;--warm:#b3301c;--cold:#1d4f91;--sun:#f0b31e;--desk:#8d8a80;
+  --serif:"Libre Caslon Text",Georgia,serif;--sans:"Libre Franklin","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--desk)}
+body{margin:0;padding:20px 16px 40px;color:var(--ink);font:500 14px/1.3 var(--sans)}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1140px;margin:0 auto;background:var(--news);padding:20px 24px 16px;display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto auto 1fr auto;column-gap:20px;box-shadow:0 18px 28px -14px #000b}
+.top{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:end;column-gap:24px;border-bottom:5px solid var(--ink);padding-bottom:8px;margin-bottom:16px;position:relative}
+.title{font:700 60px/1 var(--serif);grid-row:1/3}
+.title::before{content:"The weather · and the day's";display:block;font:900 12px var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.kicker{grid-column:2;font:italic 17px var(--serif);border-bottom:1px solid var(--ink);padding-bottom:4px}
+.meter{grid-column:2;height:10px;margin-top:8px;border:1px solid var(--ink)}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:repeating-linear-gradient(115deg,var(--ink) 0 2px,#0000 2px 5px);transition:width .4s ease-out}
+.count{grid-column:3;grid-row:1/3;text-align:right;text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:12px}
+.count b{font:700 40px var(--serif);letter-spacing:0}
+.count i{font-style:normal}
+.deco{display:none}
+.add{grid-column:2;grid-row:2;border-top:3px solid var(--ink);padding:8px 0 14px;display:grid;gap:8px}
+.add label{font:700 22px var(--serif)}
+.add input{min-width:0;height:38px;border:1px solid var(--ink);border-radius:0;background:#fff8;padding:0 8px;font-family:var(--serif)}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{min-height:36px;border:0;background:var(--ink);color:var(--news);font-weight:900;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.add button:hover{background:var(--cold)}.add button:active{transform:scale(.98)}
+.filters{grid-column:2;grid-row:3;display:flex;border-block:1px solid var(--ink);padding:6px 0;gap:4px}
+.filters button{flex:1;min-height:32px;border:0;background:none;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.1em;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--news)}
+.filters button:hover{text-decoration:underline}
+.foot{grid-column:2;grid-row:4;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:14px}
+.foot::before{content:"KEY\A \25CB  open sky: still to do\A \25CF  settled: done\A\A Outlook: a fair day for errands, with a light breeze from the west.";white-space:pre-wrap;font:400 14px/1.5 var(--serif);border-bottom:1px solid var(--ink);padding-bottom:12px;width:100%}
+.clear{min-height:32px;border:1px solid var(--ink);background:none;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.1em;cursor:pointer;padding:0 12px}
+.clear:hover{background:var(--ink);color:var(--news)}
+.note{font:italic 13px var(--serif)}
+/* the map: sea, coast, isobars, two fronts and pressure centres */
+.sheet{grid-column:1;grid-row:2/6;border:2px solid var(--ink);padding:40px 16px 16px;position:relative;min-height:660px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 660' preserveAspectRatio='xMidYMid slice'%3E%3Cpath fill='%23f4f1e4' stroke='%231b1b19' stroke-width='1.2' d='M70 40l120 30 90-40 130 50 110-20 60 70 130 10 20 120-60 70 40 110-90 40-20 110-130 30-80-40-90 70-100-60-90 10-30-100 40-80-70-90 50-80-40-100z'/%3E%3Cg fill='none' stroke='%231b1b19' stroke-width='1' opacity='.45'%3E%3Cellipse cx='170' cy='190' rx='60' ry='42'/%3E%3Cellipse cx='175' cy='195' rx='120' ry='90'/%3E%3Cellipse cx='185' cy='200' rx='190' ry='150'/%3E%3Cellipse cx='640' cy='450' rx='55' ry='44'/%3E%3Cellipse cx='632' cy='455' rx='115' ry='96'/%3E%3Cellipse cx='620' cy='465' rx='190' ry='160'/%3E%3Cpath d='M360 0c50 150-10 240 60 330s30 220-40 330M450 0c20 120 90 170 190 180s120 40 160 30M0 430c120 0 170 60 190 230'/%3E%3C/g%3E%3Cg fill='none' stroke='%231d4f91' stroke-width='3'%3E%3Cpath d='M175 195C300 300 330 420 280 600'/%3E%3C/g%3E%3Cpath fill='%231d4f91' d='M222 240l26-4-10 25zM272 298l27 3-18 20zM304 372l25 10-23 14zM312 456l22 16-25 8zM298 535l20 18-27 4z'/%3E%3Cpath fill='none' stroke='%23b3301c' stroke-width='3' d='M175 195C330 160 480 200 640 450'/%3E%3Cpath fill='%23b3301c' d='M270 180a12 12 0 0 1 24-2zM370 188a12 12 0 0 1 23 5zM465 235a12 12 0 0 1 18 15zM545 312a12 12 0 0 1 14 19z'/%3E%3Cg font-family='Georgia' font-weight='bold' font-size='44'%3E%3Ctext x='150' y='206' fill='%23b3301c'%3EL%3C/text%3E%3Ctext x='622' y='470' fill='%231d4f91'%3EH%3C/text%3E%3C/g%3E%3Cg font-family='Arial' font-size='11' fill='%231b1b19'%3E%3Ctext x='225' y='200'%3E996%3C/text%3E%3Ctext x='368' y='60'%3E1008%3C/text%3E%3Ctext x='600' y='560'%3E1024%3C/text%3E%3C/g%3E%3C/svg%3E") center/cover,var(--sea)}
+.sheet-title{position:absolute;left:0;top:0;background:var(--ink);color:var(--news);font:900 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;padding:6px 12px}
+.sheet-title::after{content:" · noon chart"}
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px}
+.task{display:grid;grid-template-columns:36px 1fr 28px;grid-template-rows:auto auto auto;column-gap:6px;align-items:center;align-self:start;background:#f4f1e4eb;border:1px solid var(--ink);padding:8px 8px 10px}
+.task:nth-child(3n+2){margin-top:52px}.task:nth-child(3n){margin-top:18px}
+.check{grid-column:1;grid-row:1;position:relative;width:36px;height:36px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{display:block;width:26px;height:26px;margin:5px;border-radius:50%;border:2.5px solid var(--ink);background:#fff}
+.check:hover .box{background:linear-gradient(90deg,var(--ink) 50%,#fff 50%)}
+.check::after{content:"";position:absolute;width:16px;height:2.5px;background:var(--ink);left:27px;top:6px;transform:rotate(calc(var(--i)*37deg - 60deg));transform-origin:-9px 12px;pointer-events:none}
+[data-done="true"] .box,[data-done="true"] .check:hover .box{background:var(--ink);box-shadow:0 0 0 3px var(--sun)}
+[data-done="true"] .check::after{display:none}
+.when{grid-column:2;grid-row:1;font:700 30px var(--serif);padding-left:6px}
+.del{grid-column:3;grid-row:1;width:28px;height:28px;border:0;background:none;color:var(--mute);font-size:19px;cursor:pointer;padding:0}
+.del:hover{background:var(--warm);color:#fff}
+.text{grid-column:1/-1;grid-row:2;font:700 16px/1.3 var(--serif);padding:6px 0;min-height:48px;overflow-wrap:anywhere}
+.tag{grid-column:1/4;grid-row:3;font:900 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;border-top:1px solid var(--ink);padding-top:5px}
+.tag::after{content:" station"}
+.num{display:none}
+.task[data-done="true"]{background:#e3e0d3e6;border-style:dashed}
+[data-done="true"] .text{font-weight:400;color:var(--mute);text-decoration:line-through}
+[data-done="true"] .when{color:var(--mute)}
+.empty{background:var(--land);border:1px solid var(--ink);padding:24px;text-align:center;font:italic 18px var(--serif)}
+:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+.check input:focus-visible+.box{outline:3px solid var(--cold);outline-offset:4px}
+@media (max-width:860px){
+  body{padding:10px 8px 28px}
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:14px 10px}
+  .page>*{grid-column:1;grid-row:auto}
+  .top{grid-template-columns:1fr auto;column-gap:10px}.title{font-size:34px;grid-row:1}.title::before{font-size:10px;letter-spacing:.1em}
+  .count{grid-column:2;grid-row:1}.count b{font-size:28px}.count span,.count i{font-size:11px}
+  .kicker{grid-column:1/-1;font-size:14px}.meter{grid-column:1/-1}
+  .add{grid-template-columns:1fr auto;padding-bottom:8px}.add label{grid-column:1/-1;font-size:18px}.add button{padding:0 16px}
+  .filters{margin-bottom:12px}
+  .sheet{min-height:0;padding:36px 8px 10px}
+  .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
+  .task:nth-child(n){margin-top:0}.task:nth-child(even){margin-top:14px}
+  .when{font-size:23px;padding-left:4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

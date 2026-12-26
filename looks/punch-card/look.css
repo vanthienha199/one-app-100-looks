@@ -1,0 +1,121 @@
+/* punch-card: an 80 column punched card. Every task is one card in a deck: the text is printed along the top edge, fields are ruled into columns, and "done" is a hole punched right through the card. */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Share+Tech+Mono&display=swap");
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --card:#ead9ad; --card-edge:#d3bf8b; --ink:#2a2118; --print:#6b4c2e; --red:#a3301f;
+  --desk:#27302f; --hole:#131918; --key:#3b4443; --paper-light:#f4ead0;
+  --mono:"Share Tech Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  --label:"Barlow Condensed","Arial Narrow","Helvetica Neue",sans-serif;
+  /* one printed digit per 12px column, drawn here so no picture is loaded */
+  --d0:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ctext x='6' y='10' font-family='monospace' font-size='9' text-anchor='middle' fill='%236b4c2e' fill-opacity='.6'%3E0%3C/text%3E%3C/svg%3E");
+  --d1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ctext x='6' y='10' font-family='monospace' font-size='9' text-anchor='middle' fill='%236b4c2e' fill-opacity='.6'%3E1%3C/text%3E%3C/svg%3E");
+  --d2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ctext x='6' y='10' font-family='monospace' font-size='9' text-anchor='middle' fill='%236b4c2e' fill-opacity='.6'%3E2%3C/text%3E%3C/svg%3E");
+  --d9:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ctext x='6' y='10' font-family='monospace' font-size='9' text-anchor='middle' fill='%236b4c2e' fill-opacity='.6'%3E9%3C/text%3E%3C/svg%3E");
+  --slot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='28'%3E%3Crect x='14.5' y='4.5' width='11' height='19' fill='none' stroke='%236b4c2e'/%3E%3C/svg%3E");
+  --punched:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='28'%3E%3Crect x='14' y='4' width='12' height='20' fill='%23131918'/%3E%3C/svg%3E");
+}
+html{background:var(--desk)}
+body{margin:0;min-height:100vh;font:16px/1.3 var(--mono);color:var(--ink);
+  background:radial-gradient(120% 80% at 50% 0,#33403e 0,var(--desk) 60%,#1c2322 100%) fixed}
+.page{max-width:1136px;margin:0 auto;padding:32px 24px 48px;display:grid;
+  grid-template-columns:352px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:16px 40px;align-items:start;
+  grid-template-areas:"top filters" "top sheet" "add sheet" "foot sheet"}
+.deco{display:none}
+:focus-visible{outline:3px solid #0b2e8a;outline-offset:2px;box-shadow:0 0 0 7px #fff}
+
+/* the master card: title printed big in red across the digit field */
+.top{grid-area:top;position:relative;background:var(--card);padding:14px 20px 34px;
+  clip-path:polygon(30px 0,100% 0,100% 100%,0 100%,0 30px);
+  box-shadow:inset 0 0 0 1px var(--card-edge)}
+.top::before{content:"";position:absolute;inset:44px 14px 30px;opacity:.75;
+  background:var(--d0) 0 0/12px 12px repeat-x,var(--d1) 0 34px/12px 12px repeat-x,var(--d2) 0 68px/12px 12px repeat-x,var(--d9) 0 100%/12px 12px repeat-x}
+.top::after{content:"1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30" / "";position:absolute;left:16px;right:16px;bottom:10px;
+  font:9px/1 var(--mono);color:var(--print);white-space:nowrap;overflow:hidden;word-spacing:3px}
+.top>*{position:relative}
+.kicker{margin:0 0 0 24px;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.title{margin:22px 0 14px;font:700 104px/.8 var(--label);letter-spacing:.01em;text-transform:uppercase;color:var(--red)}
+.title span{display:inline-block}
+.count{margin:0 0 12px;display:flex;align-items:flex-end;gap:8px;font:500 15px/1 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--print)}
+.count b{min-width:44px;padding:6px 6px 4px;border:1px solid var(--print);border-top-width:3px;background:var(--card);
+  font:400 28px/1 var(--mono);letter-spacing:0;color:var(--ink);text-align:center}
+.count i{font-style:normal}
+/* progress: one punch position per task, punched when done */
+.meter{height:28px;border-block:1px solid var(--print);background:var(--card) var(--slot) 0 0/calc(100% / var(--all)) 100% repeat-x}
+.meter-fill{height:100%;width:calc(var(--part) * 100%);background:var(--punched) 0 0/calc(100% / max(var(--done),1)) 100% repeat-x}
+
+/* a blank card waiting at the keypunch */
+.add{grid-area:add;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:end;
+  background:var(--card);padding:12px 16px 14px 20px;clip-path:polygon(22px 0,100% 0,100% 100%,0 100%,0 22px);box-shadow:inset 0 0 0 1px var(--card-edge)}
+.add label{grid-column:1/-1;margin-left:16px;font:500 13px/1 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--print)}
+.add input{min-width:0;height:40px;padding:0 8px;border:0;border-bottom:2px solid var(--print);border-radius:0;
+  background:repeating-linear-gradient(90deg,transparent 0 11px,rgba(107,76,46,.22) 11px 12px);
+  font:17px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.add input::placeholder{color:var(--print);opacity:1}
+.add button,.clear{height:40px;padding:0 18px;border:0;border-radius:5px;background:var(--key);color:var(--paper-light);cursor:pointer;
+  font:700 17px/1 var(--label);letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 #66706e,0 4px 0 #161b1a;transition:transform .12s cubic-bezier(.2,.8,.3,1),box-shadow .12s}
+.add button:hover,.clear:hover{background:#465150}
+.add button:active,.clear:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #66706e,0 1px 0 #161b1a}
+
+/* divider tabs standing up out of the deck */
+.filters{grid-area:filters;display:flex;align-items:flex-end;gap:4px;height:40px;padding-left:36px;margin-bottom:-16px}
+.filters button{height:30px;min-width:76px;padding:0 14px;border:0;border-radius:7px 7px 0 0;background:#b9a777;color:var(--ink);cursor:pointer;
+  font:700 15px/1 var(--label);letter-spacing:.16em;text-transform:uppercase;transition:height .16s cubic-bezier(.2,.8,.3,1)}
+.filters button:hover{height:34px}
+.filters button[aria-pressed="true"]{height:40px;background:var(--red);color:var(--paper-light)}
+
+/* the deck */
+.sheet{grid-area:sheet;min-width:0}
+.sheet-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.list{list-style:none;margin:0;padding:0 16px 0 0;display:grid;gap:5px}
+.task{position:relative;display:grid;grid-template-columns:52px 40px minmax(0,1fr) 68px 76px 44px;
+  grid-template-areas:"check num text when tag del" "check strip strip strip strip strip";
+  background:var(--card);box-shadow:inset 0 0 0 1px var(--card-edge);
+  clip-path:polygon(20px 0,100% 0,100% 100%,0 100%,0 20px);transition:transform .22s cubic-bezier(.2,.8,.3,1)}
+.task::after{content:"";grid-area:strip;height:38px;
+  background:
+    linear-gradient(90deg,var(--hole) 0 6px,transparent 6px) calc(3px + var(--i) * 36px) 1px/84px 10px repeat-x,
+    linear-gradient(90deg,var(--hole) 0 6px,transparent 6px) calc(51px + var(--i) * 60px) 13px/132px 10px repeat-x,
+    linear-gradient(90deg,var(--hole) 0 6px,transparent 6px) calc(27px + var(--i) * 84px) 25px/204px 10px repeat-x,
+    var(--d0) 0 0/12px 12px repeat-x,var(--d1) 0 12px/12px 12px repeat-x,var(--d2) 0 24px/12px 12px repeat-x}
+.task>*{min-width:0}
+.num,.text,.when,.tag{padding:17px 8px 6px;border-left:1px solid rgba(107,76,46,.55);position:relative;text-transform:uppercase}
+.num::before,.text::before,.when::before,.tag::before{position:absolute;left:8px;top:4px;font:9px/1 var(--mono);letter-spacing:.04em;color:var(--print)}
+.num::before{content:"1-2" / ""}.text::before{content:"3-44" / ""}.when::before{content:"45-49" / ""}.tag::before{content:"50-56" / ""}
+.check{grid-area:check;position:relative;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:18px;height:44px;border:1px solid var(--print);background:rgba(255,255,255,.18);transition:background .15s,box-shadow .15s}
+.check:hover .box{background:rgba(19,25,24,.22)}
+.check input:checked + .box{background:var(--hole);border-color:var(--hole);box-shadow:inset 2px 3px 0 #000,1px 1px 0 rgba(255,255,255,.5)}
+.check input:focus-visible + .box{outline:3px solid #0b2e8a;outline-offset:3px}
+.num{grid-area:num;font-size:17px;color:var(--print)}
+.text{grid-area:text;font-size:17px;letter-spacing:.05em;overflow-wrap:anywhere}
+.when{grid-area:when;font-size:15px}
+.tag{grid-area:tag;font-size:15px;color:var(--red)}
+.del{grid-area:del;align-self:center;justify-self:center;width:30px;height:30px;padding:0;border:1px solid var(--print);border-radius:0;background:transparent;color:var(--ink);cursor:pointer;
+  font:400 18px/1 var(--mono);transition:background .15s,color .15s}
+.del:hover{background:var(--red);border-color:var(--red);color:var(--paper-light)}
+/* a done card is punched, striped red on its top edge and pushed out of the deck */
+.task[data-done="true"]{transform:translateX(16px);background:linear-gradient(var(--red) 0 5px,transparent 5px),#e0d2ac}
+.task[data-done="true"] .text,.task[data-done="true"] .when{color:#5a4733}
+.empty{margin:0;padding:28px 24px 28px 36px;background:var(--card);clip-path:polygon(20px 0,100% 0,100% 100%,0 100%,0 20px);text-transform:uppercase;letter-spacing:.06em}
+
+.foot{grid-area:foot;display:flex;align-items:center;gap:16px;padding-top:8px}
+.note{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#c9d2cf}
+.clear{flex:none}
+
+@media (max-width:860px){
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"top" "add" "filters" "sheet" "foot";padding:16px 12px 40px;gap:16px}
+  .title{font-size:84px;margin-top:18px}
+  .task{grid-template-columns:48px 36px minmax(0,1fr) auto 40px;
+    grid-template-areas:"check text text text del" "check num when tag del" "check strip strip strip strip"}
+  .text{padding-bottom:2px}
+  .text::before{content:"1-40" / ""}
+  .num,.when,.tag{padding:4px 8px 6px;border-top:1px solid rgba(107,76,46,.55);font-size:14px}
+  .num::before,.when::before,.tag::before{content:none}
+  .task::after{height:25px}
+  .list{padding-right:12px}
+  .task[data-done="true"]{transform:translateX(10px)}
+  .foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

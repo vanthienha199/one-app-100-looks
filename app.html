@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- One small to-do app. This file never changes: every look is only one CSS file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>To do</title>
+<style id="base-rule">[hidden]{display:none!important}</style>
+<link id="look" rel="stylesheet">
+<script>
+// ?look=seed-packet loads looks/seed-packet/look.css. Names are letters, digits and hyphens only.
+document.getElementById("look").href = "looks/" + ((new URLSearchParams(location.search).get("look") || "").match(/^[a-z0-9-]+$/) || ["plain"])[0] + "/look.css";
+</script>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <p class="kicker"><span class="day">Friday</span> <span class="date">1 January</span> <span class="year">2027</span></p>
+    <h1 class="title"><span>To</span> <span>do</span></h1>
+    <p class="count"><b class="open-n">0</b> <span>open</span> <i>of</i> <b class="all-n">0</b></p>
+    <div class="meter" role="img" aria-label="Progress"><div class="meter-fill"></div></div>
+    <span class="deco d1" aria-hidden="true"></span><span class="deco d2" aria-hidden="true"></span><span class="deco d3" aria-hidden="true"></span>
+  </header>
+  <form class="add">
+    <label for="new">New task</label>
+    <input id="new" name="new" autocomplete="off" maxlength="80" placeholder="What needs doing?">
+    <button type="submit"><span>Add</span></button>
+  </form>
+  <nav class="filters" aria-label="Show">
+    <button type="button" data-show="all" aria-pressed="true">All</button>
+    <button type="button" data-show="open" aria-pressed="false">Open</button>
+    <button type="button" data-show="done" aria-pressed="false">Done</button>
+  </nav>
+  <main class="sheet">
+    <h2 class="sheet-title">Tasks</h2>
+    <ul class="list"></ul>
+    <p class="empty" hidden>Nothing here. Enjoy the quiet.</p>
+  </main>
+  <footer class="foot">
+    <button type="button" class="clear">Clear done</button>
+    <p class="note">Saved on this device only.</p>
+    <span class="deco d4" aria-hidden="true"></span><span class="deco d5" aria-hidden="true"></span><span class="deco d6" aria-hidden="true"></span>
+  </footer>
+</div>
+<template id="row">
+  <li class="task">
+    <label class="check"><input type="checkbox"><span class="box" aria-hidden="true"></span></label>
+    <span class="num" aria-hidden="true"></span>
+    <span class="text"></span>
+    <time class="when"></time>
+    <span class="tag"></span>
+    <button type="button" class="del" aria-label="Delete"><span aria-hidden="true">&times;</span></button>
+  </li>
+</template>
+<script>
+const START = [["Water the lemon tree","08:00","home",true],["Call Grandma back","09:30","family",false],["Fix the squeaky gate","11:15","home",false],["Return the library books","14:00","town",true],["Buy stamps and envelopes","14:30","town",false],["Learn one song by heart","18:45","fun",false],["Look for Jupiter tonight","21:10","fun",false]];
+const KEY = "one-app-100-looks", $ = s => document.querySelector(s), page = $(".page"), list = $(".list");
+let show = "all", tasks;
+try { tasks = JSON.parse(localStorage.getItem(KEY)); } catch {}
+if (!Array.isArray(tasks)) tasks = START.map(([text, when, tag, done]) => ({ text, when, tag, done }));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch {} };
+function draw() {
+  list.replaceChildren(...tasks.map((t, i) => {
+    const li = $("#row").content.firstElementChild.cloneNode(true), box = li.querySelector("input");
+    li.dataset.tag = t.tag; li.dataset.done = t.done; li.style.setProperty("--i", i);
+    li.hidden = show !== "all" && (show === "done") !== t.done;
+    li.querySelector(".num").textContent = i + 1; li.querySelector(".text").textContent = t.text;
+    li.querySelector(".when").textContent = t.when; li.querySelector(".when").dateTime = t.when; li.querySelector(".tag").textContent = t.tag;
+    box.checked = t.done; box.setAttribute("aria-label", t.text);
+    box.onchange = () => { t.done = box.checked; update(); list.children[i]?.querySelector("input").focus(); };
+    li.querySelector(".del").onclick = () => { tasks.splice(i, 1); update(); };
+    li.querySelector(".del").setAttribute("aria-label", "Delete " + t.text);
+    return li;
+  }));
+  const done = tasks.filter(t => t.done).length, all = tasks.length;
+  $(".open-n").textContent = all - done; $(".all-n").textContent = all; $(".empty").hidden = [...list.children].some(li => !li.hidden);
+  page.style.setProperty("--done", done); page.style.setProperty("--all", all); page.style.setProperty("--part", all ? done / all : 0);
+  $(".meter").setAttribute("aria-label", done + " of " + all + " done");
+}
+function update() { save(); draw(); }
+$(".add").onsubmit = e => { e.preventDefault(); const text = $("#new").value.trim(); if (!text) return; tasks.push({ text, when: new Date().toTimeString().slice(0, 5), tag: "new", done: false }); $("#new").value = ""; update(); };
+$(".filters").onclick = e => { const b = e.target.closest("button"); if (!b) return; show = b.dataset.show; for (const x of $(".filters").children) x.setAttribute("aria-pressed", x === b); draw(); };
+$(".clear").onclick = () => { tasks = tasks.filter(t => !t.done); update(); };
+draw();
+</script>
+</body>
+</html>

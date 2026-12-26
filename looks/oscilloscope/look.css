@@ -1,0 +1,87 @@
+/* oscilloscope: a green trace oscilloscope with its graticule. The screen is the list, one trace to a task with its pulse stepping later in time down the screen, a finished trace goes flat, and the filters are the soft keys beside the glass. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;700&display=swap");
+:root{--case:#c9c5b8;--case-d:#8f8b7e;--ink:#1d1f1b;--screen:#06170f;--green:#7dffa9;--dim:#6fb489;--amber:#ffc65c;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--cond:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
+  --grat:linear-gradient(90deg,#7dffa926 1px,#0000 1px) 0 0/10% 100%,linear-gradient(#7dffa926 1px,#0000 1px) 0 0/100% 56px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.3 var(--cond);background:#4a4d47;padding:24px 16px}
+.title,.kicker,.count,.note,.empty,.sheet-title,.list{margin:0;padding:0}
+.list{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 96px 220px;grid-template-rows:auto 1fr auto auto;column-gap:16px;padding:20px 24px;background:linear-gradient(#d8d4c8,var(--case));border-radius:16px;box-shadow:0 20px 34px #0009,inset 0 0 0 2px #fff8,inset 0 -6px 0 var(--case-d)}
+/* screen: readout strip, then the traces */
+.top{grid-column:1;grid-row:1;background:var(--screen);color:var(--green);border:14px solid #2b2d28;border-bottom:0;border-radius:16px 16px 0 0;padding:10px 16px 8px;display:grid;grid-template-columns:auto 1fr auto;column-gap:24px;align-items:center;font-family:var(--mono)}
+.title{grid-column:1;grid-row:1;font:600 34px/1 var(--mono);text-transform:uppercase;text-shadow:0 0 10px #7dffa999}
+.kicker{grid-column:2;grid-row:1;font-size:13px;color:var(--amber);text-align:center}
+.count{grid-column:3;grid-row:1;font-size:14px;text-transform:uppercase}
+.count b{font:600 30px/1 var(--mono);text-shadow:0 0 10px #7dffa999}
+.count i{font-style:normal}
+.meter{grid-column:1/-1;height:12px;margin-top:8px;border:1px solid #7dffa966;position:relative}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:repeating-linear-gradient(90deg,var(--amber) 0 4px,#0000 4px 6px);transition:width .3s ease-out}
+.deco{display:none}
+.sheet{grid-column:1;grid-row:2/5;background:var(--grat),var(--screen);color:var(--green);border:14px solid #2b2d28;border-top:0;border-radius:0 0 16px 16px;padding:0 0 8px;min-height:480px;font-family:var(--mono)}
+.sheet-title{font:400 12px/2 var(--mono);color:var(--dim);padding:0 16px;border-block:1px solid #7dffa955;display:flex;justify-content:space-between}
+.sheet-title::before{content:"CH1"}
+.sheet-title::after{content:"TIME/DIV  trigger: now";white-space:pre}
+.task{--x:calc(mod(var(--i),7)*8% + 4%);position:relative;display:grid;grid-template-columns:36px 24px 1fr 70px 64px 28px;gap:0 10px;align-items:start;height:62px;padding:6px 12px 0}
+/* the trace: flat, one pulse, flat */
+.task::before,.task::after{content:"";position:absolute;bottom:8px;pointer-events:none;border-color:var(--green);filter:drop-shadow(0 0 3px #7dffa9)}
+.task::before{left:0;width:var(--x);height:16px;border-bottom:2px solid var(--green)}
+.task::after{left:var(--x);right:0;height:16px;border-left:2px solid var(--green);
+  background:linear-gradient(var(--green) 0 0) 0 0/46px 2px no-repeat,linear-gradient(var(--green) 0 0) 45px 0/2px 100% no-repeat,linear-gradient(var(--green) 0 0) 46px 100%/calc(100% - 46px) 2px no-repeat}
+.task[data-done="true"]::before{width:100%;border-color:var(--dim);filter:none}
+.task[data-done="true"]::after{display:none}
+.check{position:relative;width:36px;height:30px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:18px;height:18px;border:2px solid var(--green);border-radius:50%;box-shadow:0 0 6px #7dffa9aa}
+[data-done="true"] .box{border-color:var(--dim);box-shadow:none;background:linear-gradient(var(--dim) 0 0) 50%/10px 3px no-repeat}
+.num{line-height:30px;font-size:12px;color:var(--dim)}.num::before{content:"T"}
+.text{font:600 17px/30px var(--mono);overflow-wrap:anywhere;text-shadow:0 0 8px #7dffa977}
+[data-done="true"] .text{font-weight:400;color:var(--dim);text-shadow:none;text-decoration:line-through}
+.when{line-height:30px;color:var(--amber)}
+.tag{line-height:30px;font-size:12px;color:var(--dim);text-transform:uppercase}
+.del{width:28px;height:28px;padding:0;border:0;background:none;color:var(--dim);font-size:19px;cursor:pointer}
+.del:hover{background:var(--green);color:var(--screen)}
+.empty{padding:80px 16px;text-align:center;color:var(--amber)}
+.empty::before{content:"NO SIGNAL";display:block;font:600 30px/2 var(--mono)}
+
+/* soft keys */
+.filters{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:56px;padding-top:110px}
+.filters button{position:relative;height:56px;border:0;border-radius:6px;background:#eeebe2;font:700 16px var(--cond);text-transform:uppercase;box-shadow:0 4px 0 var(--case-d),inset 0 0 0 1px #6e6a5f;cursor:pointer}
+.filters button::before{content:"";position:absolute;left:-18px;top:50%;width:10px;height:3px;background:var(--ink)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--amber);transform:translateY(3px);box-shadow:0 1px 0 var(--case-d)}
+/* input section and knobs */
+.add{grid-column:3;grid-row:1/3;align-self:start;display:grid;gap:8px;padding:14px;border:2px solid var(--case-d);border-radius:10px}
+.add label{font-weight:700;text-transform:uppercase;letter-spacing:.14em}
+.add label::before{content:"Input: "}
+.add input{min-width:0;width:100%;height:40px;border:2px solid var(--ink);border-radius:4px;background:#fff;padding:0 8px;font:400 13px var(--mono)}
+.add input::placeholder{color:#55574f;opacity:1}
+.add button{justify-self:center;width:72px;height:72px;border-radius:50%;border:6px solid var(--case-d);background:var(--ink);color:#fff;font:700 16px var(--cond);text-transform:uppercase;cursor:pointer}
+.add button:hover{background:#3b5c48}
+.add button:active{transform:scale(.95)}
+.foot{grid-column:3;grid-row:3/5;align-self:end;display:grid;gap:14px;justify-items:center;text-align:center}
+.clear{min-height:40px;padding:0 16px;border:2px solid var(--ink);border-radius:20px;background:#e0662f;color:#160800;font:700 15px var(--cond);text-transform:uppercase;cursor:pointer}
+.clear:hover{background:var(--ink);color:#fff}
+.note{font-size:13px}
+.d4,.d5{display:block;width:84px;height:84px;border-radius:50%;background:linear-gradient(#fff,#fff) 50% 8px/4px 22px no-repeat,radial-gradient(circle,#4a4c45 0 62%,#2b2d28 63%);box-shadow:0 5px 8px #0006,0 0 0 6px #b4b0a3;margin-bottom:22px;position:relative;order:-1}
+.d4{transform:rotate(-40deg)}.d5{transform:rotate(65deg)}
+:focus-visible{outline:3px solid #ffb000;outline-offset:2px;box-shadow:0 0 0 6px #000}
+.check input:focus-visible + .box{outline:3px solid #ffb000;outline-offset:3px}
+@media (max-width:860px){
+  body{padding:10px 8px}
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:10px}
+  .top{grid-column:1;grid-row:1;border-width:8px;grid-template-columns:1fr auto;padding:8px 10px}
+  .title{font-size:26px}.kicker{grid-column:1/-1;grid-row:3;text-align:left;margin-top:6px}.count{grid-column:2}
+  .sheet{grid-column:1;grid-row:2;border-width:8px;min-height:0}
+  .filters{grid-column:1;grid-row:3;flex-direction:row;gap:12px;padding:14px 0 4px}
+  .filters button{flex:1;height:44px}.filters button::before{left:50%;top:-12px;width:3px;height:10px}
+  .add{grid-column:1;grid-row:4;margin-top:12px;grid-template-columns:1fr auto}.add label{grid-column:1/-1}.add button{width:56px;height:56px;border-width:4px}
+  .foot{grid-column:1;grid-row:5;margin-top:12px}.d4,.d5{display:none}
+  .task{grid-template-columns:32px 1fr auto 28px;gap:0 6px;height:84px;padding:4px 8px 0}
+  .task::before,.task::after{height:12px;bottom:6px}
+  .check{width:32px}.num{display:none}
+  .text{grid-column:2/4;grid-row:1;font-size:14px;line-height:20px;padding-top:5px}
+  .when{grid-column:2;grid-row:2;line-height:20px;font-size:13px}.tag{grid-column:3;grid-row:2;line-height:20px;font-size:11px}
+  .del{grid-column:4;grid-row:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

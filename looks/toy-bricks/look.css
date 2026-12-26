@@ -1,0 +1,75 @@
+/* toy-bricks: plastic toy building bricks with studs. Each task is a brick of its own length laid into a wall from the baseplate up, and a finished brick is swapped for a flat grey tile. */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap");
+:root{--ink:#14161c;--red:#c4261d;--blue:#1b5fb8;--yellow:#f6c614;--green:#1c7a3c;--orange:#f08019;--grey:#c3c8d0;--white:#fff;--f:"Fredoka","Trebuchet MS",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 20px 40px;color:var(--ink);font:500 16px/1.3 var(--f);background:#dcebf7}
+.page{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:36px;align-items:start}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.deco{display:none}
+/* studs: a row of round knobs standing on the top edge */
+.top,.add,.task,.foot{--studs:radial-gradient(ellipse 13px 4px at 50% 4px,rgba(255,255,255,.55) 98%,transparent),linear-gradient(90deg,transparent 7px,var(--c) 7px 33px,transparent 33px)}
+.top::before,.add::before,.task::before,.foot::before{content:"";position:absolute;left:8px;right:8px;bottom:100%;height:11px;background:var(--studs);background-size:40px 100%;background-repeat:round;border-radius:4px 4px 0 0;filter:brightness(1.06)}
+.top,.add,.task,.foot{position:relative;background:var(--c);box-shadow:inset 0 4px 0 rgba(255,255,255,.25),inset 0 -7px 0 rgba(0,0,0,.22),0 3px 5px rgba(20,30,60,.28);border-radius:5px}
+.top{--c:var(--yellow);grid-column:1;grid-row:1;margin-top:12px;padding:16px 18px 22px;text-align:center}
+.kicker{margin:0;font:600 14px var(--f)}
+.title{margin:4px 0;display:flex;flex-direction:column;align-items:center;gap:8px;font:700 60px/1 var(--f);text-transform:uppercase}
+.title span{display:block;background:var(--red);color:#fff;padding:2px 20px 8px;border-radius:5px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22);min-width:170px}
+.title span:last-child{background:var(--blue)}
+.count{margin:8px 0 0;font:600 18px var(--f)}.count b{font-size:30px}.count i{font-style:normal}
+.meter{margin-top:8px;height:26px;background:rgba(0,0,0,.18);border-radius:4px;padding:3px}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:radial-gradient(circle at 10px 10px,#5fbf7c 0 6px,var(--green) 7px) 0 0/20px 20px;border-radius:3px;transition:width .4s cubic-bezier(.3,1.5,.5,1)}
+.add{--c:var(--blue);grid-column:1;grid-row:2;margin-top:28px;padding:16px 16px 22px;display:grid;gap:8px;color:#fff}
+.add label{font:600 16px var(--f)}
+.add input{width:100%;height:44px;border:0;border-radius:5px;background:#fff;color:var(--ink);font:500 17px var(--f);padding:0 12px;box-shadow:inset 0 3px 4px rgba(0,0,0,.25)}
+.add input::placeholder{color:#555b68;opacity:1}
+.add button{height:44px;border:0;border-radius:5px;background:var(--yellow);color:var(--ink);font:700 18px var(--f);cursor:pointer;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22)}
+.add button:active{box-shadow:inset 0 -2px 0 rgba(0,0,0,.22);transform:translateY(3px)}
+.add :focus-visible{outline-color:#fff}
+.filters{grid-column:1;grid-row:3;margin-top:20px;display:flex;gap:4px}
+.filters button{flex:1;height:44px;border:0;border-radius:5px;background:var(--grey);color:var(--ink);font:600 16px var(--f);cursor:pointer;box-shadow:inset 0 -7px 0 rgba(0,0,0,.2)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:inset 0 -2px 0 rgba(255,255,255,.2);transform:translateY(4px)}
+.foot{--c:var(--white);grid-column:1;grid-row:4;margin-top:30px;padding:12px 14px 18px;display:grid;gap:6px;justify-items:center;text-align:center}
+.clear{min-height:36px;padding:0 18px;border:0;border-radius:5px;background:var(--red);color:#fff;font:600 16px var(--f);cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22)}
+.note{margin:0;font-size:14px}
+/* the wall, built upward from a green baseplate */
+.sheet{grid-column:2;grid-row:1/-1;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;min-height:820px}
+.sheet-title{margin:0 0 auto;font:600 20px var(--f);text-align:right;padding-bottom:16px}
+.sheet::after{content:"";height:34px;border-radius:4px;background:radial-gradient(circle at 20px 14px,#35a85a 0 9px,#135c2c 10px 11px,transparent 12px) 0 0/40px 34px,var(--green)}
+.list{list-style:none;margin:0;padding:12px 0 0;display:flex;flex-wrap:wrap-reverse;align-items:flex-end;gap:13px 4px}
+.task{--c:var(--red);flex:1 1 330px;display:grid;grid-template-columns:52px minmax(0,1fr) 32px;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-height:128px;padding:14px 14px 20px;color:#fff}
+.task:nth-child(3n+2){flex-basis:250px}.task:nth-child(4n+3){flex-basis:430px}
+.task[data-tag="family"]{--c:var(--blue)}
+.task[data-tag="town"]{--c:var(--yellow);color:var(--ink)}
+.task[data-tag="fun"]{--c:var(--orange);color:var(--ink)}
+.task[data-tag="new"]{--c:var(--white);color:var(--ink)}
+.check{grid-column:1;grid-row:1/3;position:relative;width:52px;height:52px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{display:block;width:52px;height:52px;border-radius:50%;background:#fff;border:5px solid rgba(0,0,0,.18);background-clip:padding-box;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.check:active .box{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.check input:checked+.box{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.5'/%3E%3C/svg%3E") center/32px no-repeat;box-shadow:none}
+.check input:focus-visible+.box{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px #fff}
+.num{display:none}
+.text{grid-column:2;grid-row:1;align-self:end;font:600 20px/1.2 var(--f);overflow-wrap:anywhere}
+.when{grid-column:2;grid-row:2;align-self:start;font:500 15px var(--f)}
+.tag{grid-column:2;grid-row:2;justify-self:end;align-self:start;font:600 14px var(--f);text-transform:uppercase;letter-spacing:.08em}
+.del{grid-column:3;grid-row:1/3;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.85);color:var(--ink);font:600 20px var(--f);cursor:pointer;padding:0}
+.del:hover{background:var(--ink);color:#fff}
+/* finished: a smooth grey tile, no studs */
+.task[data-done="true"]{--c:var(--grey);color:#30343d;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.2)}
+.task[data-done="true"]::before{display:none}
+.task[data-done="true"] .text{font-weight:500;text-decoration:line-through 2px}
+.empty{margin:0 0 4px;padding:30px;background:#fff;border-radius:5px;text-align:center;font-size:20px}
+@media (max-width:760px){
+  body{padding:14px 10px 30px}
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .top,.add,.filters,.sheet,.foot{grid-column:1;grid-row:auto}
+  .title{flex-direction:row;justify-content:center;font-size:40px}.title span{min-width:0}
+  .filters{margin-bottom:8px}
+  .sheet{min-height:0;margin-top:14px}
+  .task{flex:0 0 100%;min-height:92px;padding:10px 10px 16px}
+  .task:nth-child(3n+2){width:86%;flex-basis:88%}
+  .task:nth-child(4n+3){flex-basis:100%}
+  .text{font-size:17px}
+  .foot{margin-top:26px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

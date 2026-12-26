@@ -1,0 +1,103 @@
+/* teletext: a teletext page with blocky colours and page numbers. Forty columns on black, eight flat colours, a double-height headline on a blue band, every task an index line that ends in its own three digit page number, and four coloured keys along the bottom edge. */
+@import url("https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double&family=Bitcount+Single&display=swap");
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --k:#000; --w:#fff; --y:#ffff00; --c:#00ffff; --g:#00f000; --m:#ff5cff; --r:#ff2a2a; --b:#0000d0;
+  --fs:clamp(16px,4.15vw,24px); --row:calc(var(--fs) * 1.35);
+  --text:"Bitcount Single","VT323","Lucida Console",Menlo,Consolas,monospace;
+  --big:"Bitcount Grid Double","Bitcount Single","Lucida Console",Menlo,monospace;
+}
+html{background:var(--k)}
+body{margin:0;background:var(--k);color:var(--w);font-family:var(--text)}
+/* the screen: one fixed character size, everything sits on whole text rows */
+.page{font-size:var(--fs);line-height:var(--row);width:min(100%,52ch);margin:0 auto;padding:var(--row) 1ch;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr);column-gap:0;
+  grid-template-areas:"top top top top" "sheet sheet sheet sheet" "add add add add" "filters filters filters clear" "note note note note"}
+p,h1,h2,ul{margin:0;padding:0}
+button,input{font:inherit;line-height:var(--row);border-radius:0}
+:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+
+/* row 1: page number and date, as every page prints them */
+.top{grid-area:top;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22ch)}
+.kicker{grid-column:1/-1;display:flex;gap:1ch;white-space:nowrap}
+.kicker::before{content:"P100" / "";margin-right:auto;color:var(--w)}
+.day{color:var(--c)}.date{color:var(--y)}.year{color:var(--y)}
+/* rows 2 to 4: blue band, double-height headline, a tick built from mosaic blocks */
+.title{grid-column:1/-1;margin-top:calc(var(--row) / 2);height:calc(var(--row) * 3);padding:0 1ch;background:var(--b);color:var(--y);
+  font:400 calc(var(--fs) * 2.5)/calc(var(--row) * 3) var(--big);letter-spacing:.04em;overflow:hidden}
+.title span{display:inline-block;transform:translateY(.1em) scaleY(1.45)}
+.deco{display:none}
+.d1{display:block;position:absolute;right:2ch;top:calc(var(--row) * 1.9);width:7.5ch;height:calc(var(--row) * 2.2);
+  background:
+    linear-gradient(var(--g),var(--g)) 0 66.6%/20.5% 25.5% no-repeat,
+    linear-gradient(var(--g),var(--g)) 25% 100%/20.5% 25.5% no-repeat,
+    linear-gradient(var(--g),var(--g)) 50% 66.6%/20.5% 25.5% no-repeat,
+    linear-gradient(var(--g),var(--g)) 75% 33.3%/20.5% 25.5% no-repeat,
+    linear-gradient(var(--g),var(--g)) 100% 0/20.5% 25.5% no-repeat}
+.d2{display:block;grid-column:1/-1;grid-row:3;height:calc(var(--row) / 3);
+  background:repeating-linear-gradient(90deg,var(--c) 0 .8ch,var(--k) .8ch 1ch)}
+.count{grid-row:4;margin-top:calc(var(--row) / 2);color:var(--w);white-space:nowrap}
+.count b{font-weight:400;color:var(--y)}
+.count i{font-style:normal}
+.count span{color:var(--g)}
+/* progress: separated mosaic blocks, one per task, green when done */
+.meter{grid-row:4;margin-top:calc(var(--row) / 2);align-self:center;width:100%;height:calc(var(--row) * .68);
+  background:repeating-linear-gradient(90deg,var(--b) 0 calc(100% / var(--all) - .4ch),var(--k) calc(100% / var(--all) - .4ch) calc(100% / var(--all)))}
+.meter-fill{height:100%;width:calc(var(--part) * 100%);
+  background:repeating-linear-gradient(90deg,var(--g) 0 calc(100% / max(var(--done),1) - .4ch),var(--k) calc(100% / max(var(--done),1) - .4ch) calc(100% / max(var(--done),1)))}
+
+/* the index */
+.sheet{grid-area:sheet;margin-top:var(--row)}
+.sheet-title{padding:0 1ch;background:var(--c);color:var(--k);font:inherit;font-weight:400}
+.list{list-style:none;margin-top:calc(var(--row) / 2)}
+.task{display:grid;grid-template-columns:3ch 6ch minmax(0,1fr) 7ch 4ch 3ch;grid-template-areas:"check when text tag num del";align-items:start;min-height:var(--row)}
+.check{grid-area:check;position:relative;display:block;min-width:24px;height:100%;min-height:24px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{position:absolute;left:.25ch;top:calc(var(--row) * .16);width:1.5ch;height:calc(var(--row) * .68);border:.3ch solid var(--w)}
+.check:hover .box{border-color:var(--y)}
+.check input:checked + .box{background:var(--g);border-color:var(--g)}
+.check input:focus-visible + .box{outline:3px solid var(--w);outline-offset:2px}
+.when{grid-area:when;color:var(--y)}
+.text{grid-area:text;color:var(--w);overflow-wrap:anywhere;padding-right:1ch}
+.task:nth-child(even) .text{color:var(--c)}
+.tag{grid-area:tag;color:var(--m)}
+.num{grid-area:num;font-size:0;text-align:right}
+.num::after{counter-reset:p calc(101 + var(--i));content:counter(p);font-size:var(--fs);color:var(--w)}
+.del{grid-area:del;justify-self:end;min-width:24px;width:2ch;height:var(--row);min-height:24px;padding:0;border:0;background:none;color:var(--r);cursor:pointer}
+.del:hover{background:var(--r);color:var(--k)}
+/* done: the block is filled and the whole line turns green */
+.task[data-done="true"] .text,.task[data-done="true"] .when,.task[data-done="true"] .tag,.task[data-done="true"] .num::after{color:var(--g)}
+.empty{margin-top:calc(var(--row) / 2);padding:0 1ch;color:var(--y)}
+
+/* the entry line: yellow on blue, with a flashing block */
+.add{grid-area:add;margin-top:var(--row);display:flex;gap:1ch;align-items:stretch;padding:0 1ch;background:var(--b)}
+.add label{color:var(--y);white-space:nowrap}
+.add label::after{content:"" / "";display:inline-block;width:1ch;height:.9em;margin-left:1ch;vertical-align:-.12em;background:var(--w);animation:flash 1s steps(2,jump-none) infinite}
+@keyframes flash{to{opacity:0}}
+.add input{flex:1;min-width:0;min-height:26px;padding:0;border:0;background:transparent;color:var(--w);caret-color:var(--y)}
+.add input::placeholder{color:var(--c);opacity:1}
+.add button{min-height:26px;padding:0 1ch;border:0;background:var(--w);color:var(--k);cursor:pointer}
+.add button:hover{background:var(--y)}
+
+/* the four coloured keys */
+.filters{grid-area:filters;display:grid;grid-template-columns:subgrid;margin-top:calc(var(--row) / 2)}
+.filters button,.clear{min-height:28px;padding:0 1ch;border:0;background:var(--k);text-align:left;cursor:pointer;white-space:nowrap}
+.filters button::before,.clear::before{content:"" / "";display:inline-block;width:1ch;height:.7em;margin-right:1ch;background:currentColor}
+.filters button:nth-child(1){color:var(--r)}.filters button:nth-child(2){color:var(--g)}.filters button:nth-child(3){color:var(--y)}
+.filters button:hover,.clear:hover{text-decoration:underline;text-decoration-thickness:.15em;text-underline-offset:.15em}
+.filters button[aria-pressed="true"]:nth-child(1){background:var(--r);color:var(--k)}
+.filters button[aria-pressed="true"]:nth-child(2){background:var(--g);color:var(--k)}
+.filters button[aria-pressed="true"]:nth-child(3){background:var(--y);color:var(--k)}
+.foot{display:contents}
+.clear{grid-area:clear;margin-top:calc(var(--row) / 2);color:var(--c)}
+.clear:active{background:var(--c);color:var(--k)}
+.note{grid-area:note;margin-top:calc(var(--row) / 2);padding:0 1ch;background:var(--b);color:var(--y)}
+
+@media (max-width:640px){
+  .page{padding:12px 8px}
+  .task{grid-template-columns:3ch 7ch minmax(0,1fr) 4ch 3ch;grid-template-areas:"check when text num del" "check tag text num del"}
+  .filters button,.clear{padding:0 .5ch}
+  .filters button::before,.clear::before{margin-right:.5ch}
+  .d1{right:1ch}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

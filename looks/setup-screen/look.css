@@ -1,0 +1,84 @@
+/* setup-screen: a text mode first-run set-up screen of no particular system. A side column names the steps and counts what is set up, the list is ticked off in one ruled box, and the keys that work are written under it. */
+@import url("https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;700&display=swap");
+:root{--ground:#2b1733;--raised:#43254f;--cream:#f3e9d8;--amber:#ffac5a;--mint:#9fe0bd;--faded:#c0acc6;--mono:"Red Hat Mono",Menlo,Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ground)}
+body{margin:0;padding:36px 16px 40px;color:var(--cream);font:400 16px/24px var(--mono)}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:40px;align-items:start}
+.deco{display:none}
+/* side column: name, date, count, bar and the steps */
+.top{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;border-right:1px dashed var(--faded);padding-right:24px;align-self:stretch}
+.title{font:700 44px/48px var(--mono);color:var(--amber)}
+.title::after{content:"set-up";display:block;font:400 18px/24px var(--mono);letter-spacing:.3em;color:var(--cream)}
+.kicker{margin:0 0 8px;color:var(--faded);font-size:14px}
+.count{margin-top:32px}
+.count::before{content:"Still to do";display:block;color:var(--mint)}
+.count b{font-weight:700;font-size:22px}.count i{font-style:normal}
+/* meter: a row of blocks in a ruled slot, with the figures spelled out under it */
+.meter{margin:16px 0 34px;height:24px;border:1px solid var(--cream);padding:3px;position:relative;counter-reset:d var(--done) a var(--all)}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:repeating-linear-gradient(90deg,var(--mint) 0 8px,#0000 8px 11px);transition:width .4s steps(8)}
+.meter::after{content:counter(d) " of " counter(a) " set up";position:absolute;left:0;top:28px;font-size:14px;line-height:20px;color:var(--mint);white-space:nowrap}
+.top::after{content:"Steps\A\A  1  Say hello\A> 2  Tick the list\A  3  Finish";white-space:pre;font-size:14px;line-height:26px;color:var(--faded);margin-top:8px}
+/* filters: three tabs that sit on the box */
+.filters{grid-column:2;grid-row:1;display:flex;gap:4px}
+.filters button{min-height:34px;min-width:96px;border:1px solid var(--cream);border-bottom:0;background:none;cursor:pointer}
+.filters button:hover{background:var(--raised)}
+.filters button[aria-pressed="true"]{background:var(--cream);color:var(--ground);font-weight:700}
+.sheet{grid-column:2;grid-row:2;border:1px solid var(--cream);padding:14px 10px 10px}
+.sheet-title{font:400 14px/20px var(--mono);color:var(--mint);padding:0 8px 10px;border-bottom:1px dashed var(--faded)}
+.sheet-title::before{content:"Your list: tick each item when it is ready. "}
+.sheet-title{font-size:0}.sheet-title::before{font-size:14px}
+.task{display:grid;grid-template-columns:40px 3ch minmax(0,1fr) 6ch 8ch 30px;align-items:center;gap:0 12px;min-height:44px;padding:4px 6px}
+.task:hover,.task:focus-within{background:var(--raised)}
+.check{position:relative;width:40px;height:30px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{display:block;text-align:center;line-height:30px;white-space:pre;font-weight:700}
+.box::before{content:"( )"}
+[data-done="true"] .box{color:var(--mint)}
+[data-done="true"] .box::before{content:"(*)"}
+.num{color:var(--faded);text-align:right}
+.text{overflow-wrap:anywhere}
+[data-done="true"] .text{color:var(--faded)}
+[data-done="true"] .text::after{content:"  ready";color:var(--mint);font-size:13px;white-space:pre-wrap}
+.when{color:var(--amber)}
+.tag{color:var(--faded);font-size:14px}
+.del{width:30px;height:30px;border:0;background:none;cursor:pointer;padding:0;color:var(--faded)}
+.del:hover{background:var(--amber);color:var(--ground)}
+.empty{text-align:center;padding:40px 8px;color:var(--faded)}
+/* the prompt under the box */
+.add{grid-column:2;grid-row:3;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.add label{color:var(--mint);white-space:nowrap}
+.add input{flex:1;min-width:0;height:38px;border:0;border-bottom:2px solid var(--amber);border-radius:0;background:var(--raised);padding:0 1ch}
+.add input::placeholder{color:var(--faded);opacity:1}
+.add button{min-height:38px;border:0;background:var(--amber);color:var(--ground);font-weight:700;padding:0 14px;cursor:pointer}
+.add button::before,.clear::before{content:"[ "}
+.add button::after,.clear::after{content:" ]"}
+.add button:hover{background:var(--cream)}
+.add button:active,.clear:active{transform:translateY(2px)}
+.foot{grid-column:1/-1;grid-row:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:30px;border-top:1px dashed var(--faded);padding-top:14px}
+.foot::after{content:"Keys: Tab moves, Space ticks, Enter adds.";order:2;color:var(--mint);font-size:14px}
+.clear{order:1;min-height:34px;border:0;background:none;color:var(--amber);cursor:pointer;padding:0 4px}
+.clear:hover{background:var(--amber);color:var(--ground)}
+.note{order:3;font-size:14px;color:var(--faded)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.check input:focus-visible+.box{background:var(--amber);color:var(--ground)}
+@media (max-width:760px){
+  body{padding:16px 10px 32px;font-size:15px;line-height:22px}
+  .page{display:flex;flex-direction:column;align-items:stretch}
+  .top{border-right:0;padding-right:0}
+  .title{font-size:34px;line-height:38px}.title::after{display:inline;margin-left:10px;font-size:15px}
+  .kicker{margin-bottom:4px}
+  .count{margin-top:14px}.count::before{display:inline;margin-right:1ch}
+  .meter{margin:10px 0 32px}
+  .top::after{content:none}
+  .add{order:1;margin-top:16px}.add label{width:100%}
+  .sheet{padding:10px 6px 6px}
+  .task{grid-template-columns:40px minmax(0,1fr) 30px;gap:0 8px;padding:6px 2px}
+  .num{display:none}.check{grid-column:1;grid-row:1/3}.text{grid-column:2;grid-row:1}
+  .when{grid-column:2;grid-row:2;font-size:13px}.tag{grid-column:2;grid-row:2;justify-self:end;font-size:13px}.del{grid-column:3;grid-row:1/3}
+  [data-done="true"] .text::after{content:none}
+  .foot{order:2;margin-top:20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

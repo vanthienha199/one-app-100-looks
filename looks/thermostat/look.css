@@ -1,0 +1,67 @@
+/* thermostat: a round wall thermostat dial. One big dial reads how many tasks are still warm, the ring fills as they cool, and the list is the day's heating programme ordered by time. */
+@import url("https://fonts.googleapis.com/css2?family=Jost:wght@300;400;600&display=swap");
+:root{--wall:#d9d5c9;--face:#f7f4ea;--ink:#23211d;--mute:#57534a;--amber:#a8480c;--glow:#f08a24;--font:"Jost",Futura,"Century Gothic",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.35 var(--font);
+  background:var(--wall) repeating-linear-gradient(90deg,#0000 0 38px,#ffffff55 38px 40px,#0000 40px 46px,#00000008 46px 48px)}
+.title,.kicker,.count,.note,.empty,.sheet-title,.list{margin:0;padding:0}.list{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1152px;margin:0 auto;padding:40px 24px;display:grid;grid-template-columns:500px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:48px;align-content:start}
+.top{grid-column:1;grid-row:1/-1;align-self:start;position:relative;width:500px;height:500px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(circle,var(--face) 0 158px,#8d877a 159px,#fdfbf4 162px,#cfc9ba 176px,#0000 177px);box-shadow:0 30px 40px -12px #0007,0 4px 8px #0004}
+.top::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;background:conic-gradient(from 200deg,#b98b3c,#f6e3a8,#a57a30,#e9cf8c,#b98b3c,#f6e3a8,#a57a30,#b98b3c)}
+.top{isolation:isolate}
+/* ring of ticks; the lit part is progress */
+.meter{position:absolute;inset:30px;border-radius:50%;background:#e9e5d8;transform:none}
+.meter::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -135deg,#23211d88 0 .7deg,#0000 .7deg 4.5deg);
+  -webkit-mask:radial-gradient(closest-side,#0000 83%,#000 84%);mask:radial-gradient(closest-side,#0000 83%,#000 84%)}
+.meter-fill{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -135deg,var(--glow) calc(var(--part)*270deg),#0000 0);
+  -webkit-mask:radial-gradient(closest-side,#0000 82%,#000 83% 97%,#0000 98%);mask:radial-gradient(closest-side,#0000 82%,#000 83% 97%,#0000 98%)}
+.d1{display:block;position:absolute;left:50%;top:50%;width:6px;height:214px;margin:-214px 0 0 -3px;transform-origin:50% 100%;transform:rotate(calc(var(--part)*270deg - 135deg));transition:transform .5s cubic-bezier(.3,1.4,.5,1);
+  background:linear-gradient(var(--amber) 0 62px,#0000 62px)}
+.d2{display:block;position:absolute;left:50%;top:50%;width:324px;height:324px;margin:-162px;border-radius:50%;background:var(--face);box-shadow:0 6px 14px #0005,inset 0 0 0 6px #fdfbf4}
+.kicker,.title,.count{position:relative;z-index:2}
+.kicker{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.kicker .year{display:none}
+.title{font:600 26px/1.1 var(--font);text-transform:uppercase;letter-spacing:.34em;padding-left:.34em;margin-top:8px}
+.count{display:grid;justify-items:center;grid-template-columns:auto auto auto;justify-content:center;column-gap:6px;color:var(--mute);font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+.count .open-n{grid-column:1/-1;font:300 128px/1 var(--font);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.count i{font-style:normal}.count .all-n{font-weight:600}
+.add,.filters,.sheet,.foot{grid-column:2}
+.add{display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.add label{grid-column:1/-1;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.add input{min-width:0;height:48px;border:0;border-radius:24px;padding:0 20px;background:var(--face);box-shadow:inset 0 2px 5px #0003;font-size:17px}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{width:64px;height:64px;margin-top:-8px;border:0;border-radius:50%;font:600 15px var(--font);cursor:pointer;background:radial-gradient(circle at 40% 30%,#fffdf6,#d6d0c0);box-shadow:0 4px 8px #0005,inset 0 0 0 1px #0002;text-transform:uppercase}
+.add button:active{transform:scale(.95);box-shadow:0 1px 3px #0005}
+.filters{display:flex;margin-top:14px;padding:4px;border-radius:999px;background:#bdb8aa;box-shadow:inset 0 2px 4px #0003;justify-self:start}
+.filters button{min-height:34px;min-width:84px;border:0;border-radius:999px;background:none;font:600 13px var(--font);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--face);color:var(--amber);box-shadow:0 2px 5px #0004}
+.sheet{margin-top:20px;background:var(--face);border-radius:20px;padding:8px 20px;box-shadow:0 14px 26px -12px #0006}
+.sheet-title{padding:10px 0;font:600 12px var(--font);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.sheet-title::before{content:"Programme \00B7  "}
+.task{display:grid;grid-template-columns:16px 80px 1fr 40px 28px;grid-template-rows:auto auto;column-gap:14px;align-items:center;border-top:1px solid #23211d22;padding:8px 0}
+.when{grid-column:2;grid-row:1/3;font:300 30px/1 var(--font);font-variant-numeric:tabular-nums}
+.num{grid-column:1;grid-row:1/3;font:600 12px var(--font);color:var(--mute)}
+.text{grid-column:3;grid-row:1;font-size:17px;line-height:1.25}
+.tag{grid-column:3;grid-row:2;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.check{grid-column:4;grid-row:1/3;position:relative;width:40px;height:40px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0 6px,#f08a2455 7px 9px,#0000 10px),radial-gradient(circle at 40% 30%,#fffdf6,#dcd6c6);box-shadow:0 2px 5px #0005}
+.del{grid-column:5;grid-row:1/3;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.del:hover{background:var(--ink);color:var(--face)}
+[data-done="true"] .when,[data-done="true"] .text{color:var(--mute)}
+[data-done="true"] .text{text-decoration:line-through 1px}
+[data-done="true"] .tag::after{content:" \00B7  off"}
+[data-done="true"] .box{background:radial-gradient(circle,#6b675d 0 6px,#0000 7px),#cbc6b8;box-shadow:inset 0 2px 5px #0006}
+.empty{padding:40px 0;text-align:center;color:var(--mute);font-size:18px;border-top:1px solid #23211d22}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
+.note{font-size:13px;color:var(--mute)}
+.clear{min-height:36px;padding:0 18px;border:1.5px solid var(--ink);border-radius:999px;background:none;font:600 12px var(--font);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.clear:hover{background:var(--ink);color:var(--face)}
+.d3,.d4,.d5,.d6{display:none}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.check input:focus-visible+.box{outline:3px solid var(--amber);outline-offset:3px}
+@media (max-width:1040px){.page{grid-template-columns:minmax(0,520px);justify-content:center;padding:20px 12px}.top,.add,.filters,.sheet,.foot{grid-column:1}.top{grid-row:auto;justify-self:center;zoom:.72;margin-bottom:28px}.filters{justify-self:center}.sheet{padding:8px 12px}
+ .task{grid-template-columns:12px 60px 1fr 40px 28px;column-gap:7px}.when{font-size:23px}.foot{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

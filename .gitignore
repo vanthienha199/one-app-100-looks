@@ -1,0 +1,5 @@
+node_modules/
+shots/
+_spare/
+.DS_Store
+looks_plan.json

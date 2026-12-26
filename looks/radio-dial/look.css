@@ -1,0 +1,78 @@
+/* radio-dial: an old radio tuning dial with station names. Tasks are stations lettered across a lit glass dial, each a step further along the band, the time stands where the frequency is read, and a red needle moves as tasks are done. */
+@import url("https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500;600;700&family=Limelight&display=swap");
+:root{--wood:#5b2f17;--wood-d:#36190a;--glass:#1d1408;--lit:#ffe9b3;--dim:#c0a978;--amber:#ffbe4d;--red:#ff5a45;--brass:#d9b45f;--ivory:#f3e9d2;--ink:#261505;
+  --deco:"Limelight",Georgia,serif;--sans:"Josefin Sans","Futura","Century Gothic",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ivory);font:600 14px/1.3 var(--sans);background:#b9a789;padding:18px 12px}
+.title,.kicker,.count,.note,.empty,.sheet-title,.list{margin:0;padding:0}
+.list{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:22px 34px 20px;border-radius:120px 120px 22px 22px;
+  background:repeating-linear-gradient(92deg,#0000 0 9px,#00000026 9px 11px,#0000 11px 23px,#ffffff0d 23px 26px),linear-gradient(var(--wood),#4a2410);box-shadow:0 20px 30px #0007,inset 0 3px 0 #ffffff33,inset 0 -6px 0 var(--wood-d)}
+/* speaker cloth with the brass name plate */
+.top{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:118px auto;align-items:center;justify-items:center;border-radius:92px 92px 0 0;overflow:hidden;border:4px solid var(--brass);border-bottom:0;
+  background:repeating-linear-gradient(90deg,#0000 0 3px,#00000040 3px 5px),repeating-linear-gradient(0deg,#0000 0 3px,#ffffff14 3px 5px),#8a6a3e}
+.title{grid-column:2;grid-row:1;font:400 46px/1 var(--deco);color:var(--ink);background:linear-gradient(#f2d88f,var(--brass) 60%,#b8923f);padding:14px 34px 12px;border-radius:40px;border:2px solid #7a5c1f;box-shadow:0 5px 10px #0007;white-space:nowrap}
+.kicker{grid-column:1;grid-row:1;background:var(--glass);color:var(--lit);padding:10px 16px 8px;border-radius:6px;border:2px solid var(--brass);text-align:center;text-transform:uppercase;letter-spacing:.1em}
+.count{grid-column:3;grid-row:1;background:var(--glass);color:var(--lit);padding:4px 18px;border-radius:40px;border:2px solid var(--brass);text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:baseline;gap:6px}
+.count b{font:400 32px/1.2 var(--deco);color:var(--amber)}
+.count i{font-style:normal}
+/* the scale: the needle sits at the share done */
+.meter{grid-column:1/-1;grid-row:2;justify-self:stretch;height:46px;background:var(--glass);border-top:3px solid var(--brass);padding:0 24px;position:relative}
+.meter::before{content:"";position:absolute;left:24px;right:24px;bottom:0;height:14px;background:repeating-linear-gradient(90deg,var(--dim) 0 1px,#0000 1px 2%),linear-gradient(var(--dim),var(--dim)) 0 100%/100% 1px no-repeat}
+.meter::after{content:"550   \00b7   650   \00b7   750   \00b7   900   \00b7   1100   \00b7   1300   \00b7   1600";white-space:pre;position:absolute;left:24px;right:24px;top:8px;text-align:center;color:var(--lit);letter-spacing:.14em;word-spacing:14px;overflow:hidden}
+.meter-fill{height:100%;width:calc(var(--part)*100%);border-right:3px solid var(--red);background:linear-gradient(var(--red),var(--red)) 0 100%/100% 3px no-repeat;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.deco{display:none}
+.sheet{grid-column:1/-1;position:relative;isolation:isolate;color:var(--lit);padding:6px 24px 14px;border:4px solid var(--brass);border-top:0;border-radius:0 0 12px 12px;background:radial-gradient(ellipse at 50% 0,#ffbe4d40,#0000 70%),var(--glass)}
+.sheet::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;width:3px;left:calc(24px + (100% - 48px)*var(--part) - 3px);background:var(--red);box-shadow:0 0 8px var(--red);opacity:.4;transition:left .5s ease-out}
+.sheet-title{display:none}
+.task{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto 28px;align-items:center;gap:0 14px;min-height:44px;width:calc(100% - 336px);margin-left:calc(mod(var(--i),7)*56px);border-bottom:1px solid #ffe9b326}
+.check{position:relative;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:18px;height:18px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px 3px #ffbe4d99,inset 0 0 0 3px #fff3cf}
+[data-done="true"] .box{background:#3a2c14;box-shadow:inset 0 0 0 2px var(--dim)}
+.num{display:none}
+.text{font:600 20px/1.2 var(--sans);letter-spacing:.04em;overflow-wrap:anywhere;justify-self:start;padding:0 6px}
+[data-done="true"] .text{font-weight:500;color:var(--dim);text-decoration:line-through 1.5px}
+.tag{font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:var(--dim);padding:0 4px}
+.when{font:400 22px/1 var(--deco);color:var(--amber);padding:0 6px;min-width:86px;text-align:right}
+[data-done="true"] .when{color:var(--dim)}
+.del{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:var(--glass);color:var(--dim);font-size:19px;cursor:pointer}
+.del:hover{background:var(--red);color:var(--glass)}
+.empty{text-align:center;padding:60px 0;font:400 26px var(--deco);color:var(--amber)}
+/* piano keys pick the band; the input is the tuning window */
+.filters{grid-column:1;display:flex;gap:3px;margin-top:16px;justify-self:start;padding:0 8px 6px;background:var(--wood-d);border-radius:0 0 8px 8px}
+.filters button{width:86px;height:58px;border:0;border-radius:0 0 8px 8px;background:linear-gradient(#fffaea,#e3d5b4);color:var(--ink);font:700 15px var(--sans);text-transform:uppercase;letter-spacing:.12em;box-shadow:0 5px 0 #9c8a63;cursor:pointer}
+.filters button[aria-pressed="true"]{transform:translateY(4px);box-shadow:0 1px 0 #9c8a63;background:linear-gradient(#e9b75a,#ffd98a)}
+.add{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;margin-top:16px;align-items:center}
+.add label{grid-column:1/-1;text-transform:uppercase;letter-spacing:.18em;font-size:12px}
+.add input{min-width:0;height:44px;border:3px solid var(--brass);border-radius:8px;background:var(--ivory);color:var(--ink);padding:4px 14px 0;font:600 17px var(--sans)}
+.add input::placeholder{color:#5e4a2a;opacity:1}
+.add button{width:54px;height:54px;border-radius:50%;border:0;background:radial-gradient(circle,#f6e2a6 0 52%,#8d6d2a 54% 58%,#d9b45f 60%);color:var(--ink);font:700 13px var(--sans);text-transform:uppercase;box-shadow:0 5px 8px #0008;cursor:pointer}
+.add button:hover{filter:brightness(1.1)}
+.add button:active{transform:rotate(25deg)}
+.foot{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:24px;margin-top:14px}
+.clear{min-height:34px;padding:2px 18px 0;border:2px solid var(--brass);border-radius:20px;background:none;font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.14em;cursor:pointer}
+.clear:hover{background:var(--brass);color:var(--ink)}
+.note{font-size:12px;letter-spacing:.08em}
+.d4,.d5{display:block;width:46px;height:46px;border-radius:50%;background:linear-gradient(var(--ink),var(--ink)) 50% 5px/3px 13px no-repeat,radial-gradient(circle,#f6e2a6,#a9853a);box-shadow:0 4px 8px #0008;transform:rotate(-50deg)}
+.d4{order:-1;margin-right:auto}.d5{margin-left:auto;transform:rotate(40deg)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px #0b0602}
+.check input:focus-visible + .box{outline:3px solid #fff;outline-offset:5px}
+@media (max-width:860px){
+  body{padding:8px 6px}
+  .page{grid-template-columns:minmax(0,1fr);padding:12px 10px 16px;border-radius:60px 60px 18px 18px}
+  .top{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;border-radius:46px 46px 0 0;padding-top:12px;row-gap:10px}
+  .title{grid-column:1/-1;grid-row:1;font-size:32px;padding:10px 24px 8px}
+  .kicker{grid-column:1;grid-row:2;font-size:11px;padding:8px}.count{grid-column:2;grid-row:2;font-size:11px;padding:2px 10px}.count b{font-size:22px}
+  .meter{grid-row:3}.meter::after{word-spacing:0;content:"550  \00b7  750  \00b7  1100  \00b7  1600"}
+  .sheet{padding:4px 8px 10px}.sheet::before{left:calc(24px + (100% - 48px)*var(--part) - 8px)}
+  .task{grid-template-columns:30px minmax(0,1fr) auto 28px;gap:0 4px;width:calc(100% - 36px);margin-left:calc(mod(var(--i),7)*6px);padding:4px 0}
+  .check{grid-row:1/3;width:30px}.text{grid-column:2;grid-row:1;font-size:16px}.tag{grid-column:2;grid-row:2;justify-self:start;padding:0 6px;font-size:10px}
+  .when{grid-column:3;grid-row:1/3;font-size:17px;min-width:0}.del{grid-column:4;grid-row:1/3}
+  .filters{grid-column:1;justify-self:center}.add{grid-column:1}
+  .foot{flex-wrap:wrap;gap:12px}.d4,.d5{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* the glass follows the scale directly; the keys and tuning window sit below it */
+.sheet{order:1}.filters{order:2}.add{order:3}.foot{order:4}

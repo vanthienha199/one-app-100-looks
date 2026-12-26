@@ -1,0 +1,71 @@
+/* crossword: a newspaper crossword grid with clues. Tasks are clues split into Across and Down, each with a four-square answer you fill in with DONE, and the big grid gets its letters as the day is solved. */
+@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap");
+:root{--news:#efece1;--ink:#1b1b1b;--mute:#4f4d47;--pen:#2c4a8c;--hl:#ffe58a;--serif:"Old Standard TT","Times New Roman",serif;--sans:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px 40px;color:var(--ink);font:400 15px/1.35 var(--serif);background:#6f7a75 repeating-linear-gradient(0deg,#0000 0 3px,#0000000f 3px 4px)}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1120px;margin:0 auto;padding:18px 32px 24px;background:var(--news);display:grid;grid-template-columns:280px minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:32px;box-shadow:0 14px 26px -10px #0008}
+.top{display:contents}
+.kicker{grid-column:1/-1;grid-row:1;order:-3;display:flex;gap:6px;justify-content:center;border-block:1px solid var(--ink);padding:4px 0;font:600 12px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.title{grid-column:1/-1;grid-row:2;display:flex;justify-content:center;align-items:baseline;gap:.25em;font:700 66px/1.1 var(--serif);padding:2px 0 6px;border-bottom:4px double var(--ink);margin-bottom:18px}
+.title::after{content:"Crossword";font-style:italic;font-weight:400}
+.meter{grid-column:1;grid-row:3;width:280px;height:280px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 280' width='280' height='280'%3E%3Crect width='280' height='280' fill='%231b1b1b'/%3E%3Crect x='1' y='1' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='41' y='1' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='81' y='1' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='121' y='1' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='161' y='1' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='1' y='41' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='1' y='81' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='1' y='121' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='81' y='41' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='81' y='81' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='81' y='121' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='161' y='41' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='161' y='81' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='161' y='121' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='201' y='41' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='241' y='41' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='241' y='81' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='241' y='121' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='241' y='161' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='121' y='121' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='121' y='161' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='121' y='201' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='121' y='241' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='41' y='201' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='81' y='201' width='38' height='38' fill='%23fdfbf4'/%3E%3Crect x='161' y='201' width='38' height='38' fill='%23fdfbf4'/%3E%3Ctext x='3' y='11' font-family='Arial' font-size='10' fill='%231b1b1b'%3E1%3C/text%3E%3Ctext x='83' y='11' font-family='Arial' font-size='10' fill='%231b1b1b'%3E2%3C/text%3E%3Ctext x='163' y='11' font-family='Arial' font-size='10' fill='%231b1b1b'%3E3%3C/text%3E%3Ctext x='163' y='51' font-family='Arial' font-size='10' fill='%231b1b1b'%3E4%3C/text%3E%3Ctext x='243' y='51' font-family='Arial' font-size='10' fill='%231b1b1b'%3E5%3C/text%3E%3Ctext x='83' y='131' font-family='Arial' font-size='10' fill='%231b1b1b'%3E6%3C/text%3E%3Ctext x='123' y='131' font-family='Arial' font-size='10' fill='%231b1b1b'%3E7%3C/text%3E%3Ctext x='43' y='211' font-family='Arial' font-size='10' fill='%231b1b1b'%3E8%3C/text%3E%3C/svg%3E") 0 0/280px 280px;position:relative;margin-bottom:0}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 280' width='280' height='280'%3E%3Ctext x='20' y='31' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3ET%3C/text%3E%3Ctext x='60' y='31' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EO%3C/text%3E%3Ctext x='100' y='31' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3ED%3C/text%3E%3Ctext x='140' y='31' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EA%3C/text%3E%3Ctext x='180' y='31' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EY%3C/text%3E%3Ctext x='20' y='71' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EI%3C/text%3E%3Ctext x='20' y='111' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3ED%3C/text%3E%3Ctext x='20' y='151' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EY%3C/text%3E%3Ctext x='100' y='71' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EO%3C/text%3E%3Ctext x='100' y='111' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EN%3C/text%3E%3Ctext x='100' y='151' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EE%3C/text%3E%3Ctext x='180' y='71' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EA%3C/text%3E%3Ctext x='180' y='111' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3ER%3C/text%3E%3Ctext x='180' y='151' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3ED%3C/text%3E%3Ctext x='220' y='71' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3ES%3C/text%3E%3Ctext x='260' y='71' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EK%3C/text%3E%3Ctext x='260' y='111' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EE%3C/text%3E%3Ctext x='260' y='151' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EE%3C/text%3E%3Ctext x='260' y='191' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EP%3C/text%3E%3Ctext x='140' y='151' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EN%3C/text%3E%3Ctext x='140' y='191' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EO%3C/text%3E%3Ctext x='140' y='231' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3ET%3C/text%3E%3Ctext x='140' y='271' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EE%3C/text%3E%3Ctext x='60' y='231' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3ED%3C/text%3E%3Ctext x='100' y='231' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EA%3C/text%3E%3Ctext x='180' y='231' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='24' fill='%232c4a8c'%3EE%3C/text%3E%3C/svg%3E") 0 0/280px 280px no-repeat;transition:width .5s ease-out}
+.count{grid-column:1;grid-row:4;font:italic 15px/1.3 var(--serif);text-align:center;margin:8px 0 14px}
+.count::before{content:"Still to solve: "}
+.count b{font:800 17px var(--sans)}.count i{font-style:italic}
+.deco{display:none}
+.add{grid-column:1;grid-row:5;align-self:start;display:grid;grid-template-columns:1fr auto;border:2px solid var(--ink)}
+.add label{grid-column:1/-1;padding:5px 10px;background:var(--ink);color:var(--news);font:800 12px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.add input{min-width:0;height:42px;border:0;background:#fdfbf4;padding:0 10px;font:400 17px var(--serif)}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{border:0;border-left:2px solid var(--ink);padding:0 14px;background:var(--news);font:800 13px var(--sans);text-transform:uppercase;cursor:pointer}
+.add button:hover{background:var(--hl)}
+.filters{grid-column:2;grid-row:3;align-self:start;justify-self:end;display:flex;z-index:1;margin-top:-4px}
+.filters button{min-width:70px;height:32px;border:1px solid var(--ink);margin-left:-1px;background:#fdfbf4;font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.1em;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--news)}
+.sheet{grid-column:2;grid-row:3/6;padding-left:28px;border-left:1px solid var(--ink)}
+.sheet-title{font:800 20px/28px var(--sans);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.sheet-title::before{content:"Today's clues"}
+.sheet-title{font-size:0}.sheet-title::before{font-size:18px}
+.list{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;grid-auto-flow:row dense;align-items:start}
+.list::before,.list::after{grid-row:1;font:800 14px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;border-bottom:3px solid var(--ink);padding:8px 0 6px}
+.list::before{content:"Across";grid-column:1}.list::after{content:"Down";grid-column:2}
+.task{grid-column:1;display:grid;grid-template-columns:30px auto 1fr 28px;column-gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid #1b1b1b55}
+.task:nth-child(even){grid-column:2}
+.num{grid-column:1;grid-row:1;align-self:start;font:800 18px/1.3 var(--sans)}
+.text{grid-column:2/5;grid-row:1;font:400 19px/1.25 var(--serif);overflow-wrap:anywhere}
+.when{grid-column:2;grid-row:2;font:400 14px var(--serif)}
+.when::before{content:"("}.when::after{content:")"}
+.tag{grid-column:3;grid-row:2;font:italic 14px var(--serif);color:var(--mute)}
+.tag::before{content:"\2014  "}
+.check{grid-column:2/4;grid-row:3;position:relative;width:106px;height:30px;margin-top:6px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{display:block;width:106px;height:28px;border:1px solid var(--ink);background:repeating-linear-gradient(90deg,#0000 0 25px,var(--ink) 25px 26px) 0 0/104px 100%,#fdfbf4}
+.check:hover .box{background-color:var(--hl)}
+.check input:checked+.box{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 26' width='104' height='26'%3E%3Ctext x='13' y='20' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='20' font-weight='bold' fill='%232c4a8c'%3ED%3C/text%3E%3Ctext x='39' y='20' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='20' font-weight='bold' fill='%232c4a8c'%3EO%3C/text%3E%3Ctext x='65' y='20' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='20' font-weight='bold' fill='%232c4a8c'%3EN%3C/text%3E%3Ctext x='91' y='20' text-anchor='middle' font-family='Comic Sans MS, cursive' font-size='20' font-weight='bold' fill='%232c4a8c'%3EE%3C/text%3E%3C/svg%3E") 0 0/104px 26px no-repeat,repeating-linear-gradient(90deg,#0000 0 25px,var(--ink) 25px 26px),#fdfbf4}
+.del{grid-column:4;grid-row:3;width:28px;height:28px;padding:0;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.del:hover{background:var(--ink);color:var(--news)}
+[data-done="true"] .text{color:var(--mute);text-decoration:line-through 1px}
+.empty{padding:28px 0;text-align:center;font:italic 20px var(--serif)}
+.foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:4px double var(--ink);margin-top:20px;padding-top:10px}
+.clear{min-height:32px;padding:0 12px;border:1px solid var(--ink);background:none;font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.1em;cursor:pointer}
+.clear:hover{background:var(--ink);color:var(--news)}
+.note{font:italic 14px var(--serif);color:var(--mute)}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.check input:focus-visible+.box{outline:3px solid var(--pen);outline-offset:2px}
+@media (max-width:820px){
+  body{padding:10px 8px}
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:12px 14px 20px}
+  .top{display:contents}
+  .kicker,.title,.meter,.count,.add,.filters,.sheet,.foot{grid-column:1;grid-row:auto}
+  .title{font-size:40px;margin-bottom:12px}
+  .meter{justify-self:center;margin-bottom:8px}.count{order:1}
+  .add{order:2}.filters{order:3;justify-self:stretch;margin:14px 0 0}.filters button{flex:1}
+  .sheet{order:4;border:0;padding:14px 0 0}.foot{order:5}
+  .list{grid-template-columns:minmax(0,1fr)}
+  .list::before{content:"Across and down"}.list::after{display:none}
+  .task,.task:nth-child(even){grid-column:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

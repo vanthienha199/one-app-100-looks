@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bakery orders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Quicksand:wght@500;700&display=swap">
+<style>
+/* Tokens from DESIGN.md (Bakery Box) */
+:root {
+  --primary: #bb2230; --on-primary: #ffffff; --surface: #fdfbf5; --fold: #efeadc;
+  --ink: #43291c; --muted: #6d5445; --counter: #bd9268;
+  --box: 6px; --form: 10px; --full: 9999px;
+  --xs: 4px; --sm: 8px; --md: 16px; --gutter: 64px; --edge: 32px;
+  --display: Lobster, "Snell Roundhand", cursive;
+  --body: Quicksand, "Avenir Next", system-ui, sans-serif;
+  --string: 9px;
+  --twine: repeating-linear-gradient(45deg, var(--primary) 0 4px, var(--on-primary) 4px 7px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; padding: var(--edge) var(--md); background: var(--counter);
+  color: var(--ink); font: 500 16px/1.3 var(--body); }
+main { position: relative; max-width: 960px; margin: 0 auto; padding: var(--edge);
+  background: var(--surface); border-radius: var(--box); box-shadow: 0 var(--sm) 0 var(--fold);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gutter); }
+/* string running down */
+main::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - var(--string) / 2);
+  width: var(--string); background: var(--twine); }
+h1 { grid-column: 1; grid-row: 1; margin: 0; font: 400 92px/1.05 var(--display); }
+main > p:first-of-type { grid-column: 1; grid-row: 2; margin: var(--md) 0 0; font: 700 19px/1.25 var(--body); }
+#count { display: block; font: 400 92px/1.05 var(--display); color: var(--primary); }
+form { grid-column: 2; grid-row: 1 / 3; align-self: center; display: flex; flex-wrap: wrap; gap: var(--sm); }
+form label { flex-basis: 100%; font: 400 24px/1.3 var(--display); }
+input[type=text] { flex: 1 1 180px; min-width: 0; min-height: 48px; padding: var(--sm) var(--md);
+  background: var(--surface); color: var(--ink); font: inherit;
+  border: 2px dashed var(--muted); border-radius: var(--form); }
+input::placeholder { color: var(--muted); opacity: 1; }
+button { font: 700 16px/1.3 var(--body); cursor: pointer; border-radius: var(--full); }
+form button { min-height: 48px; padding: 0 var(--edge); border: 0;
+  background: var(--primary); color: var(--on-primary); }
+ul { grid-column: 1 / -1; position: relative; list-style: none; margin: var(--edge) 0 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gutter); align-content: start; }
+/* string running across, and the bow on the knot */
+ul::before { content: ""; grid-column: 1 / -1; height: var(--string); margin: 0 calc(-1 * var(--edge)) var(--md);
+  background: var(--twine); }
+ul::after { content: ""; position: absolute; width: 80px; height: 56px; left: calc(50% - 40px); top: -22px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 56'%3E%3Cg fill='none' stroke='%23bb2230' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M40 26C22 2 2 8 8 22s22 8 32 4C58 2 78 8 72 22s-22 8-32 4'/%3E%3Cpath d='M40 26L24 52M40 26l16 26'/%3E%3C/g%3E%3Ccircle cx='40' cy='26' r='7' fill='%23bb2230'/%3E%3C/svg%3E") center / contain no-repeat; }
+li { display: flex; align-items: center; gap: var(--sm); padding: var(--md) 0; border-bottom: 2px dashed var(--counter); }
+li label { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--md);
+  font: 700 19px/1.25 var(--body); overflow-wrap: anywhere; cursor: pointer; }
+li label:has(:checked) { color: var(--muted); }
+/* seal */
+input[type=checkbox] { appearance: none; flex: none; width: 48px; height: 48px; margin: 0;
+  border: 2px dashed var(--primary); border-radius: var(--full); cursor: pointer; }
+input[type=checkbox]:checked { border: 0; transform: rotate(-12deg);
+  background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ctext x='24' y='29' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='14' fill='%23ffffff'%3Edone%3C/text%3E%3C/svg%3E") center / cover; }
+.del { flex: none; width: 34px; height: 34px; border: 0; background: none; color: var(--muted); }
+.del:hover { background: var(--fold); color: var(--ink); }
+main > p:last-of-type { grid-column: 1; margin: var(--edge) 0 0; }
+#clear { min-height: 34px; padding: 0 var(--md); border: 2px solid var(--ink); background: none; color: var(--ink); }
+#clear:hover { background: var(--ink); color: var(--surface); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 700px) {
+  body { padding: var(--md) var(--sm); }
+  main { display: block; padding: var(--edge) var(--md); }
+  main::before { display: none; }
+  h1, #count { font-size: min(92px, 16vw); }
+  form { margin-top: var(--md); }
+  ul { display: block; }
+  ul::before { display: block; margin: 0 calc(-1 * var(--md)) var(--md); }
+}
+@media (forced-colors: active) { input[type=checkbox] { appearance: auto; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Today's orders</h1>
+<p>Open orders: <span id="count">2</span></p>
+<form id="add">
+  <label for="new">New order</label>
+  <input id="new" type="text" placeholder="2 sourdough for Mia">
+  <button type="submit">Add</button>
+</form>
+<ul id="list">
+  <li><label><input type="checkbox"> 2 sourdough loaves, pick up 8:00</label> <button type="button" class="del" aria-label="Delete order">x</button></li>
+  <li><label><input type="checkbox" checked> 12 cinnamon rolls, pick up 9:30</label> <button type="button" class="del" aria-label="Delete order">x</button></li>
+  <li><label><input type="checkbox"> 1 birthday cake, pick up 15:00</label> <button type="button" class="del" aria-label="Delete order">x</button></li>
+</ul>
+<p><button type="button" id="clear">Clear done</button></p>
+</main>
+<script>
+const list = document.getElementById('list'), count = document.getElementById('count');
+const tell = () => { count.textContent = list.querySelectorAll('input:not(:checked)').length; };
+document.getElementById('add').addEventListener('submit', e => {
+  e.preventDefault();
+  const box = document.getElementById('new'); if (!box.value.trim()) return;
+  const li = document.createElement('li');
+  li.innerHTML = '<label><input type="checkbox"> </label> <button type="button" class="del" aria-label="Delete order">x</button>';
+  li.querySelector('label').append(box.value.trim()); list.append(li); box.value = ''; tell();
+});
+list.addEventListener('click', e => { if (e.target.classList.contains('del')) { e.target.closest('li').remove(); tell(); } });
+list.addEventListener('change', tell);
+document.getElementById('clear').addEventListener('click', () => { list.querySelectorAll('input:checked').forEach(i => i.closest('li').remove()); tell(); });
+</script>
+</body>
+</html>

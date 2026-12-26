@@ -1,0 +1,66 @@
+/* e-reader: an e-reader page with ghosting. The list is a book's contents page with dotted leaders to the time, the last page still shows faintly, and a finished line is highlighted. */
+@import url("https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap");
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 12px 40px;font:400 18px/1.45 Literata,Georgia,serif;color:#1c1c1a;background:#6d655a repeating-linear-gradient(100deg,#0000 0 30px,#0000000f 30px 33px)}
+.page{max-width:640px;margin:0 auto;padding:30px 34px 54px;background:#2b2c2e;border-radius:34px;position:relative;box-shadow:inset 0 1px 0 #ffffff33,0 24px 30px -16px #000b}
+:focus-visible{outline:3px solid #000;outline-offset:2px;box-shadow:0 0 0 6px #fff}
+.deco{display:none}
+/* page turn buttons on the bezel */
+.foot .d4,.foot .d5{display:block;position:absolute;bottom:16px;width:90px;height:22px;border-radius:12px;background:#404245;box-shadow:inset 0 -2px 0 #0006}
+.foot .d4{left:56px}.foot .d5{right:56px}
+.top,.sheet,.add,.filters,.foot{background:#dcdcd4}
+.top{padding:14px 40px 8px;text-align:center;position:relative;border-radius:4px 4px 0 0}
+.kicker{margin:0;display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #1c1c1a55;padding-bottom:6px;font-variant:small-caps;letter-spacing:.06em}
+.kicker .day{margin-right:auto;margin-left:0}.kicker .date{margin-right:.35em}
+.title{margin:54px 0 6px;font:600 46px/1.1 Literata,serif}
+.title::before{content:"CHAPTER ONE";display:block;font:400 13px/2.6 Literata,serif;letter-spacing:.36em}
+.count{margin:0;font-style:italic;font-size:17px;color:#444440}
+.count b{font-weight:400}
+.top .d1{display:block;margin:18px auto 0;width:70px;border-top:1px solid #1c1c1a}
+/* ghost of the last page */
+.top::after{content:"and so the evening ended, with the kettle cooling and the window left ajar";position:absolute;left:40px;right:40px;top:52px;font:italic 24px/2 Literata,serif;color:#1c1c1a0f;pointer-events:none;text-align:justify}
+.sheet{padding:10px 40px 6px}
+.sheet-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.list{list-style:none;margin:0;padding:0}
+.task{display:grid;grid-template-columns:34px 30px minmax(0,1fr) auto 28px;grid-template-areas:"check num text when del" ". . tag . .";align-items:baseline;column-gap:8px;padding:7px 0}
+.check{grid-area:check;position:relative;align-self:start;width:30px;height:30px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:16px;height:16px;border:1.5px solid #1c1c1a;border-radius:50%}
+input:checked+.box{background:#1c1c1a;box-shadow:inset 0 0 0 3px #dcdcd4}
+input:focus-visible+.box{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+.num{grid-area:num;font-size:15px;color:#4a4a45}.num::after{content:"."}
+.text{grid-area:text;display:flex;align-items:baseline;gap:8px;overflow-wrap:anywhere}
+.text::after{content:"";flex:1;min-width:14px;border-bottom:2px dotted #1c1c1a77}
+.when{grid-area:when;font-variant-numeric:oldstyle-nums;font-size:17px}
+.tag{grid-area:tag;font:italic 14px/1.2 Literata,serif;color:#4a4a45}
+.del{grid-area:del;align-self:start;width:28px;height:28px;padding:0;border:0;background:none;color:#4a4a45;font:400 20px/1 Literata,serif;cursor:pointer}
+.del:hover{background:#1c1c1a;color:#dcdcd4}
+.task[data-done="true"] .text{color:#4a4a45;text-decoration:line-through 1px;background:linear-gradient(#b9b9b0,#b9b9b0) 0 0/100% 100%;text-underline-offset:3px}
+.task[data-done="true"] .text::after{border-color:#0000}
+.empty{margin:0;padding:40px 0;text-align:center;font-style:italic}
+.add{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:18px 40px 8px}
+.add label{grid-column:1/-1;font:italic 15px Literata,serif}
+.add input{min-width:0;height:42px;border:1.5px solid #1c1c1a;border-radius:2px;background:#e8e8e1;padding:0 10px;font:400 17px Literata,serif;color:#1c1c1a}
+.add input::placeholder{color:#4a4a45}
+.add button{height:42px;padding:0 20px;border:1.5px solid #1c1c1a;border-radius:2px;background:#1c1c1a;color:#e8e8e1;font:600 16px Literata,serif;cursor:pointer}
+.filters{display:flex;justify-content:center;gap:28px;padding:8px 40px}
+.filters button{min-height:36px;min-width:60px;border:0;border-bottom:3px solid #0000;background:none;font:400 16px Literata,serif;color:#1c1c1a;cursor:pointer}
+.filters button[aria-pressed="true"]{border-color:#1c1c1a;font-weight:600}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 40px 30px;border-radius:0 0 4px 4px;font-size:13px}
+.foot::after{content:"";position:absolute;left:74px;right:74px;margin-top:44px;height:3px;background:linear-gradient(90deg,#1c1c1a calc(var(--part)*100%),#1c1c1a33 0)}
+.meter{height:2px;margin-top:12px;background:#1c1c1a22}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:#1c1c1a}
+.foot::after{content:none}
+.clear{min-height:30px;border:1px solid #1c1c1a;border-radius:2px;background:none;padding:0 12px;font:400 14px Literata,serif;color:#1c1c1a;cursor:pointer}
+.clear:hover{background:#1c1c1a;color:#dcdcd4}
+.note{margin:0;font-style:italic;color:#4a4a45}
+@media (max-width:600px){
+ body{padding:8px 6px 24px;font-size:16px}
+ .page{padding:14px 12px 48px;border-radius:26px}
+ .top{padding:10px 16px 6px}.title{margin-top:28px;font-size:38px}
+ .sheet{padding:8px 12px}.add{padding:14px 16px 6px}.foot{padding:10px 16px 20px}
+ .top::after{left:16px;right:16px;font-size:19px}
+ .task{grid-template-columns:30px 20px minmax(0,1fr) auto 26px;column-gap:5px}
+ .when{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

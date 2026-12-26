@@ -1,0 +1,84 @@
+/* clapperboard: a film clapperboard with scene and take. Each task is its own slate with a hinged striped stick that stands open while the shot is still to do and snaps shut once it is in the can. */
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Gochi+Hand&display=swap");
+:root{--studio:#8d3b2c;--slate:#17181a;--chalk:#f3f3ee;--dim:#b9bab5;--amber:#ffcb45;--floor:#241714;
+  --cond:"Oswald","Arial Narrow",sans-serif;--hand:"Gochi Hand","Comic Sans MS",cursive;
+  --stripes:repeating-linear-gradient(115deg,var(--chalk) 0 22px,var(--slate) 22px 44px)}
+*{box-sizing:border-box}
+html{background:var(--studio)}
+body{margin:0;padding:22px 16px 40px;color:var(--chalk);font:500 15px/1.3 var(--cond)}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1120px;margin:0 auto}
+/* the master slate */
+.top{position:relative;display:grid;grid-template-columns:2fr 1.4fr 1fr;background:var(--slate);padding:44px 12px 10px;border-radius:6px}
+.top::before{content:"";position:absolute;left:0;right:0;top:0;height:32px;background:var(--stripes);border-bottom:3px solid var(--slate);border-radius:6px 6px 0 0}
+.top>.title,.top>.kicker,.top>.count{border:2px solid var(--chalk);padding:4px 14px 6px;margin:0 -1px -1px 0}
+.title{grid-column:1;grid-row:1;font:700 54px/1.05 var(--cond);text-transform:uppercase}
+.title::before,.kicker::before,.count::before{display:block;font:500 11px var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.title::before{content:"Production"}
+.kicker{grid-column:2;grid-row:1;font:400 26px var(--hand)}
+.kicker::before{content:"Date"}
+.kicker .day{display:block;font-size:18px}
+.count{grid-column:3;grid-row:1;text-transform:uppercase}
+.count::before{content:"Shots left"}
+.count b{font:400 40px var(--hand)}.count i{font-style:normal}
+.meter{grid-column:1/-1;height:12px;margin-top:8px;border:2px solid var(--chalk)}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:var(--amber);transition:width .4s ease-out}
+.deco{display:none}
+.add{display:flex;align-items:center;gap:12px;background:var(--slate);margin-top:10px;padding:8px 8px 8px 16px;border-radius:6px}
+.add label{text-transform:uppercase;letter-spacing:.2em;font-size:12px;white-space:nowrap}
+.add input{flex:1;min-width:0;height:38px;border:0;border-bottom:2px solid var(--chalk);border-radius:0;background:none;font:400 22px var(--hand)}
+.add input::placeholder{color:var(--dim);opacity:1}
+.add button{min-height:38px;border:0;border-radius:4px;background:var(--amber);color:var(--slate);font:700 16px var(--cond);text-transform:uppercase;letter-spacing:.14em;padding:0 22px;cursor:pointer}
+.add button:hover{background:var(--chalk)}.add button:active{transform:scale(.97)}
+.filters{display:flex;gap:8px;margin-top:10px}
+.filters button{min-height:34px;min-width:96px;border:2px solid var(--chalk);border-radius:4px;background:none;text-transform:uppercase;letter-spacing:.16em;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--chalk);color:var(--slate)}
+.filters button:hover{text-decoration:underline}
+.sheet{margin-top:14px}
+.sheet-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 18px}
+/* one slate per task */
+.task{display:grid;grid-template-columns:1fr 1fr 40px;grid-template-rows:60px 20px auto 80px auto;align-content:start}
+.check{grid-column:1/-1;grid-row:1;align-self:end;position:relative;height:44px;cursor:pointer;z-index:2}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{display:flex;align-items:center;justify-content:flex-end;height:28px;margin-top:16px;background:var(--stripes);border:2px solid var(--slate);box-shadow:0 0 0 1px var(--chalk);transform-origin:0 100%;transform:rotate(-13deg);transition:transform .2s cubic-bezier(.4,0,.9,.6)}
+.check:hover .box{transform:rotate(-7deg)}
+[data-done="true"] .box,[data-done="true"] .check:hover .box{transform:rotate(0)}
+/* fixed bottom stick under the hinge */
+.task::before{content:"";grid-column:1/-1;grid-row:2;background:repeating-linear-gradient(65deg,var(--chalk) 0 22px,var(--slate) 22px 44px);border:1px solid var(--chalk)}
+.num{grid-column:1;grid-row:3;background:var(--slate);border-right:2px solid var(--chalk);border-bottom:2px solid var(--chalk);padding:4px 12px;font:400 34px/1.1 var(--hand)}
+.num::before{content:"Scene";display:block;font:500 11px var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.when{grid-column:2/4;grid-row:3;background:var(--slate);border-bottom:2px solid var(--chalk);padding:4px 12px;font:400 30px/1.2 var(--hand)}
+.when::before{content:"Take at";display:block;font:500 11px var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.text{grid-column:1/-1;grid-row:4;background:var(--slate);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 12px;font:400 23px/1.15 var(--hand);overflow-wrap:anywhere;border-bottom:2px solid var(--chalk)}
+.tag{grid-column:1/3;grid-row:5;background:var(--slate);padding:9px 12px 8px;text-transform:uppercase;letter-spacing:.16em;font-size:13px;border-radius:0 0 0 6px}
+.tag::before{content:"Unit: ";color:var(--dim)}
+.del{grid-column:3;grid-row:5;background:var(--slate);border:0;border-radius:0 0 6px 0;font-size:20px;cursor:pointer;padding:0;min-height:36px}
+.del:hover{background:var(--chalk);color:var(--slate)}
+[data-done="true"] .text{color:var(--dim);text-decoration:line-through 2px var(--amber)}
+.task[data-done="true"] .tag{color:var(--amber)}
+.task[data-done="true"] .tag::before{content:"Printed · ";color:var(--amber)}
+.empty{background:var(--slate);padding:56px 16px;text-align:center;font:400 28px var(--hand);border-radius:6px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.clear{min-height:34px;border:2px solid var(--chalk);border-radius:4px;background:none;text-transform:uppercase;letter-spacing:.16em;cursor:pointer;padding:0 14px}
+.clear:hover{background:var(--chalk);color:var(--slate)}
+.note{letter-spacing:.08em}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.check input:focus-visible+.box{outline:3px solid var(--amber);outline-offset:3px}
+@media (max-width:940px){.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){
+  body{padding:10px 8px 28px}
+  .top{grid-template-columns:1.3fr 1fr}
+  .title{grid-column:1/-1;font-size:38px}.kicker{grid-column:1;grid-row:2;font-size:19px}.kicker .day{font-size:14px}.count{grid-column:2;grid-row:2}.count b{font-size:28px}
+  .add{flex-wrap:wrap;gap:4px 8px}.add label{width:100%}.add button{padding:0 14px}
+  .filters button{flex:1;min-width:0}
+  .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+  .task{grid-template-rows:68px 18px auto 90px auto}
+  .num,.when{padding:4px 8px;font-size:22px}.text{font-size:19px;padding:4px 6px}.tag{padding-inline:8px;font-size:11px;letter-spacing:.08em}.tag::before{content:""}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* figures in the condensed face so a chalk 5 never reads as S */
+.num,.when,.count b{font-family:var(--cond);font-weight:500}
+/* room for the open stick so it never lies over the slate above */
+.list{row-gap:32px}

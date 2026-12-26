@@ -1,0 +1,84 @@
+/* passport-stamps: a passport page full of entry stamps. The header is the photo page and each task is a slot on the visa page, pencilled in while open and inked as a crooked stamp once done. */
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Courier+Prime:wght@400;700&display=swap");
+:root{--paper:#f3ecdc;--ink:#2a2733;--mute:#58525f;--cover:#5c1f2c;--blue:#23468c;--red:#a12b36;--green:#1d6650;--violet:#5d2f7c;--brown:#7a4310;
+  --stamp:"Oswald","Arial Narrow",sans-serif;--mono:"Courier Prime","Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 20px 40px;background:var(--cover);color:var(--ink);font:400 15px/1.35 var(--mono);
+  background-image:repeating-radial-gradient(circle at 30% 20%,rgba(255,255,255,.035) 0 1px,transparent 1px 4px)}
+.page{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:380px minmax(0,1fr);grid-template-rows:auto 1fr auto;border-radius:16px;padding:0;
+  background:var(--paper);box-shadow:0 0 0 1px #d8cdb5,6px 6px 0 -1px #e6dcc6,0 24px 40px rgba(0,0,0,.5);overflow:hidden;min-height:820px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 7px #f2c14e}
+.deco{display:none}
+/* fine wavy security lines */
+.page{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24'%3E%3Cpath d='M0 6q20-12 40 0t40 0M0 18q20 12 40 0t40 0' fill='none' stroke='%23b98c7a' stroke-width='.6' opacity='.55'/%3E%3C/svg%3E")}
+/* left page: data page */
+.top{grid-column:1;grid-row:1;padding:28px 28px 8px;display:grid;grid-template-columns:104px 1fr;column-gap:18px;align-content:start}
+.kicker{grid-column:1/-1;margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--cover);font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.top .d1{display:block;grid-column:1;grid-row:2/4;height:136px;border:1px solid var(--mute);background:radial-gradient(circle at 50% 38%,#8d8290 0 22px,transparent 23px),radial-gradient(ellipse 40px 46px at 50% 108%,#8d8290 98%,transparent),#ddd3c4}
+.title{grid-column:2;grid-row:2;margin:0;font:700 58px/.95 var(--stamp);text-transform:uppercase;color:var(--cover)}
+.title::before{content:"Surname / list";display:block;font:400 11px/1.6 var(--mono);color:var(--mute)}
+.title span{display:block}
+.count{grid-column:2;grid-row:3;margin:8px 0 0;font:700 14px var(--mono);text-transform:uppercase}
+.count b{font-size:22px}.count i{font-style:normal}
+.meter{grid-column:1/-1;margin-top:16px;height:16px;border:1.5px solid var(--cover);padding:2px}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:repeating-linear-gradient(115deg,var(--cover) 0 5px,transparent 5px 8px);transition:width .4s ease-out}
+.add{grid-column:1;grid-row:2;align-self:start;margin:16px 28px 0;display:grid;gap:8px}
+.add label{font:400 11px var(--mono);text-transform:uppercase;color:var(--mute)}
+.add input{width:100%;height:42px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:rgba(255,255,255,.55);font:700 16px var(--mono);color:var(--ink);padding:0 8px}
+.add input::placeholder{color:var(--mute);opacity:1;font-weight:400}
+.add button{height:44px;border:3px double var(--blue);border-radius:6px;background:var(--paper);color:var(--blue);font:700 17px var(--stamp);letter-spacing:.24em;text-transform:uppercase;cursor:pointer}
+.add button:hover{background:var(--blue);color:#fff}.add button:active{transform:scale(.97)}
+.filters{grid-column:1;grid-row:2;align-self:end;display:flex;gap:8px;margin:180px 28px 14px}
+.filters button{flex:1;height:36px;border:1.5px solid var(--cover);border-radius:18px;background:var(--paper);color:var(--cover);font:600 14px var(--stamp);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--cover);color:#fff}
+/* the machine readable strip */
+.foot{grid-column:1;grid-row:3;padding:0 28px 20px}
+.foot::after{content:"P<TODO<<LIST<<<<<<<<<<<<<<<<<<\A 2027010<<KEPT<ON<THIS<DEVICE<<";white-space:pre;display:block;overflow:hidden;margin-top:12px;font:700 14px/1.5 var(--mono);letter-spacing:.04em;border-top:1px solid var(--mute);padding-top:10px}
+.note{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.clear{min-height:30px;padding:0;border:0;border-bottom:1.5px solid var(--red);border-radius:0;background:none;color:var(--red);font:700 14px var(--mono);cursor:pointer}
+/* right page: visas */
+.sheet{grid-column:2;grid-row:1/-1;position:relative;padding:28px 30px;border-left:2px solid #bfae93;box-shadow:inset 22px 0 22px -18px rgba(70,40,20,.35)}
+.sheet-title{margin:0 0 20px;padding-bottom:8px;border-bottom:2px solid var(--cover);font:600 14px var(--stamp);letter-spacing:.4em;text-transform:uppercase;text-align:right}
+.sheet-title::before{content:"Visas \2022  Entries \2022  "}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px;align-items:center}
+.task{--c:var(--blue);position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr auto;column-gap:4px;min-height:192px;padding:14px 16px 8px;border:2px dashed #8b8190;border-radius:8px;text-align:center;background:rgba(243,236,220,.82)}
+.tag{grid-column:1/-1;grid-row:1;font:600 14px var(--stamp);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.when{grid-column:1/-1;grid-row:2;font:700 30px/1.25 var(--stamp);letter-spacing:.06em;color:var(--mute);border-block:1px solid #8b8190;margin:4px 0}
+.text{grid-column:1/-1;grid-row:3;align-self:center;font:700 16px/1.3 var(--mono);padding:4px 0;overflow-wrap:anywhere}
+.check{grid-column:1;grid-row:4;justify-self:start;position:relative;display:flex;align-items:center;gap:8px;min-height:34px;cursor:pointer}
+.check::after{content:"stamp";font:700 12px var(--mono);text-transform:uppercase}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;background:#fff}
+.check input:checked+.box{border-color:var(--c);background:radial-gradient(circle,var(--c) 0 7px,transparent 8px),#fff}
+.check input:focus-visible+.box{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 7px #f2c14e}
+.num{position:absolute;left:8px;top:6px;font:700 12px var(--mono);color:var(--mute)}
+.del{grid-column:2;grid-row:4;width:30px;height:30px;align-self:center;border:0;border-radius:50%;background:none;color:var(--mute);font:400 22px var(--mono);cursor:pointer;padding:0}
+.del:hover{background:var(--red);color:#fff}
+/* inked stamps: shape and colour change down the page */
+.task[data-done="true"]{border:4px double var(--c);transform:rotate(-4deg);box-shadow:inset 0 0 18px -6px var(--c);mix-blend-mode:multiply}
+.task[data-done="true"] :is(.tag,.when,.text,.check,.num){color:var(--c)}
+.task[data-done="true"] .when{border-block:2px solid var(--c)}
+.task[data-done="true"] .tag::before{content:"\2708  "}
+.task[data-done="true"] .check::after{content:"entered"}
+.task:nth-child(4n+1)[data-done="true"]{--c:var(--green);border-radius:50%/34%}
+.task:nth-child(4n+2)[data-done="true"]{--c:var(--blue);transform:rotate(3deg)}
+.task:nth-child(4n)[data-done="true"]{--c:var(--violet);border-radius:28px}
+.task:nth-child(4n+3)[data-done="true"]{--c:var(--red);transform:rotate(5deg)}
+.task:nth-child(4n+2){transform:translateY(8px) rotate(1deg)}
+.task:nth-child(4n+3){transform:rotate(-1.4deg)}
+.empty{margin:0;padding:60px 20px;border:2px dashed #8b8190;text-align:center}
+@media (max-width:900px){
+  body{padding:10px 8px 28px}
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;max-width:560px}
+  .top,.add,.filters,.sheet,.foot{grid-column:1;grid-row:auto}
+  .top{padding:18px 16px 0;grid-template-columns:84px 1fr;column-gap:14px}
+  .top .d1{height:112px}.title{font-size:46px}.kicker{font-size:12px;margin-bottom:10px}
+  .add{margin:14px 16px 0;grid-template-columns:1fr auto}.add label{grid-column:1/-1}.add button{padding:0 16px}
+  .filters{margin:14px 16px}
+  .sheet{padding:18px 12px;border-left:0;border-top:3px solid #bfae93;box-shadow:inset 0 18px 20px -18px rgba(70,40,20,.4)}
+  .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+  .task{min-height:176px;padding:14px 8px 6px}
+  .tag{font-size:12px}.text{font-size:14px}
+  .foot{padding:4px 16px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -1,0 +1,82 @@
+/* contact-sheet: a photographer's contact sheet marked with a grease pencil. Every task is one frame on a film strip with sprocket holes and an edge number, and a finished frame is ringed and ticked in red. */
+@import url("https://fonts.googleapis.com/css2?family=Permanent+Marker&family=IBM+Plex+Mono:wght@400;600&display=swap");
+:root{--paper:#0e0e0d;--film:#1d1c1a;--frame:#c9c6bd;--ink:#141412;--white:#eceae3;--amber:#f0a83a;--red:#ff5a3c;--mute:#aaa79e}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:20px 16px;min-height:100vh;background:#d8d5cd;color:var(--white);font:400 14px/1.35 "IBM Plex Mono",Menlo,monospace}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.deco{display:none}
+.page{max-width:1088px;margin:0 auto;background:var(--paper);padding:24px 32px 20px;box-shadow:0 2px 3px #0004,0 22px 36px -14px #0009;display:grid;grid-template-columns:1fr auto;column-gap:24px;row-gap:14px;align-items:end}
+.top{grid-column:1;display:grid;grid-template-columns:auto 1fr;column-gap:28px;align-items:end}
+.title{grid-row:1/4;margin:0;font:400 72px/1 "Permanent Marker","Marker Felt",cursive;color:var(--red);transform:rotate(-3deg);white-space:nowrap}
+.kicker{grid-column:2;margin:0;font:400 22px/1.2 "Permanent Marker",cursive;color:var(--white)}
+.count{grid-column:2;margin:0;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--amber)}
+.count b{font-weight:600;font-size:16px}.count i{font-style:normal}
+.meter{grid-column:2;width:260px;height:12px;margin:6px 0 4px;background:repeating-linear-gradient(90deg,#ffffff30 0 2px,#0000 2px 10px)}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:var(--red);border-radius:2px 8px 3px 7px;transition:width .4s ease-out}
+.filters{grid-column:2;grid-row:1;display:flex;gap:6px}
+.filters button{min-height:36px;min-width:72px;border:2px solid transparent;background:transparent;color:var(--white);font:600 12px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.filters button[aria-pressed="true"]{border-color:var(--red);border-radius:50% 46% 52% 48%;transform:rotate(-3deg);color:var(--red)}
+.sheet{grid-column:1/-1}
+.sheet-title{margin:0 0 6px;font:400 12px "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+.sheet-title::before{content:"Roll 27 · 400 · "}
+/* the strips */
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}
+.task{--holes:repeating-linear-gradient(90deg,#0000 0 6px,var(--frame) 6px 14px,#0000 14px 20px);position:relative;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto 150px auto;column-gap:8px;align-items:center;padding:22px 8px 22px;
+  background:var(--holes) 4px 6px/20px 10px repeat-x,var(--holes) 4px calc(100% - 6px)/20px 10px repeat-x,var(--film);color:var(--white)}
+.num{grid-column:1;grid-row:1;color:var(--amber);font-weight:600;font-size:12px;padding:0 0 4px}
+.num::before{content:"\25B8 "}.num::after{content:"A"}
+.tag{grid-column:2;grid-row:1;color:var(--amber);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding-bottom:4px}
+.when{grid-column:3;grid-row:1;color:var(--amber);font-size:12px;padding-bottom:4px}
+.text{grid-column:1/-1;grid-row:2;align-self:stretch;display:flex;align-items:flex-end;padding:10px;color:var(--ink);font:600 15px/1.3 "IBM Plex Mono",monospace;overflow-wrap:anywhere;
+  background:linear-gradient(#0000 45%,#e6e3da 75%),radial-gradient(circle at calc(20% + var(--i)*11%) 30%,#f4f2ea 0 14px,#0000 44px),linear-gradient(calc(150deg + var(--i)*23deg),#6d6b66,#b9b6ad 55%,#d9d6cc)}
+.check{grid-column:1/3;grid-row:3;justify-self:start;position:relative;display:flex;align-items:center;gap:8px;min-height:36px;padding-top:6px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.box{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.box::before{content:"";width:24px;height:24px;border:2px solid var(--white);border-radius:50%}
+.box::after{content:"mark"}
+input:checked+.box{color:var(--red)}
+input:checked+.box::before{border-color:var(--red);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M4 12l5 5 10-13' fill='none' stroke='%23ff5a3c' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat}
+input:checked+.box::after{content:"printed"}
+input:focus-visible+.box{outline:3px solid var(--amber);outline-offset:3px}
+.del{grid-column:3;grid-row:3;justify-self:end;width:28px;height:28px;margin-top:6px;border:0;background:transparent;color:var(--mute);font:400 20px/1 monospace;padding:0;cursor:pointer}
+.del:hover{background:var(--red);color:var(--ink)}
+/* grease pencil ring round a finished frame */
+.task[data-done="true"]::after{content:"";position:absolute;left:0;right:0;top:34px;height:168px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M60 5C25 0 3 20 4 50s22 47 50 45 44-22 42-48S72 4 38 9' fill='none' stroke='%23e8341c' stroke-width='5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:rotate(calc(var(--i)*2deg - 3deg))}
+.task[data-done="true"] .text{text-decoration:line-through 2px #a3200c}
+.empty{margin:0;padding:80px 16px;text-align:center;font:400 30px "Permanent Marker",cursive;color:var(--red);background:var(--film)}
+.add{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:var(--white);color:var(--ink);padding:8px 12px;transform:rotate(-.4deg)}
+.add label{font:400 19px "Permanent Marker",cursive;white-space:nowrap}
+.add input{flex:1;min-width:0;border:0;border-bottom:2px solid var(--ink);background:transparent;font:400 16px "IBM Plex Mono",monospace;color:var(--ink);padding:6px 2px}
+.add input::placeholder{color:#55534d;opacity:1}
+.add button{min-height:36px;border:0;background:var(--ink);color:var(--white);font:600 13px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;padding:0 18px;cursor:pointer}
+.add button:hover{background:#a3200c}
+.add :focus-visible{outline-color:#a3200c}
+.foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.note{margin:0;font-size:12px;color:var(--mute)}
+.clear{min-height:34px;border:1px solid var(--white);background:transparent;color:var(--white);font:400 12px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;padding:0 12px;cursor:pointer}
+.clear:hover{background:var(--white);color:var(--ink)}
+@media (max-width:900px){.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){
+  body{padding:8px}
+  .page{display:flex;flex-direction:column;align-items:stretch;padding:14px 10px}
+  .top{column-gap:14px}.title{font-size:46px}.kicker{font-size:15px}.meter{width:100%}
+  .filters button{flex:1}
+  .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .task{grid-template-rows:auto 120px auto;column-gap:4px;padding-inline:5px}
+  .tag{display:none}.when{grid-column:2/4;justify-self:end}
+  .text{font-size:13px;padding:8px 6px}
+  .task[data-done="true"]::after{height:138px}
+  .add{flex-wrap:wrap}.add label{width:100%}
+  .foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* four exposures, so no two neighbours are the same shot */
+.task:nth-child(4n+1) .text{--shot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' preserveAspectRatio='xMidYMid slice'%3E%3Cpath fill='%23a19e95' d='M0 0h120v60H0z'/%3E%3Cpath fill='%23e4e1d8' d='M84 8a8 8 0 1 0 .1 0z'/%3E%3Cpath fill='%2355534e' d='M0 60V40l30-20 24 22 20-14 46 26v6z'/%3E%3C/svg%3E")}
+.task:nth-child(4n+2) .text{--shot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' preserveAspectRatio='xMidYMid slice'%3E%3Cpath fill='%23c4c1b8' d='M0 0h120v60H0z'/%3E%3Cpath fill='%234a4844' d='M56 60V36h6v24zM59 6a19 17 0 1 0 .1 0z'/%3E%3Cpath fill='%237c7a73' d='M0 60V50q60-10 120 0v10z'/%3E%3C/svg%3E")}
+.task:nth-child(4n+3) .text{--shot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' preserveAspectRatio='xMidYMid slice'%3E%3Cpath fill='%235d5b55' d='M0 0h120v60H0z'/%3E%3Cpath fill='%23d6d3ca' d='M36 10h48v40H36z'/%3E%3Cpath fill='%235d5b55' d='M58 10h4v40h-4zM36 28h48v4H36z'/%3E%3C/svg%3E")}
+.task:nth-child(4n+4) .text{--shot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' preserveAspectRatio='xMidYMid slice'%3E%3Cpath fill='%23b6b3aa' d='M0 0h120v60H0z'/%3E%3Cpath fill='%236c6a63' d='M0 34h120v26H0z'/%3E%3Cpath fill='%23dcd9d0' d='M10 40h40v2H10zM60 48h46v2H60zM30 54h30v2H30z'/%3E%3Cpath fill='%233f3e3a' d='M70 34l14-22v22zM60 36h34l-6 6H66z'/%3E%3C/svg%3E")}
+.text{background:var(--shot) 50% 0/100% 100px no-repeat,#e6e3da;min-height:0;padding:104px 8px 4px;align-items:center}
+.list .task{grid-template-rows:auto minmax(150px,auto) auto}
+.task[data-done="true"]::after{top:36px;height:108px}
+.task[data-done="true"] .text{text-decoration:none}
+@media (max-width:640px){.text{background-size:100% 74px;padding-top:78px}.list .task{grid-template-rows:auto minmax(124px,auto) auto}.task[data-done="true"]::after{top:34px;height:82px}}

@@ -1,0 +1,93 @@
+/* blueprint: an architect's blueprint with a title block and dimension lines. Each task is a room in one floor plan with a door swing and its time on a dimension line, and a finished room is hatched as built. */
+@import url("https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Barlow+Semi+Condensed:wght@500;700&display=swap");
+:root{--blue:#124a7c;--blue-2:#0e3c66;--line:#e8f4ff;--soft:#b5d3ee;--amber:#ffd36b;--desk:#20262d;
+  --hand:"Architects Daughter","Comic Sans MS",cursive;--cond:"Barlow Semi Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html{background:var(--desk)}
+body{margin:0;padding:20px 16px 40px;color:var(--line);font:500 15px/1.3 var(--cond)}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1140px;margin:0 auto;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto auto 1fr auto;column-gap:22px;position:relative;
+  background:linear-gradient(90deg,#ffffff12 1px,#0000 1px) 0 0/20px 20px,linear-gradient(#ffffff12 1px,#0000 1px) 0 0/20px 20px,var(--blue);box-shadow:inset 0 0 0 8px var(--blue),inset 0 0 0 9px var(--line),0 18px 30px -14px #000d}
+.sheet{grid-column:1;grid-row:1/5;padding:4px}
+.sheet-title{font:400 22px var(--hand);text-transform:uppercase;letter-spacing:.14em;margin-bottom:14px}
+.sheet-title::before{content:"Ground floor plan · "}
+.sheet-title::after{content:"  scale 1 : 1 day";white-space:pre;font-size:14px;letter-spacing:0;text-transform:none;color:var(--soft)}
+/* the plan: walls shared between rooms */
+.list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:4px solid var(--line);grid-auto-rows:minmax(220px,auto);background:var(--blue)}
+.task{grid-column:span 2;position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr auto;outline:2px solid var(--line);outline-offset:0;padding:10px 12px;text-align:center}
+.task:nth-child(7n+1),.task:nth-child(7n+2),.task:nth-child(7n+6),.task:nth-child(7n){grid-column:span 3}
+/* door swing */
+.task::after{content:"";position:absolute;left:0;bottom:-2px;width:44px;height:44px;border-top:1.5px solid var(--line);border-radius:0 100% 0 0;border-right:1.5px solid var(--line);pointer-events:none}
+.task::before{content:"";position:absolute;left:0;bottom:-3px;width:44px;height:6px;background:var(--blue)}
+/* the time is the dimension of the room */
+.when{grid-column:1/-1;grid-row:1;position:relative;font:400 17px var(--hand);background:linear-gradient(var(--soft),var(--soft)) 0 50%/100% 1px no-repeat}
+.when::before,.when::after{content:"";position:absolute;top:4px;width:1px;height:14px;background:var(--soft);transform:rotate(40deg)}
+.when::before{left:0}.when::after{right:0}
+.when{justify-self:stretch}
+.num{grid-column:1/-1;grid-row:2;margin-top:10px;font:700 12px var(--cond);letter-spacing:.2em;color:var(--soft);text-transform:uppercase}
+.num::before{content:"Room 0"}
+.text{grid-column:1/-1;grid-row:3;align-self:center;font:400 22px/1.3 var(--hand);text-transform:uppercase;overflow-wrap:anywhere;padding:4px}
+.tag{grid-column:1/-1;grid-row:4;justify-self:center;font:700 11px var(--cond);text-transform:uppercase;letter-spacing:.2em;border:1px solid var(--soft);border-radius:12px;padding:2px 12px;margin-bottom:6px}
+.check{grid-column:2;grid-row:4;position:absolute;right:8px;bottom:8px;width:34px;height:34px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{display:block;width:30px;height:30px;margin:2px;border-radius:50%;border:2px solid var(--line);background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,linear-gradient(90deg,var(--line),var(--line)) center/1px 100% no-repeat,var(--blue)}
+.check:hover .box{border-color:var(--amber)}
+.del{position:absolute;right:4px;top:30px;width:28px;height:28px;border:0;background:none;color:var(--soft);font-size:20px;cursor:pointer;padding:0}
+.del:hover{background:var(--line);color:var(--blue)}
+.task[data-done="true"]{background:repeating-linear-gradient(45deg,#e8f4ff30 0 1.5px,#0000 1.5px 9px),var(--blue-2)}
+[data-done="true"] .text{color:var(--soft);text-decoration:line-through 2px var(--amber)}
+[data-done="true"] .box{background:var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-11' fill='none' stroke='%23124a7c' stroke-width='3.5'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--amber)}
+[data-done="true"] .num::after{content:" · built";color:var(--amber)}
+.empty{border:4px solid var(--line);padding:90px 16px;text-align:center;font:400 22px var(--hand);text-transform:uppercase}
+/* title block, bottom right */
+.top{grid-column:2;grid-row:3;align-self:end;border:2px solid var(--line);border-bottom:0;background:var(--blue)}
+.top>*{border-bottom:1px solid var(--line);padding:6px 12px}
+.title{font:400 54px/1.05 var(--hand);text-transform:uppercase}
+.title::before{content:"Project";display:block;font:700 11px var(--cond);letter-spacing:.2em;color:var(--soft)}
+.kicker{font:400 16px var(--hand);text-transform:uppercase}
+.kicker::before{content:"Date";display:block;font:700 11px var(--cond);letter-spacing:.2em;color:var(--soft)}
+.count{font:400 18px var(--hand);text-transform:uppercase}
+.count::before{content:"Rooms outstanding";display:block;font:700 11px var(--cond);letter-spacing:.2em;color:var(--soft)}
+.count b{font-weight:400;font-size:30px}.count i{font-style:normal}
+/* dimension line as the progress meter */
+.top .meter{height:30px;padding:0;margin:0 12px;border:0;position:relative;background:linear-gradient(var(--soft),var(--soft)) 0 50%/100% 1px no-repeat,linear-gradient(90deg,var(--soft) 1px,#0000 1px) 0 50%/10% 8px repeat-x}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:linear-gradient(var(--amber),var(--amber)) 0 50%/100% 5px no-repeat;border-right:2px solid var(--amber);transition:width .4s ease-out}
+.deco{display:none}
+.foot{grid-column:2;grid-row:4;border:2px solid var(--line);border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.foot::after{content:"DWG A-101 · REV C";font:700 12px var(--cond);letter-spacing:.2em;color:var(--soft);width:100%}
+.clear{min-height:30px;border:1px solid var(--line);background:none;text-transform:uppercase;letter-spacing:.14em;cursor:pointer;padding:0 10px}
+.clear:hover{background:var(--line);color:var(--blue)}
+.note{font-size:12px;color:var(--soft)}
+.add{grid-column:2;grid-row:1;border:1.5px dashed var(--line);padding:12px;display:grid;gap:8px;background:var(--blue)}
+.add label{font:400 17px var(--hand);text-transform:uppercase}
+.add input{min-width:0;height:36px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font:400 16px var(--hand)}
+.add input::placeholder{color:var(--soft);opacity:1}
+.add button{min-height:36px;border:0;background:var(--line);color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:.16em;cursor:pointer}
+.add button:hover{background:var(--amber)}.add button:active{transform:scale(.98)}
+.filters{grid-column:2;grid-row:2;margin-top:14px;border:1.5px solid var(--line);display:flex;background:var(--blue)}
+.filters button{flex:1;min-height:34px;border:0;background:none;text-transform:uppercase;letter-spacing:.14em;cursor:pointer}
+.filters button+button{border-left:1px solid var(--line)}
+.filters button[aria-pressed="true"]{background:var(--line);color:var(--blue);font-weight:700}
+.filters button:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.filters button:focus-visible{outline-offset:-5px}
+.check input:focus-visible+.box{outline:3px solid var(--amber);outline-offset:3px}
+@media (max-width:860px){
+  body{padding:10px 8px 28px}
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:16px 14px}
+  .page>*{grid-column:1;grid-row:auto}
+  .top{order:-3;display:grid;grid-template-columns:1fr 1fr;border-bottom:0}
+  .title{font-size:34px}.kicker{font-size:14px;border-left:1px solid var(--line)}
+  .count{grid-column:1/-1}.count b{font-size:22px}.top .meter{grid-column:1/-1}
+  .add{order:-2;margin-top:12px;grid-template-columns:1fr auto}.add label{grid-column:1/-1}.add button{padding:0 16px}
+  .filters{order:-1;margin-bottom:14px}
+  .foot{margin-top:14px;border-top-width:2px}
+  .list{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(200px,auto)}
+  .task,.task:nth-child(n){grid-column:span 1;padding:8px}.task:nth-child(7n){grid-column:span 2}
+  .text{font-size:18px}.tag{margin-right:8px}.sheet-title{font-size:17px}.sheet-title::after{content:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* the dimension line breaks around its figure */
+.when{background:linear-gradient(90deg,var(--soft) calc(50% - 34px),#0000 0 calc(50% + 34px),var(--soft) 0) 0 50%/100% 1px no-repeat}
+.when{font:700 17px var(--cond);letter-spacing:.08em}

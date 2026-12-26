@@ -1,0 +1,91 @@
+/* nutrition-panel: the nutrition facts panel on a food package. One black ruled box reads top down, the number still open is the calorie figure, the share done is the daily value, and every task is a hairline row. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400;0,700;1,400&family=Archivo:wght@400;700;900&display=swap");
+:root{--white:#fffef9;--black:#0d0d0d;--mute:#4a4a4a;--pack:#e8a81c;--red:#8f1d12;
+  --sans:"Archivo","Helvetica Neue",Arial,sans-serif;--nar:"Archivo Narrow","Arial Narrow",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--black);font:16px/1.3 var(--sans);background:var(--pack) repeating-linear-gradient(115deg,#0000 0 46px,#ffffff2e 46px 92px)}
+.title,.kicker,.count,.note,.empty,.sheet-title,.list{margin:0;padding:0}
+.list{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{display:grid;grid-template-columns:500px 320px;grid-template-rows:auto auto auto 1fr;column-gap:32px;justify-content:center;padding:24px 16px;align-content:start}
+.top,.sheet{grid-column:1;background:var(--white);border:2px solid var(--black);padding:0 16px}
+.top{grid-row:1/4;border-bottom:0;padding-top:4px;display:grid;grid-template-columns:1fr auto}
+.sheet{grid-row:4;border-top:0;padding-bottom:8px}
+.top>*{grid-column:1/-1}
+.title{font:900 80px/1 var(--sans);letter-spacing:-.05em;white-space:nowrap;border-bottom:1px solid var(--black);order:0}
+.title::after{content:" Facts"}
+.kicker{order:1;padding-top:4px;font-size:17px}
+.kicker::before{content:"Serving date: "}
+.d1{display:flex;justify-content:space-between;order:2;font:900 20px/1.3 var(--sans);border-bottom:14px solid var(--black);padding-bottom:2px}
+.d1::before{content:"Serving size"}.d1::after{content:"1 task"}
+.count{order:3;display:grid;grid-template-columns:1fr auto;align-items:end;border-bottom:7px solid var(--black);padding:4px 0}
+.count span{grid-column:1;grid-row:2;font:900 34px/1 var(--sans);letter-spacing:-.03em}
+.count span::after{content:" tasks"}
+.count::before{content:"Amount still on your plate";grid-column:1;grid-row:1;font:700 14px/1 var(--sans);align-self:end;padding-bottom:4px}
+.count .open-n{grid-column:2;grid-row:1/3;font:900 84px/.85 var(--sans)}
+.count i,.count .all-n{display:none}
+.meter{order:4;position:relative;height:38px;counter-reset:pct calc(var(--part) * 100);border-bottom:1px solid var(--black);display:flex;align-items:center}
+.meter::before{content:"Done today";font-weight:900}
+.meter::after{content:counter(pct) "%";font-weight:900;margin-left:auto}
+.meter-fill{height:12px;width:calc(var(--part)*230px);background:var(--black);margin-left:12px;transition:width .3s ease-out}
+.d2,.d3{display:none}
+.sheet-title{display:flex;justify-content:space-between;font:700 13px/2 var(--sans);border-bottom:1px solid var(--black)}
+.sheet-title::after{content:"Time*"}
+.task{display:grid;grid-template-columns:32px 1fr auto 56px 28px;align-items:center;gap:0 8px;min-height:42px;border-bottom:1px solid var(--black)}
+.num{display:none}
+.check{position:relative;width:32px;height:32px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:20px;height:20px;border:2.5px solid var(--black)}
+[data-done="true"] .box{background:var(--black) linear-gradient(45deg,#0000 45%,var(--white) 45% 55%,#0000 55%)}
+.text{font:700 16px/1.2 var(--sans);padding:6px 0;overflow-wrap:anywhere}
+.tag{order:1;font:400 14px/1 var(--nar);color:var(--mute);text-align:left}
+.tag::before{content:"("}.tag::after{content:")"}
+.when{font:900 16px/1 var(--sans);text-align:right;font-variant-numeric:tabular-nums}
+.del{order:2;width:28px;height:28px;padding:0;border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer}
+.del:hover{background:var(--black);color:var(--white)}
+[data-done="true"] .text{font-weight:400;color:var(--mute);text-decoration:line-through 1.5px}
+[data-done="true"] .when{font-weight:400;color:var(--mute)}
+.task:last-child{border-bottom:14px solid var(--black)}
+.empty{padding:28px 0;text-align:center;font-weight:700;border-bottom:14px solid var(--black)}
+
+/* the rest of the package side */
+.add,.filters,.foot{grid-column:2;background:var(--white);border:2px solid var(--black);padding:14px}
+.add{grid-row:1;display:grid;gap:8px}
+.add label{font:900 15px/1 var(--sans);text-transform:uppercase}
+.add input{width:100%;min-width:0;height:44px;border:1px solid var(--black);border-radius:0;background:var(--white);padding:0 10px;font:400 17px var(--nar)}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{height:42px;border:0;background:var(--black);color:var(--white);font:900 17px var(--sans);text-transform:uppercase;cursor:pointer}
+.add button:hover{background:var(--red)}
+.add button:active{transform:scale(.97)}
+.filters{grid-row:2;display:flex;margin-top:16px;padding:0}
+.filters button{flex:1;height:44px;border:0;border-left:2px solid var(--black);background:none;font:700 16px var(--sans);cursor:pointer}
+.filters button:first-child{border-left:0}
+.filters button[aria-pressed="true"]{background:var(--black);color:var(--white)}
+.foot{grid-row:3;margin-top:16px;display:grid;gap:12px;align-self:start}
+.note{font:400 13px/1.35 var(--nar)}
+.note::before{content:"* Time is when to start. Percent done is your share of the whole list. "}
+.clear{height:36px;border:2px solid var(--black);background:var(--white);font:700 14px var(--sans);text-transform:uppercase;cursor:pointer}
+.clear:hover{background:var(--black);color:var(--white)}
+.d4{display:block;height:92px;margin-top:4px;background:repeating-linear-gradient(90deg,var(--black) 0 2px,#0000 2px 5px,var(--black) 5px 6px,#0000 6px 8px,var(--black) 8px 12px,#0000 12px 15px)}
+.d5{display:block;font:400 14px/1 var(--nar);letter-spacing:.55em;text-align:center}
+.d5::after{content:"0 20271 00107 4"}
+.d6{display:none}
+:focus-visible{outline:3px solid var(--black);outline-offset:2px;box-shadow:0 0 0 7px #ffd84d}
+.check input:focus-visible + .box{outline:3px solid var(--black);outline-offset:2px;box-shadow:0 0 0 7px #ffd84d}
+@media (max-width:900px){
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:12px}
+  .top{grid-row:1;padding:4px 10px 0}.sheet{grid-row:2;padding:0 10px 8px}
+  .add,.filters,.foot{grid-column:1;margin-top:12px}.add{grid-row:3}.filters{grid-row:4}.foot{grid-row:5}
+  .title{font-size:54px}.count .open-n{font-size:68px}.meter-fill{width:calc(var(--part)*130px)}
+  .task{grid-template-columns:32px 1fr auto 28px;padding:2px 0}
+  .check{grid-row:1/3}.text{grid-column:2;grid-row:1;padding:4px 0 0}.tag{grid-column:2;grid-row:2;padding-bottom:4px}
+  .when{grid-column:3;grid-row:1/3}.del{grid-column:4;grid-row:1/3}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* desktop: the two sides of the package stack on their own, so neither stretches the other */
+@media (min-width:901px){
+  .page{grid-template-rows:auto auto}
+  .top{grid-row:1}.sheet{grid-row:2;align-self:start}
+  .add,.filters,.foot{grid-row:1/3;align-self:start}
+  .filters{margin-top:165px}.foot{margin-top:229px}
+}

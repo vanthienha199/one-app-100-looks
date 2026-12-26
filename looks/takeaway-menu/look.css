@@ -1,0 +1,104 @@
+/* takeaway-menu: a folded takeaway menu with numbered dishes and prices. A three-panel leaflet held to a fridge by a magnet: a loud red cover panel, then two white panels of numbered dishes with dot leaders running to the price, and a cut-out coupon in the corner. */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:ital,wght@0,400;0,600;0,700;1,400&display=swap");
+:root{--red:#c8101e;--yellow:#ffd60a;--green:#0a6b35;--ink:#161412;--paper:#fffdf4;--grey:#55504a;--biro:#1b3fc0}
+*{box-sizing:border-box}
+html{background:#b9bec3}
+body{margin:0;min-height:100vh;padding:64px 20px 56px;color:var(--ink);font:400 17px/1.25 "Archivo Narrow","Arial Narrow",Arial,sans-serif;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 3px,rgba(0,0,0,.035) 3px 4px,transparent 4px 7px),linear-gradient(100deg,#c9ced3,#aab0b6 45%,#c4c9ce 60%,#a5abb1)}
+
+/* the leaflet: three panels and two folds */
+.page{position:relative;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto 1fr auto;min-height:660px;background:var(--paper);
+  box-shadow:0 1px 2px rgba(20,25,30,.45),0 22px 36px -12px rgba(20,25,30,.55)}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:linear-gradient(90deg,transparent calc(33.333% - 14px),rgba(0,0,0,.16) 33.333%,rgba(255,255,255,.4) calc(33.333% + 1px),transparent calc(33.333% + 16px),transparent calc(66.666% - 14px),rgba(0,0,0,.13) 66.666%,rgba(255,255,255,.22) calc(66.666% + 1px),transparent calc(66.666% + 16px))}
+.top{grid-area:1/1/4/2;position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:0 26px 8px;background:var(--red);color:#fff}
+
+/* cover panel */
+.kicker{align-self:stretch;margin:0 -26px;padding:9px 26px 8px;background:var(--ink);color:var(--yellow);font-weight:700;font-size:15px;letter-spacing:.16em;text-transform:uppercase}
+.title{margin:34px 0 0;font:400 150px/.86 "Anton","Impact","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--yellow);letter-spacing:.01em;text-shadow:4px 4px 0 var(--ink);transform:rotate(-5deg) skewX(-5deg);transform-origin:left center}
+.title span{display:block}
+.title span+span{margin-left:.5em}
+.count{position:absolute;right:20px;top:108px;width:112px;height:112px;margin:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 4px;background:var(--yellow);color:var(--ink);font-weight:700;font-size:14px;line-height:1.05;text-transform:uppercase;transform:rotate(12deg);z-index:1}
+.count::before,.count::after{content:"";position:absolute;inset:0;background:var(--yellow);z-index:-1}
+.count::before{transform:rotate(30deg)}.count::after{transform:rotate(60deg)}
+.count .open-n{flex:0 0 100%;text-align:center;font:400 46px/.95 "Anton","Impact",sans-serif}
+.count i{font-style:normal}
+.meter{position:relative;width:min(100%,calc(var(--all)*40px));height:40px;margin:40px 0 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M6 12c1-4 6-5 10-3 8 4 13 11 15 21-9-2-18-7-23-13-2-2-3-4-2-5z' fill='%23860812' stroke='%23fff' stroke-width='1.600'/%3E%3Cpath d='M8 11c-1-3 0-6 3-8' fill='none' stroke='%23fff' stroke-width='2.400' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/calc(100%/var(--all)) 100% repeat-x}
+.meter-fill{height:100%;width:calc(var(--part)*100%);transition:width .35s cubic-bezier(.2,.8,.2,1);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M6 12c1-4 6-5 10-3 8 4 13 11 15 21-9-2-18-7-23-13-2-2-3-4-2-5z' fill='%23ffd60a' stroke='%23161412' stroke-width='1.600'/%3E%3Cpath d='M8 11c-1-3 0-6 3-8' fill='none' stroke='%237be08a' stroke-width='2.600' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/calc(100%/var(--done)) 100% repeat-x}
+
+/* order box at the foot of the cover */
+.add{grid-area:4/1/5/2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 0;padding:14px 26px 26px;background:var(--red)}
+.add label{grid-column:1/3;color:#fff;font:400 26px/1 "Anton","Impact",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.add input{min-width:0;height:44px;padding:0 12px;border:3px solid var(--ink);border-right:0;border-radius:0;background:#fff;color:var(--ink);font:600 17px/1 "Archivo Narrow","Arial Narrow",sans-serif}
+.add input::placeholder{color:var(--grey);opacity:1}
+.add button{height:44px;padding:0 18px;border:3px solid var(--ink);border-radius:0;background:var(--yellow);color:var(--ink);font:400 21px/1 "Anton","Impact",sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;transition:transform .15s ease-out,background-color .15s ease-out}
+.add button:hover{background:#fff}
+.add button:active{transform:scale(.96)}
+
+/* section bands across the two inside panels */
+.filters{grid-area:1/2/2/4;display:grid;grid-template-columns:repeat(3,1fr)}
+.filters button{height:44px;border:0;border-right:2px solid var(--paper);border-radius:0;background:var(--ink);color:#fff;font:400 20px/1 "Anton","Impact",sans-serif;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;transition:background-color .15s ease-out}
+.filters button:last-child{border-right:0}
+.filters button:hover{background:#3a3531}
+.filters button[aria-pressed="true"]{background:var(--yellow);color:var(--ink);box-shadow:inset 0 -6px 0 var(--red)}
+
+/* the dishes */
+.sheet{grid-area:2/2/4/4;padding:20px 26px 8px;min-width:0}
+.sheet-title{margin:0 0 6px;padding:7px 12px 6px;background:var(--green);color:#fff;font:400 22px/1 "Anton","Impact",sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.list{list-style:none;margin:0;padding:0;columns:2;column-gap:52px}
+.task{break-inside:avoid;display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto 26px;column-gap:6px;align-items:baseline;padding:13px 0 11px;border-bottom:1px solid #d9d3c2}
+.check{position:relative;width:28px;height:28px;align-self:start;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{position:absolute;inset:5px;border:2px solid var(--ink);background:#fff}
+.box::after{content:"";position:absolute;left:-5px;top:-13px;width:32px;height:32px;opacity:0;transform:scale(.4);transform-origin:20% 80%;transition:opacity .12s ease-out,transform .2s cubic-bezier(.3,1.5,.5,1);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 17c3 3 5 6 6 10C14 18 20 10 29 3' fill='none' stroke='%231b3fc0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.check input:checked+.box::after{opacity:1;transform:none}
+.num{justify-self:center;min-width:30px;padding:1px 3px 0;text-align:center;color:var(--red);font:400 23px/1.1 "Anton","Impact",sans-serif;border:2px solid transparent;border-radius:50%}
+.text{display:flex;align-items:baseline;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+.text::after{content:"";flex:1 1 12px;min-width:12px;margin:0 2px 0 6px;border-bottom:3px dotted var(--ink);transform:translateY(-3px)}
+.when{font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+.tag{grid-column:3/5;grid-row:2;font-style:italic;font-size:15px;color:var(--grey)}
+.tag::before{content:"\2014\00a0"}
+.del{grid-column:5;grid-row:1;width:26px;height:26px;align-self:start;padding:0;border:0;border-radius:50%;background:none;color:var(--grey);font:700 20px/1 "Archivo Narrow",sans-serif;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}
+.del:hover{background:var(--red);color:#fff}
+.task[data-done="true"] .text,.task[data-done="true"] .when{color:var(--grey);text-decoration:line-through;text-decoration-color:var(--biro);text-decoration-thickness:2.5px}
+.task[data-done="true"] .text::after{border-bottom-color:#a8a294}
+.task[data-done="true"] .num{border-color:var(--biro);transform:rotate(-6deg)}
+.empty{margin:0;padding:20px 0;font-weight:700;font-size:19px;text-transform:uppercase}
+
+/* coupon: cut along the dashes */
+.foot{grid-area:4/3/5/4;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:14px 26px 26px 26px;padding:16px 16px 12px;border:3px dashed var(--ink);background:#fff3a6}
+.foot::before{content:"\2702\FE0E";position:absolute;left:14px;top:-15px;padding:0 4px;background:var(--paper);font:400 20px/1 "Segoe UI Symbol","Apple Symbols",sans-serif;color:var(--ink)}
+.clear{height:40px;padding:0 18px;border:0;border-radius:0;background:var(--red);color:#fff;font:400 20px/1 "Anton","Impact",sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .15s ease-out,box-shadow .15s ease-out}
+.clear:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.clear:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.note{margin:0;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+
+/* fridge magnet */
+.deco{display:none}
+.top .d2{display:block;align-self:stretch;height:16px;margin:auto -26px 0;background:repeating-linear-gradient(90deg,var(--ink) 0 16px,var(--yellow) 16px 32px)}
+.top .d1{display:block;position:absolute;right:16px;top:-22px;width:52px;height:52px;border-radius:50%;z-index:6;pointer-events:none;background:radial-gradient(circle at 35% 30%,#ff8a6b,#e2401c 45%,#a82408);box-shadow:0 2px 3px rgba(0,0,0,.5),0 8px 12px -3px rgba(0,0,0,.45),inset 0 -3px 5px rgba(0,0,0,.25)}
+
+:focus-visible{outline:3px solid #0b46d8;outline-offset:3px}
+.check input:focus-visible+.box{outline:3px solid #0b46d8;outline-offset:3px}
+.add :focus-visible,.top :focus-visible{outline-color:#fff}
+
+@media (max-width:860px){
+  body{padding:46px 12px 32px}
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;min-height:0}
+  .page::after{background:none}
+  .top,.add,.filters,.sheet,.foot{grid-area:auto}
+  .top{padding:0 20px 20px}
+  .kicker{margin:0 -20px;padding-left:20px}
+  .title{font-size:104px;margin-top:28px}
+  .count{top:128px;right:30px}
+  .meter{margin-top:26px}
+  .add{padding:4px 20px 22px;box-shadow:0 10px 12px -8px rgba(0,0,0,.35)}
+  .sheet{padding:18px 16px 4px}
+  .list{columns:1}
+  .foot{margin:12px 16px 20px}
+  .top .d1,.top .d2{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

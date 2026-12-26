@@ -1,0 +1,134 @@
+/* report-card: a school report card with grades and a teacher's remarks. One buff card printed in navy: a ruled subject table with a Mark column on the left, boxed sections for standing, remarks and signature on the right; done is a grade written in red ink. */
+@import url("https://fonts.googleapis.com/css2?family=Cedarville+Cursive&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap");
+:root{
+  --card:#f1e3c4; --navy:#1d2a4d; --muted:#4b5370; --red:#b3202a; --pen:#26357a; --felt:#24402f; --line:1.5px solid var(--navy);
+  --print:"Old Standard TT","Century Schoolbook","Times New Roman",serif; --hand:"Cedarville Cursive","Snell Roundhand","Brush Script MT",cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;display:grid;align-items:center;color:var(--navy);font:400 17px/1.3 var(--print);
+  background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.1),transparent 70%),repeating-linear-gradient(37deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),var(--felt)}
+.title,.kicker,.count,.note,.list,.sheet-title,.empty{margin:0;padding:0}
+.list{list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* the card: a printed frame, then one grid for every section */
+.page{position:relative;width:min(1080px,calc(100% - 48px));margin:24px auto;padding:36px 40px 40px;background:var(--card);border-radius:14px;
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 2px 3px rgba(0,0,0,.4),0 16px 32px rgba(0,0,0,.3);
+  display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:24px;
+  grid-template-areas:"title title" "sheet meter" "sheet count" "sheet add" "sheet filters" "sheet foot"}
+.page::before{content:"";position:absolute;inset:14px;border:var(--line);border-radius:6px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--navy);pointer-events:none}
+.top{display:contents}
+
+.title{grid-area:title;text-align:center;font:700 58px/1 var(--print);letter-spacing:.2em;text-transform:uppercase;margin-right:-.2em;padding:4px 0 16px;margin-bottom:20px;
+  border-bottom:var(--line);box-shadow:0 4px 0 var(--card),0 5px 0 var(--navy)}
+.kicker{grid-area:title;justify-self:end;align-self:start;margin-top:8px;text-align:right;font:italic 400 17px/1.25 var(--print)}
+.kicker::before{content:"Term ending";display:block;font:700 11px/1.4 var(--print);letter-spacing:.2em;text-transform:uppercase}
+.kicker .day{display:block}
+/* a small school shield, top left */
+.deco{display:none}
+.d2{display:block;grid-area:title;justify-self:start;align-self:start;margin-top:4px;width:48px;height:56px;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);
+  background:linear-gradient(var(--card),var(--card)) 50% 0/3px 100% no-repeat,linear-gradient(var(--card),var(--card)) 0 34%/100% 3px no-repeat,var(--navy)}
+
+/* right-hand column of printed boxes, sharing their borders */
+.meter,.count,.add,.filters,.foot{border:var(--line);margin:0 0 -1.5px;padding:30px 16px 14px;position:relative}
+.meter::before,.count::before,.filters::before,.foot::before,.add label{position:absolute;left:0;right:0;top:0;padding:5px 16px 4px;border-bottom:1px solid var(--navy);font:700 11px/1.3 var(--print);letter-spacing:.2em;text-transform:uppercase}
+/* standing: the grade scale, shaded in red pencil up to the share done */
+.meter{grid-area:meter;padding-top:44px;height:92px}
+.meter::before{content:"Standing"}
+.meter::after{content:"F D C B A";position:absolute;left:16px;right:16px;top:26px;padding:0 calc(10% - .4em);font:700 13px/18px var(--print);text-align:justify;text-align-last:justify}
+.meter-fill{position:absolute;left:16px;bottom:14px;height:32px;width:calc(var(--part)*(100% - 32px));border-right:3px solid var(--red);
+  background:repeating-linear-gradient(118deg,rgba(179,32,42,.55) 0 2px,transparent 2px 5px);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.meter{background:repeating-linear-gradient(90deg,var(--navy) 0 1.5px,transparent 1.5px calc(20% - .3px)) 16px 44px/calc(100% - 32px + 1.5px) 32px no-repeat,
+  linear-gradient(var(--navy),var(--navy)) 16px 44px/calc(100% - 32px) 1.5px no-repeat,linear-gradient(var(--navy),var(--navy)) 16px 74.5px/calc(100% - 32px) 1.5px no-repeat}
+
+.count{grid-area:count;padding-top:34px;font:400 25px/40px var(--hand);color:var(--pen);
+  background:repeating-linear-gradient(180deg,transparent 0 39px,rgba(29,42,77,.45) 39px 40px) 16px 30px/calc(100% - 32px) 80px no-repeat}
+.count::before{content:"Teacher\2019s remarks";color:var(--navy)}
+.count::after{content:"A fair start. Keep at it!";display:block}
+.count b{font-weight:400}.count i{font-style:normal}
+
+.add{grid-area:add;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;padding-top:36px}
+.add input{min-width:0;height:36px;border:0;border-bottom:1px solid var(--navy);border-radius:0;background:transparent;padding:0 2px;font:400 21px/1 var(--hand);color:var(--pen)}
+.add input::placeholder{color:var(--muted);opacity:1}
+.add button{height:36px;min-width:64px;padding:0 16px;border:0;border-radius:2px;background:var(--navy);color:var(--card);font:700 13px/1 var(--print);letter-spacing:.2em;text-transform:uppercase;transition:background .15s ease-out,transform .15s ease-out}
+.add button:hover{background:#2f4175}.add button:active{transform:scale(.97)}
+
+.filters{grid-area:filters;display:flex;gap:4px;padding-top:34px;padding-bottom:10px}
+.filters::before{content:"Show"}
+.filters button{flex:1;height:32px;border:0;background:none;font:italic 400 18px/1 var(--print);position:relative}
+.filters button::after{content:"";position:absolute;left:22%;right:22%;bottom:1px;height:5px;border-block:1.5px solid var(--red);transform:scaleX(0) rotate(-1.5deg);transform-origin:left;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.filters button:hover{text-decoration:underline dotted;text-underline-offset:5px}
+.filters button[aria-pressed="true"]{font:700 18px/1 var(--print)}
+.filters button[aria-pressed="true"]::after{transform:scaleX(1) rotate(-1.5deg)}
+
+.foot{grid-area:foot;margin-bottom:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;padding-top:40px;min-height:128px}
+.foot::before{content:"Office"}
+.clear{height:34px;padding:0 16px;border:var(--line);border-radius:2px;background:transparent;font:700 12px/1 var(--print);letter-spacing:.2em;text-transform:uppercase;transition:background .15s ease-out,color .15s ease-out}
+.clear:hover{background:var(--navy);color:var(--card)}.clear:active{transform:scale(.97)}
+.note{font:italic 400 14px/1.3 var(--print);max-width:60%}
+/* the office rubber stamp */
+.d4{display:block;position:absolute;right:14px;bottom:12px;width:84px;height:84px;border-radius:50%;border:2.5px solid var(--red);opacity:.8;transform:rotate(-14deg);
+  background:radial-gradient(circle,transparent 0 27px,var(--red) 27px 28.5px,transparent 29px),
+  linear-gradient(var(--red),var(--red)) 50% 50%/34px 2.5px no-repeat,linear-gradient(var(--red),var(--red)) 50% 50%/2.5px 34px no-repeat}
+.d4::after{content:"";position:absolute;inset:5px;border-radius:50%;border:2px dotted var(--red)}
+
+/* the subject table */
+.sheet{grid-area:sheet;border:var(--line);display:flex;flex-direction:column}
+/* rows the school printed but nobody has used yet */
+.sheet::after{content:"";flex:1;min-height:0;background:
+  linear-gradient(var(--navy),var(--navy)) 48px 0/1px 100% no-repeat,linear-gradient(var(--navy),var(--navy)) calc(100% - 36px) 0/1px 100% no-repeat,
+  linear-gradient(var(--navy),var(--navy)) calc(100% - 112px) 0/1px 100% no-repeat,linear-gradient(var(--navy),var(--navy)) calc(100% - 188px) 0/1px 100% no-repeat,
+  linear-gradient(var(--navy),var(--navy)) calc(100% - 264px) 0/1px 100% no-repeat,repeating-linear-gradient(180deg,var(--navy) 0 1px,transparent 1px 48px)}
+.sheet-title{background:var(--navy);color:var(--card);text-align:center;font:700 13px/1 var(--print);letter-spacing:.5em;text-transform:uppercase;padding:8px 0 7px .5em}
+.list{position:relative;padding-top:28px}
+.list::before,.list::after{position:absolute;top:0;height:28px;white-space:pre;font:700 11px/28px var(--print);letter-spacing:.16em;text-transform:uppercase}
+.list::before{content:"No.\9 Subject";left:10px;tab-size:38px}
+.list::after{content:"Period\9 Dept.\9 Mark";right:36px;width:228px;padding-left:10px;tab-size:76px}
+.task{display:grid;grid-template-columns:48px minmax(0,1fr) 76px 76px 76px 36px;grid-template-areas:"num text when tag check del";min-height:47px;border-top:1px solid var(--navy)}
+.task > *{display:flex;align-items:center;min-width:0;padding:0 10px}
+.text,.when,.tag,.check,.del{border-left:1px solid var(--navy)}
+.num{grid-area:num;justify-content:center;font:italic 400 17px/1 var(--print)}
+.num::after{content:"."}
+.text{grid-area:text;font:400 19px/1.15 var(--print);padding-block:8px}
+.when{grid-area:when;font-size:16px}
+.tag{grid-area:tag;font:italic 400 16px/1 var(--print);text-transform:capitalize}
+.check{grid-area:check;position:relative;justify-content:center;cursor:pointer;padding:0}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:38px;height:30px;border-bottom:1.5px dotted var(--navy);position:relative;transition:background .15s ease-out}
+.check:hover .box{background:rgba(29,42,77,.08)}
+.task[data-done="true"] .box::after{content:"A";position:absolute;inset:-12px -8px -4px;display:grid;place-items:center;font:400 34px/1 var(--hand);color:var(--red);transform:rotate(-7deg)}
+.task[data-done="true"]:nth-child(3n+2) .box::after{content:"A-"}
+.task[data-done="true"]:nth-child(3n) .box::after{content:"B+"}
+.task[data-done="true"] :is(.text,.when,.tag,.num){color:var(--muted)}
+.task[data-done="true"] .text{font-style:italic}
+.del{grid-area:del;justify-content:center;border-block:0;border-right:0;background:none;padding:0;font:700 20px/1 var(--print);color:var(--navy);transition:color .15s ease-out,background .15s ease-out}
+.del:hover{color:var(--card);background:var(--red)}
+.empty{padding:28px 16px;text-align:center;font:italic 400 18px/1.3 var(--print);border-top:1px solid var(--navy)}
+
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.check input:focus-visible + .box{outline:3px solid var(--red);outline-offset:4px}
+
+@media (max-width:860px){
+  .page{width:calc(100% - 16px);margin:8px auto;padding:28px 20px 28px;border-radius:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:none;
+    grid-template-areas:"title" "kick" "meter" "count" "add" "filters" "sheet" "foot"}
+  .page::before{inset:8px}
+  .title{font-size:42px;padding:44px 0 12px;margin-bottom:8px}
+  .d2{justify-self:center;margin:0;width:34px;height:40px}
+  .kicker{grid-area:kick;justify-self:center;text-align:center;margin:0 0 16px}
+  .kicker .day{display:inline}
+  .filters{margin-bottom:16px}
+  .list{padding-top:0}.list::before,.list::after{display:none}
+  .sheet::after{display:none}
+  .task{grid-template-columns:34px minmax(0,1fr) auto 56px 34px;grid-template-areas:"num text text check del" "num when tag check del"}
+  .task > *{padding:0 8px}
+  .text{padding:8px 8px 2px;font-size:18px}
+  .when,.tag{border-left:0;padding-bottom:8px;font-size:15px}
+  .when{border-left:1px solid var(--navy)}
+  .tag{justify-content:flex-start}
+  .tag::before{content:"·";margin-right:8px;font-style:normal}
+  .num,.del{padding:0}
+  .foot{margin-top:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

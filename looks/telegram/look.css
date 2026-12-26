@@ -1,0 +1,122 @@
+/* telegram: a telegram form with strips of pasted text. The form is one ruled frame of printed boxes; every task is typed on white paper strips cut to length and glued a little crooked on the message lines, and a punched paper tape is the meter. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Special+Elite&display=swap");
+:root{
+  --form:#e8d7a0; --ink:#1b3564; --strip:#fbf8ec; --typed:#1d1b19; --faded:#57524b; --crayon:#b3231a; --tape:#f1dfc9; --blotter:#1e3a33;
+  --type:"Special Elite","Courier Prime","Courier New",monospace;
+  --print:"Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --row:58px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 13px/1.2 var(--print);
+  background:var(--blotter) radial-gradient(circle at 30% 20%,#ffffff10,#0000 60%)}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--crayon);outline-offset:2px}
+[hidden]{display:none!important}
+.deco{display:none}
+
+/* the form: every block is a printed box, frames share their lines */
+.page{max-width:900px;margin:34px auto;padding:26px 30px 22px;background:var(--form) repeating-linear-gradient(0deg,#0000 0 3px,#8a6a1e0d 3px 4px);
+  box-shadow:0 2px 3px #0006,0 26px 40px -16px #000b}
+.top,.add,.filters,.sheet,.foot{border:2px solid var(--ink)}
+.add,.filters,.sheet,.foot{border-top:0}
+
+/* head of the form: date box, heading, count box, tape */
+.top{display:grid;grid-template-columns:1fr 1.7fr 1fr;grid-template-areas:"date title count" "tape tape tape"}
+.kicker,.count{font:400 17px/1.25 var(--type);color:var(--typed);text-transform:uppercase;padding:14px 16px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.kicker{grid-area:date;border-right:2px solid var(--ink)}
+.kicker span{align-self:flex-start;background:var(--strip);padding:3px 8px 1px;margin:2px 0;box-shadow:0 1px 1.5px #0005}
+.kicker .date{transform:rotate(-1deg);margin-left:10px}
+.kicker .year{transform:rotate(.8deg)}
+.title{grid-area:title;align-self:center;margin:12px 18px;padding:8px 0 6px;text-align:center;border-block:6px double var(--ink);
+  font:800 62px/1 var(--print);letter-spacing:.22em;text-indent:.22em;text-transform:uppercase;white-space:nowrap}
+.count{grid-area:count;border-left:2px solid var(--ink);flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 8px}
+.count .open-n{font:400 58px/1 var(--type);flex:0 0 auto;background:var(--strip);padding:6px 10px 0;margin-right:4px;box-shadow:0 1px 1.5px #0005;transform:rotate(-2deg)}
+.count i{font-style:normal}
+
+/* punched tape: feed holes all along, data holes as far as the work is done */
+.meter{grid-area:tape;position:relative;height:34px;margin:0 -10px -1px;border-top:2px solid var(--ink);
+  background:radial-gradient(circle,#6b5a3c 1.6px,#0000 2.2px) 0 50%/12px 12px repeat-x,var(--tape);
+  box-shadow:0 1px 2px #0006;transform:rotate(-.4deg);border:0}
+.meter-fill{height:100%;width:calc(round(var(--part)*100%,24px));
+  background:radial-gradient(circle,var(--typed) 2.8px,#0000 3.3px) 0 3px/12px 9px,radial-gradient(circle,var(--typed) 2.8px,#0000 3.3px) 6px 22px/24px 9px;
+  background-repeat:repeat-x;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+
+/* class-of-service boxes are the filters */
+.filters{display:grid;grid-template-columns:repeat(3,1fr)}
+.filters button{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;border:0;background:none;
+  font:800 13px/1 var(--print);letter-spacing:.18em;text-transform:uppercase;transition:background .16s ease-out}
+.filters button + button{border-left:2px solid var(--ink)}
+.filters button::before{content:"";flex:none;width:20px;height:20px;border:2px solid var(--ink);background:var(--form);
+  font:400 22px/19px var(--type);color:var(--typed);text-align:center}
+.filters button[aria-pressed="true"]{background:#1b356414}
+.filters button[aria-pressed="true"]::before{content:"X"}
+.filters button:hover{background:#1b35640d}
+
+/* the blank strip to type the next line on */
+.add{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 12px 10px 16px}
+.add label,.sheet-title{font:800 11px/1 var(--print);letter-spacing:.2em;text-transform:uppercase}
+.add input{min-width:0;height:38px;padding:5px 12px 0;border:0;background:var(--strip);color:var(--typed);
+  font:400 19px/1 var(--type);text-transform:uppercase;box-shadow:0 1px 2px #0006;transform:rotate(-.5deg)}
+.add input::placeholder{color:var(--faded);opacity:1}
+.add button,.clear{height:38px;padding:0 20px;border:2px solid var(--ink);background:var(--ink);color:var(--form);
+  font:800 13px/1 var(--print);letter-spacing:.2em;text-transform:uppercase;transition:background .16s ease-out,color .16s ease-out}
+.add button:hover,.clear:hover{background:none;color:var(--ink)}
+.add button:active,.clear:active{transform:scale(.97)}
+
+/* message lines of the form, strips glued on them */
+.sheet{padding:10px 12px 14px 0}
+.sheet-title{padding:0 0 4px 16px}
+.task{display:flex;align-items:center;gap:7px;min-height:var(--row);padding:6px 0 8px;border-bottom:1.5px solid #1b356466}
+.check{position:relative;flex:none;display:grid;place-items:center;width:52px;height:40px;border-right:2px solid var(--ink);margin-right:6px}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{position:relative;width:22px;height:22px;border:2px solid var(--ink)}
+.box::before,.box::after{content:"";position:absolute;left:-7px;top:6px;width:32px;height:5px;border-radius:3px 2px 4px 2px;background:var(--crayon);
+  transform:rotate(45deg) scaleX(0);transition:transform .18s cubic-bezier(.2,.8,.3,1)}
+.check input:checked + .box::before{transform:rotate(47deg) scaleX(1)}
+.check input:checked + .box::after{transform:rotate(-41deg) scaleX(1)}
+.check input:focus-visible + .box{outline:3px solid var(--crayon);outline-offset:4px}
+.num{flex:none;width:22px;font:800 12px/1 var(--print);letter-spacing:.06em}
+.text,.when,.tag{background:var(--strip);color:var(--typed);font:400 19px/1.15 var(--type);text-transform:uppercase;padding:7px 12px 3px;box-shadow:0 1px 2px #0006}
+.text{letter-spacing:.03em;overflow-wrap:anywhere;margin-left:calc(mod(var(--i)*37,5)*9px);transform:rotate(-.7deg)}
+.task:nth-child(even) .text{transform:rotate(.6deg) translateY(1px)}
+.task:nth-child(3n) .text{transform:rotate(-1.2deg) translateY(-1px)}
+.when{margin-left:auto;transform:rotate(1deg)}
+.tag{transform:rotate(-1.4deg) translateY(2px);background:#f4ecd4}
+.task:nth-child(odd) .when{transform:rotate(-.8deg) translateY(-1px)}
+.task[data-tag="family"] .tag,.task[data-tag="fun"] .tag{transform:rotate(1.1deg) translateY(-2px)}
+.del{flex:none;width:30px;height:30px;padding:0;border:0;background:none;font:800 20px/1 var(--print);color:var(--ink)}
+.del:hover{color:var(--crayon)}
+.task[data-done="true"] .text{color:var(--faded);text-decoration:line-through 3.5px var(--crayon)}
+.empty{margin:18px 16px 6px;display:inline-block;background:var(--strip);color:var(--typed);font:400 19px/1.2 var(--type);text-transform:uppercase;padding:8px 12px 4px;box-shadow:0 1px 2px #0006;transform:rotate(-.6deg)}
+
+.foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 16px 10px 12px}
+.note{font:500 11px/1.3 var(--print);letter-spacing:.14em;text-transform:uppercase;text-align:right}
+
+@media (max-width:720px){
+  :root{--row:88px}
+  .page{margin:10px;padding:14px 12px}
+  .top{grid-template-columns:1fr 1fr;grid-template-areas:"title title" "date count" "tape tape"}
+  .title{font-size:44px;margin:10px 12px}
+  .kicker,.count{font-size:14px;padding:10px;border-top:2px solid var(--ink)}
+  .kicker{border-right:0}
+  .count .open-n{font-size:44px}
+  .meter{margin:0 -6px -1px}
+  .filters button{padding:0 8px;gap:7px;letter-spacing:.1em}
+  .add{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px}
+  .add label{grid-column:1/-1}
+  .sheet{padding-right:6px}
+  .task{display:grid;grid-template-columns:44px auto minmax(0,1fr) 30px;gap:6px 6px;align-content:center;justify-items:start;
+    grid-template-areas:"check text text del" "check when tag del";padding:4px 0 6px}
+  .check{grid-area:check;width:38px;height:68px;margin:0}
+  .num{display:none}
+  .text{grid-area:text;font-size:17px;padding:6px 9px 2px;margin-left:calc(mod(var(--i)*37,5)*3px)}
+  .when{grid-area:when;margin-left:10px;font-size:16px;padding:5px 9px 2px}
+  .tag{grid-area:tag;font-size:16px;padding:5px 9px 2px}
+  .del{grid-area:del;align-self:center}
+  .note{letter-spacing:.08em}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

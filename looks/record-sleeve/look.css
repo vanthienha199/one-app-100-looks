@@ -1,0 +1,72 @@
+/* record-sleeve: the back cover of a vinyl record sleeve. Tasks are tracks in two sides with their times in the running-time column, and the record slides further out as they get done. */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:ital,wght@0,400;0,600;1,400&display=swap");
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:34px 14px 46px;font:400 16px/1.35 "Work Sans","Helvetica Neue",Arial,sans-serif;color:#1b1712;background:#2c2a28;overflow-x:hidden}
+.page{max-width:840px;margin:0 auto;position:relative;left:-30px;display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate}
+.page::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 30% 20%,#0000001a,#0000 40%),#e4a62f;box-shadow:10px 0 20px -6px #000a}
+:focus-visible{outline:3px solid #1b1712;outline-offset:2px;box-shadow:0 0 0 6px #fff}
+.deco{display:none}
+/* the disc */
+.top .d1{display:block;position:absolute;z-index:-2;width:520px;height:520px;top:80px;right:calc(-30px - var(--part)*70px);border-radius:50%;transition:right .5s ease-out;
+ background:radial-gradient(circle,#2c2a28 0 7px,#c2452c 8px 80px,#111 81px 92px,#0000 93px),repeating-radial-gradient(circle,#121212 0 3px,#2b2b2b 3px 4px)}
+.top{display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 20px;padding:24px 34px 0}
+.kicker{grid-column:1/-1;margin:0;display:flex;gap:.4em;border-bottom:3px solid #1b1712;padding-bottom:6px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.kicker::after{content:"STEREO  33\2153";white-space:pre;margin-left:auto}
+.title{margin:14px 0 0;font:400 180px/.92 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+.count{margin:0 0 14px;text-align:right;text-transform:uppercase;font-weight:600;font-size:13px;letter-spacing:.12em;width:110px}
+.count b.open-n{display:block;font:400 62px/1 Anton,sans-serif}
+.count i{font-style:normal}
+.meter{grid-column:1/-1;height:8px;border:1px solid #1b1712;margin-top:8px}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:#1b1712;transition:width .4s ease-out}
+.filters{display:flex;gap:22px;padding:14px 34px 0}
+.filters button{min-height:34px;min-width:44px;padding:0 2px;border:0;border-bottom:4px solid #0000;background:none;font:600 13px "Work Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#1b1712;cursor:pointer}
+.filters button[aria-pressed="true"]{border-color:#1b1712}
+.sheet{padding:10px 34px}
+.sheet-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.list{list-style:none;margin:0;padding:0;columns:2;column-gap:34px}
+.task{break-inside:avoid;display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"check text when" "check tag del";column-gap:8px;padding:9px 0;border-bottom:1px solid #1b1712}
+.task:nth-child(1 of :not([hidden])),.task:nth-child(5 of :not([hidden])){grid-template-areas:"side side side" "check text when" "check tag del"}
+.task:nth-child(1 of :not([hidden]))::before,.task:nth-child(5 of :not([hidden]))::before{content:"Side A";grid-area:side;font:400 26px/1 Anton,sans-serif;text-transform:uppercase;border-bottom:4px solid #1b1712;padding-bottom:4px;margin-bottom:8px}
+.task:nth-child(5 of :not([hidden]))::before{content:"Side B"}
+.task:nth-child(5 of :not([hidden])){break-before:column}
+.num{display:none}
+.check{grid-area:check;position:relative;width:34px;height:34px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.task{counter-increment:none}
+.box{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #1b1712}
+.box::after{content:"";border-left:9px solid #1b1712;border-block:6px solid #0000;margin-left:3px}
+input:checked+.box{background:#1b1712}
+input:checked+.box::after{border:0;margin:0;width:10px;height:10px;border-radius:50%;background:#e4a62f}
+input:focus-visible+.box{outline:3px solid #1b1712;outline-offset:2px;box-shadow:0 0 0 6px #fff}
+.text{grid-area:text;font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.when{grid-area:when;font-variant-numeric:tabular-nums;font-weight:600}
+.tag{grid-area:tag;font-style:italic;font-size:14px}
+.tag::before{content:"("}.tag::after{content:")"}
+.del{grid-area:del;justify-self:end;width:26px;height:26px;padding:0;border:0;background:none;color:#1b1712;font-size:19px;cursor:pointer}
+.del:hover{background:#1b1712;color:#e4a62f}
+.task[data-done="true"] .text{font-weight:400;text-decoration:line-through 2px}
+.empty{margin:0;padding:40px 0;text-align:center;font:400 30px Anton,sans-serif;text-transform:uppercase}
+.add{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:14px 34px 0;padding-top:12px;border-top:3px solid #1b1712}
+.add label{grid-column:1/-1;font:400 20px Anton,sans-serif;text-transform:uppercase}
+.add label::before{content:"Bonus track: "}
+.add input{min-width:0;height:42px;border:2px solid #1b1712;border-radius:0;background:#f7ead0;padding:0 10px;font:400 16px "Work Sans",sans-serif;color:#1b1712}
+.add input::placeholder{color:#55483a}
+.add button{height:42px;padding:0 24px;border:0;background:#1b1712;color:#f7ead0;font:400 18px Anton,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.add button:hover{background:#43210f}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;padding:18px 34px 26px;font-size:12px}
+.clear{min-height:32px;padding:0 14px;border:2px solid #1b1712;background:none;font:600 12px "Work Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1b1712;cursor:pointer}
+.clear:hover{background:#1b1712;color:#e4a62f}
+.note{margin:0;flex:1;text-align:right;text-transform:uppercase;letter-spacing:.08em}
+.note::after{content:"  TD-010127";white-space:pre;font-weight:600}
+@media (max-width:640px){
+ body{padding:14px 8px 30px}
+ .page{left:-6px;margin-right:14px}
+ .top .d1{width:300px;height:300px;top:200px;right:calc(-18px - var(--part)*10px)}
+ .top,.sheet,.filters,.foot{padding-left:18px;padding-right:18px}.add{margin-inline:18px}
+ .kicker{font-size:11px;letter-spacing:.06em}.kicker::after{content:"STEREO"}
+ .title{font-size:80px}.count{width:80px;margin-bottom:6px}.count b.open-n{font-size:44px}
+ .list{columns:1}.task:nth-child(5 of :not([hidden])){break-before:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.top .d1{right:calc(-70px - var(--part)*60px)}
+@media (max-width:640px){.top{grid-template-columns:1fr auto}.count{width:96px;white-space:nowrap}.title{font-size:72px}.top .d1{right:calc(-18px - var(--part)*10px)}}

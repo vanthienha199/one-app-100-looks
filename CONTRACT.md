@@ -1,0 +1,22 @@
+# How a look is made
+
+One app, one HTML file, many looks. `app.html` never changes. A look is one folder:
+
+    looks/<name>/look.css     the whole look, CSS only
+    looks/<name>/DESIGN.md    the same look described for a coding agent (Google's DESIGN.md format)
+
+## Rules
+
+1. **Start from a real object, not from a style word.** A ferry timetable, a seed packet, a library card. Its own logic decides the layout: what is large, what comes first, how rows are ruled, how "done" is marked.
+2. **Change layout, type, shape and spacing.** A look that only swaps colours and fonts is not accepted.
+3. **CSS only.** No pictures from elsewhere. Small drawings are fine when you draw them yourself in CSS or as an inline SVG data URI. No brand names, logos, characters or copied designs.
+4. **Fonts:** system fonts, or at most two open-licence families loaded by one `@import` from Google Fonts at the top of the file, always with fallbacks.
+5. **Style every part:** date line, title, counter, progress meter, add form, the three filter buttons (pressed and not pressed), each row (checkbox, number, text, time, tag, delete), done rows (`li[data-done="true"]`), the empty message, the footer. The six empty `.deco` spans are yours for ornaments; hide the ones you do not use.
+6. **It must work.** The real checkbox stays in place and focusable (lay it over the drawn `.box` at opacity 0, never `display:none`). Every control shows a clear `:focus-visible` ring. Text contrast is at least 4.5 to 1. Controls are at least 24 by 24 px. Nothing scrolls sideways at 390 px. Motion stops under `prefers-reduced-motion`.
+7. **Values the app gives you:** `--i` (row number from 0) on each row; `--done`, `--all` and `--part` (0 to 1) on `.page`; `data-tag` and `data-done` on each row.
+8. **First line of look.css:** `/* <name>: <the object>. <one sentence on its logic> */`
+
+## Check
+
+    node scripts/shot.mjs <name>               writes shots/<name>.png and shots/<name>-phone.png; fails on sideways scroll, invisible task text or small controls
+    npx design.md lint looks/<name>/DESIGN.md

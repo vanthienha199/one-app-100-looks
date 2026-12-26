@@ -1,0 +1,73 @@
+/* lift-panel: a lift button panel with lit floor numbers. Floors count upward from the bottom, an open task is a lit button waiting to be served, and the indicator above shows how many calls remain. */
+@import url("https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Share+Tech+Mono&display=swap");
+:root{--ink:#16191c;--steel:#c3c7ca;--lamp:#ffb000;--glass:#0e1112;--red:#8f1d16;--f:"Jost","Futura",sans-serif;--mono:"Share Tech Mono","Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:20px 16px 36px;color:var(--ink);font:500 16px/1.35 var(--f);
+  background:repeating-linear-gradient(90deg,#4a3a30 0 118px,#2c211b 118px 121px)}
+.page{max-width:900px;margin:0 auto;padding:30px 34px 22px;border-radius:14px;display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:34px;align-items:start;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,rgba(0,0,0,.05) 1px 2px,transparent 2px 4px),linear-gradient(105deg,#aeb3b7,#d9dcde 35%,var(--steel) 55%,#b2b6ba);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(0,0,0,.35),0 0 0 5px #777c80,0 30px 40px rgba(0,0,0,.55);position:relative}
+/* four screws */
+.page::before,.page::after{content:"\2295";position:absolute;top:6px;left:9px;font-size:18px;color:#4d5256}
+.page::after{left:auto;right:9px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 7px var(--lamp)}
+.deco{display:none}
+.top{grid-column:1;grid-row:1;display:grid;justify-items:center;text-align:center}
+.title{order:-1;margin:0 0 10px;font:700 34px/1 var(--f);letter-spacing:.34em;text-transform:uppercase;padding-left:.34em;text-shadow:0 1px 0 #fff}
+.kicker{order:2;margin:10px 0 0;font:600 13px var(--f);letter-spacing:.12em;text-transform:uppercase}
+.count{width:100%;margin:0;padding:12px 10px 10px;background:var(--glass);border:5px solid #6d7276;border-radius:8px;color:var(--lamp);font:400 16px var(--mono);text-transform:uppercase}
+.count::before{content:"\25B2";font-size:30px;vertical-align:14px;margin-right:14px}
+.count .open-n{font:400 84px/1 var(--mono);text-shadow:0 0 14px rgba(255,176,0,.7)}
+.count span{display:block;letter-spacing:.3em}.count span::before{content:"calls "}
+.count i{font-style:normal}.count .all-n{font-weight:400}
+.meter{order:1;width:100%;height:14px;margin-top:10px;background:var(--glass);border-radius:7px;padding:3px}
+.meter-fill{height:100%;width:calc(var(--part)*100%);border-radius:4px;background:repeating-linear-gradient(90deg,var(--lamp) 0 8px,transparent 8px 11px);transition:width .4s ease-out}
+/* door control buttons */
+.filters{grid-column:1;grid-row:2;display:flex;justify-content:space-between;margin-top:26px}
+.filters button{width:72px;height:72px;border-radius:50%;border:6px solid #8b9094;background:linear-gradient(#f2f3f4,#b4b8bc);font:700 13px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);cursor:pointer;box-shadow:0 3px 5px rgba(0,0,0,.35)}
+.filters button[aria-pressed="true"]{border-color:var(--lamp);background:var(--glass);color:var(--lamp);box-shadow:0 0 14px rgba(255,160,0,.8),0 0 0 1px #6b4a00}
+.add{grid-column:1;grid-row:3;margin-top:26px;padding:14px;border-radius:8px;border:2px solid #7b8084;display:grid;gap:8px}
+.add label{font:700 12px var(--f);letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.add input{width:100%;height:42px;border:0;border-radius:4px;background:var(--glass);color:#ffd27a;font:400 16px var(--mono);padding:0 10px;box-shadow:inset 0 2px 5px #000}
+.add input::placeholder{color:#b9a47c;opacity:1}
+.add button{height:42px;border:0;border-radius:21px;background:linear-gradient(#3b4044,#1c1f22);color:#fff;font:700 14px var(--f);letter-spacing:.24em;text-transform:uppercase;cursor:pointer}
+.add button:active{transform:translateY(2px)}
+.foot{grid-column:1;grid-row:5;margin-top:20px;display:grid;justify-items:center;gap:8px;text-align:center}
+.clear{min-height:36px;padding:0 18px;border:3px solid var(--red);border-radius:18px;background:#eceeef;color:var(--red);font:700 12px var(--f);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.note{margin:0;font:600 12px var(--f);letter-spacing:.06em}
+.note::before{content:"Max load 1 person. "}
+/* the floor column, first floor at the bottom */
+.sheet{grid-column:2;grid-row:1/-1;align-self:stretch;display:flex;flex-direction:column}
+.sheet-title{margin:0 0 10px;font:700 13px var(--f);letter-spacing:.4em;text-transform:uppercase;text-align:center}
+.sheet-title::before{content:"Floors \00b7  "}
+.list{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column-reverse;justify-content:space-between;gap:12px}
+.task{display:grid;grid-template-columns:78px minmax(0,1fr) 30px;grid-template-rows:auto auto;column-gap:16px;align-items:center;min-height:82px}
+.check{grid-column:1;grid-row:1/3;position:relative;width:78px;height:78px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2;border-radius:50%}
+.box{display:block;width:100%;height:100%;border-radius:50%;background:var(--glass);border:6px solid var(--lamp);box-shadow:0 0 0 4px #8b9094,0 0 18px 2px rgba(255,155,0,.85),inset 0 0 14px rgba(255,160,0,.6)}
+.num{grid-column:1;grid-row:1/3;justify-self:center;pointer-events:none;position:relative;z-index:1;font:700 30px var(--f);color:#ffc240}
+.check input:checked+.box{border-color:#d4d7d9;background:linear-gradient(#f2f3f4,#b0b4b8);box-shadow:0 0 0 4px #8b9094,inset 0 2px 4px rgba(0,0,0,.3)}
+.task[data-done="true"] .num{color:#3b4044}
+.check input:focus-visible+.box{outline:3px solid var(--ink);outline-offset:7px}
+/* engraved plate */
+.text{grid-column:2;grid-row:1;align-self:stretch;display:block;padding:12px 14px 2px;border-radius:6px 6px 0 0;background:var(--glass);color:#fff;font:600 19px/1.25 var(--f);overflow-wrap:anywhere}
+.when,.tag{grid-column:2;grid-row:2;align-self:stretch;background:var(--glass);border-radius:0 0 6px 6px;padding:2px 14px 9px;color:#ffc55c;font:400 14px var(--mono)}
+.tag{justify-self:end;background:none;text-transform:uppercase;letter-spacing:.14em;color:#e3e6e8}
+.del{grid-column:3;grid-row:1/3;width:30px;height:30px;border:0;border-radius:50%;background:none;font:500 22px var(--f);color:#33383b;cursor:pointer;padding:0}
+.del:hover{background:var(--red);color:#fff}
+.task[data-done="true"] :is(.text,.when){background:#989da1;color:var(--ink)}
+.task[data-done="true"] .text{font-weight:500;text-decoration:line-through 2px}
+.task[data-done="true"] .tag{color:var(--ink)}
+.empty{margin:0;padding:40px 16px;border-radius:6px;background:var(--glass);color:var(--lamp);font:400 18px var(--mono);text-align:center}
+@media (max-width:700px){
+  body{padding:12px 10px 30px}
+  .page{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:26px 16px 18px}
+  .top,.filters,.add,.sheet,.foot{grid-column:1;grid-row:auto}
+  .filters{margin-top:18px;justify-content:space-evenly}.filters button{width:66px;height:66px}
+  .count .open-n{font-size:64px}
+  .add{margin:18px 0}.sheet{margin-top:8px}
+  .task{grid-template-columns:62px minmax(0,1fr) 28px;column-gap:14px;min-height:66px;padding-left:4px}
+  .check{width:58px;height:62px;height:58px}.num{width:58px;text-align:center;justify-self:start;font-size:24px}
+  .text{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

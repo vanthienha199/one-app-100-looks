@@ -1,0 +1,98 @@
+/* star-chart: a rotating star chart with constellations. Tasks are stars fixed round one sky disc with a line back to the pole, a finished task lights its star gold, and the count and controls sit on the card holder beside it. */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap");
+:root{--card:#d9d3bd;--ink:#14213d;--sky:#0f1d40;--star:#f2f0e6;--gold:#ffd465;--dim:#b4c0e0;--red:#8c2b1d;--night:#060a18;--D:752px;--R:254px;
+  --head:"Cormorant SC","Palatino Linotype",Palatino,serif;--sans:"Alegreya Sans","Gill Sans",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px;background:var(--night);color:var(--ink);font:400 16px/1.3 var(--sans)}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1152px;margin:0 auto;display:grid;grid-template-columns:320px var(--D);column-gap:32px;grid-template-rows:auto auto auto auto 1fr;justify-content:center;align-content:start}
+.top,.add,.filters,.foot{grid-column:1;background:var(--card);padding-inline:24px}
+.top{position:relative;padding-top:26px;border-radius:160px 160px 0 0;text-align:center}
+.kicker{font:600 17px/1.2 var(--head);letter-spacing:.06em;margin-top:42px}
+.title{font:700 68px/1 var(--head);letter-spacing:.02em}
+.count{font:600 18px/1 var(--head);letter-spacing:.08em;margin-top:6px}
+.count b{font:700 34px/1 var(--head)}.count i{font-style:normal}
+.meter{height:10px;margin:14px 0 4px;background:radial-gradient(circle,var(--ink) 2px,#0000 2.6px) 0 50%/calc(100%/max(var(--all),1)) 10px}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:var(--ink);border-radius:5px;transition:width .4s ease-out}
+.deco{display:none}
+.d1{display:block;position:absolute;left:50%;top:22px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:radial-gradient(circle,#8a8266 0 4px,var(--ink) 5px 6px,var(--card) 7px 11px,var(--ink) 12px 13px,#0000 14px)}
+.add{display:grid;grid-template-columns:1fr auto;gap:6px;padding-top:20px;border-top:1px solid var(--ink)}
+.add label{grid-column:1/-1;font:600 17px/1 var(--head);letter-spacing:.06em}
+.add input{min-width:0;height:40px;padding:0 8px;background:#f1ecda;border:1px solid var(--ink);border-radius:2px}
+.add input::placeholder{color:#4a4e63;opacity:1}
+.add button{height:40px;min-width:56px;border:0;border-radius:20px;background:var(--ink);color:var(--star);font:700 17px var(--head);cursor:pointer}
+.add button:hover{background:var(--red)}
+.filters{display:flex;justify-content:space-between;padding-top:16px}
+.filters button{width:76px;height:76px;border-radius:50%;border:1px dashed var(--ink);background:none;font:700 18px var(--head);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--star);border-style:solid;box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 5px var(--gold)}
+.foot{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:18px;padding-bottom:22px;border-radius:0 0 24px 24px}
+.clear{min-height:32px;padding:0 14px;border:1px solid var(--red);border-radius:16px;background:none;color:var(--red);font:700 16px var(--head);cursor:pointer}
+.clear:hover{background:var(--red);color:var(--star)}
+.note{font-size:14px;text-align:center}
+/* the disc */
+.sheet{grid-column:2;grid-row:1/6;position:relative;width:var(--D);height:var(--D);border-radius:50%;color:var(--star);align-self:start;margin:26px 0;
+  background:
+   radial-gradient(1.6px 1.6px at 22px 31px,#fff 60%,#0000) 0 0/131px 117px,
+   radial-gradient(1px 1px at 61px 14px,#cdd6f5 60%,#0000) 0 0/83px 97px,
+   radial-gradient(1.2px 1.2px at 40px 70px,#fff 60%,#0000) 0 0/173px 149px,
+   radial-gradient(circle,#0000 0 119px,#8090c255 119px 120px,#0000 120px 259px,#8090c255 259px 260px,#0000 260px),
+   repeating-conic-gradient(#0000 0 29.7deg,#8090c233 29.7deg 30deg),
+   radial-gradient(circle,#20356b,var(--sky) 70%);
+  box-shadow:0 0 0 2px var(--card),0 0 0 26px var(--card),0 0 0 27px var(--ink)}
+.sheet::after{content:"";position:absolute;inset:-24px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(var(--ink) 0 .4deg,#0000 .4deg 3.75deg);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 9px),#000 0);mask:radial-gradient(closest-side,#0000 calc(100% - 9px),#000 0)}
+.sheet-title{position:absolute;left:50%;top:50%;width:120px;margin:-40px 0 0 -60px;text-align:center;font:700 24px/1.1 var(--head);color:var(--gold)}
+.sheet-title::before{content:"\2726";display:block;font-size:26px;color:var(--star)}
+.sheet-title::after{content:"tonight";display:block;font:400 14px var(--sans);color:var(--dim)}
+.list{position:absolute;inset:0}
+.task{--a:calc(var(--i)*360deg/max(var(--all),1) - 90deg);position:absolute;left:calc(50% + cos(var(--a))*var(--R));top:calc(50% + sin(var(--a))*var(--R));
+  width:188px;margin:-20px 0 0 -94px;display:grid;grid-template-columns:28px auto auto 28px;justify-content:center;column-gap:6px;align-items:center;text-align:center}
+.task::before{content:"";position:absolute;left:50%;top:20px;width:calc(var(--R) - 100px);height:1px;transform-origin:0 0;transform:rotate(calc(var(--a) + 180deg)) translateX(42px);background:#8fa2d8aa;z-index:-1}
+.task[data-done="true"]::before{background:var(--gold);height:2px}
+.check{grid-column:1/-1;justify-self:center;position:relative;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:30px;height:30px;background:var(--dim);clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);transition:transform .2s ease-out}
+.check:hover .box{transform:scale(1.2)}
+.check input:checked+.box{width:40px;height:40px;background:var(--gold)}
+.text{grid-column:1/-1;font:500 18px/1.15 var(--sans);text-shadow:0 0 6px var(--sky),0 0 4px var(--sky);overflow-wrap:anywhere}
+[data-done="true"] .text{color:var(--gold);text-decoration:line-through 1px}
+.num{display:none}
+.when{grid-column:2;font:400 14px var(--sans);color:var(--dim)}
+.tag{grid-column:3;font:600 14px var(--head);color:var(--dim);letter-spacing:.06em}
+.tag::before{content:"\00b7  "}
+.del{grid-column:4;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;color:var(--dim);font-size:18px;cursor:pointer}
+.del:hover{background:var(--star);color:var(--sky)}
+.empty{position:absolute;left:50%;top:66%;width:300px;margin-left:-150px;text-align:center;font:600 22px/1.3 var(--head)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.sheet :focus-visible{outline-color:var(--gold)}
+.check input:focus-visible+.box{outline:3px solid var(--gold);outline-offset:4px;clip-path:none;border-radius:50%}
+/* too many stars for a ring, or a narrow screen: the chart becomes its star catalogue */
+.sheet:has(.task:nth-child(9)){height:auto;min-height:var(--D);border-radius:40px;padding:40px 60px;box-shadow:0 0 0 2px var(--card)}
+.sheet:has(.task:nth-child(9))::after{display:none}
+.sheet:has(.task:nth-child(9)) .sheet-title{position:static;margin:0 auto 12px}
+.sheet:has(.task:nth-child(9)) .list{position:static}
+.sheet:has(.task:nth-child(9)) .task{position:static;width:100%;margin:0;grid-template-columns:40px 1fr 52px 70px 28px;text-align:left;border-bottom:1px solid #8090c266;min-height:52px}
+.sheet:has(.task:nth-child(9)) :is(.check,.text){grid-column:auto}
+.sheet:has(.task:nth-child(9)) :is(.when,.tag,.del){grid-column:auto}
+@media (max-width:1180px){
+  body{padding:12px 10px}
+  .page{grid-template-columns:minmax(0,480px);grid-template-rows:none}
+  .sheet,.top,.add,.filters,.foot{grid-column:1;grid-row:auto}
+  .sheet,.sheet:has(.task:nth-child(9)){width:100%;height:auto;min-height:0;border-radius:180px 180px 20px 20px;margin:14px 0;padding:24px 14px 12px;box-shadow:0 0 0 2px var(--card);align-self:auto}
+  .sheet::after{display:none}
+  .sheet .sheet-title,.sheet:has(.task:nth-child(9)) .sheet-title{position:static;margin:0 auto 10px}
+  .list,.sheet:has(.task:nth-child(9)) .list{position:static}
+  .task,.sheet:has(.task:nth-child(9)) .task{position:relative;left:0;top:0;width:100%;margin:0;grid-template-columns:40px auto 1fr 28px;justify-content:stretch;text-align:left;border-top:1px solid #8090c255;padding:6px 0;min-height:56px}
+  .task::before{display:none}
+  .sheet .check{grid-column:1;grid-row:1/3}
+  .sheet .text{grid-column:2/4;grid-row:1}
+  .sheet .when{grid-column:2;grid-row:2}.sheet .tag{grid-column:3;grid-row:2}
+  .sheet .del{grid-column:4;grid-row:1/3}
+  .empty{position:static;width:auto;margin:0;padding:16px}
+  .top{order:-1;border-radius:200px 200px 0 0}
+  .add{order:-1}.filters{order:-1;padding-bottom:16px;justify-content:space-around;border-radius:0 0 24px 24px}
+  .filters button{width:64px;height:64px}
+  .foot{border-radius:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

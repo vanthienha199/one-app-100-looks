@@ -1,0 +1,70 @@
+/* fax-page: a thermal fax with a transmission header line and smudges. A cover sheet of fields sits above a report table whose last column prints OK when a task is done. */
+@import url("https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=VT323&display=swap");
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:30px 12px 46px;font:400 16px/1.35 "Courier Prime","Courier New",monospace;color:#22201c;background:#4c5358}
+.page{max-width:760px;margin:0 auto;padding:12px 44px 40px;position:relative;
+ background:repeating-linear-gradient(0deg,#0000 0 2px,#00000008 2px 3px),radial-gradient(ellipse 160px 40px at 85% 31%,#0000001f,#0000),radial-gradient(ellipse 60px 130px at 3% 70%,#00000024,#0000),linear-gradient(90deg,#d8d3c4,#f3efe2 8% 90%,#dcd7c8);
+ -webkit-mask:conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) 0 0/10px 6px repeat-x,linear-gradient(#000 0 0) 0 6px/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 0 100%/10px 6px repeat-x;mask:conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) 0 0/10px 6px repeat-x,linear-gradient(#000 0 0) 0 6px/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 0 100%/10px 6px repeat-x}
+:focus-visible{outline:3px dashed #22201c;outline-offset:2px;box-shadow:0 0 0 6px #ffe14a}
+.deco{display:none}
+.top{position:relative}
+.kicker{margin:6px 0 26px;font:400 19px/1.2 VT323,monospace;text-transform:uppercase;display:flex;flex-wrap:wrap;column-gap:.5em;border-bottom:1px solid #22201c}
+.kicker::after{content:"TO DO OFFICE      P.01/01";white-space:pre;margin-left:auto}
+.title{margin:0;font:400 110px/.85 VT323,monospace;text-transform:uppercase;letter-spacing:.02em}
+.title::after{content:"FACSIMILE COVER SHEET";display:block;font:700 15px/2.4 "Courier Prime",monospace;letter-spacing:.3em;border-bottom:4px double #22201c}
+.count{margin:0;padding:8px 0;border-bottom:1px solid #22201c;text-transform:uppercase}
+.count::before{content:"PAGES:  ";font-weight:700;white-space:pre}
+.count b{font:400 26px/1 VT323,monospace}
+.meter{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #22201c}
+.meter::before{content:"SENDING:";font-weight:700}
+.meter{position:relative;height:36px}
+.meter-fill{position:absolute;left:100px;top:11px;height:14px;width:calc(var(--part)*(100% - 100px));background:repeating-linear-gradient(90deg,#22201c 0 8px,#0000 8px 11px)}
+.add{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:4px double #22201c}
+.add label{font-weight:700;text-transform:uppercase}
+.add label::after{content:":"}
+.add input{min-width:0;height:38px;border:0;border-bottom:2px dotted #22201c;border-radius:0;background:none;font:400 17px "Courier Prime",monospace;color:#22201c}
+.add input::placeholder{color:#55524a}
+.add button{min-height:36px;padding:0 18px;border:2px solid #22201c;background:none;font:400 22px VT323,monospace;text-transform:uppercase;color:#22201c;cursor:pointer}
+.add button:hover{background:#22201c;color:#f3efe2}
+.filters{display:flex;gap:18px;margin:14px 0 6px}
+.filters::before{content:"REPORT:";font-weight:700;align-self:center}
+.filters button{min-height:32px;border:0;background:none;padding:0;font:400 16px "Courier Prime",monospace;text-transform:uppercase;color:#22201c;cursor:pointer}
+.filters button::before{content:"[ ] "}
+.filters button[aria-pressed="true"]{font-weight:700}
+.filters button[aria-pressed="true"]::before{content:"[X] "}
+.sheet-title{margin:14px 0 0;font:400 24px VT323,monospace;text-transform:uppercase;text-align:center}
+.sheet-title::before{content:"*** "}.sheet-title::after{content:" report ***"}
+.list{list-style:none;margin:0;padding:0;border-top:2px dashed #22201c}
+.list::before{content:"NO.  TIME    TASK / DEPT";display:block;white-space:pre;font-weight:700;padding:4px 0;border-bottom:2px dashed #22201c}
+.task{display:grid;grid-template-columns:44px 70px minmax(0,1fr) 66px 28px;grid-template-areas:"num when text check del" "num when tag check del";align-items:center;column-gap:6px;padding:6px 0;border-bottom:1px dotted #22201c88}
+.num{grid-area:num;align-self:start;font:400 22px/1.2 VT323,monospace}
+.num::before{content:"0"}
+.when{grid-area:when;align-self:start;font:400 22px/1.2 VT323,monospace}
+.text{grid-area:text;font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.tag{grid-area:tag;font-size:13px;text-transform:uppercase;color:#55524a}
+.check{grid-area:check;position:relative;height:44px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:56px;height:32px;border:1px solid #22201c;display:grid;place-items:center;font:400 24px/1 VT323,monospace}
+.box::after{content:"----";color:#55524a}
+input:checked+.box{background:#22201c;color:#f3efe2}
+input:checked+.box::after{content:"OK";color:#f3efe2}
+input:focus-visible+.box{outline:3px dashed #22201c;outline-offset:2px;box-shadow:0 0 0 6px #ffe14a}
+.del{grid-area:del;width:28px;height:28px;padding:0;border:0;background:none;font:400 24px/1 VT323,monospace;color:#22201c;cursor:pointer}
+.del:hover{background:#22201c;color:#f3efe2}
+.task[data-done="true"] .text{color:#55524a;text-decoration:line-through 2px}
+.empty{margin:0;padding:30px 0;text-align:center;font:400 26px VT323,monospace;text-transform:uppercase}
+.foot{margin-top:18px;border-top:2px dashed #22201c;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.clear{min-height:34px;border:1px solid #22201c;background:none;padding:0 12px;font:700 14px "Courier Prime",monospace;text-transform:uppercase;color:#22201c;cursor:pointer}
+.clear:hover{background:#22201c;color:#f3efe2}
+.note{margin:0;font-size:13px}
+.foot::after{content:"-- END OF TRANSMISSION --";width:100%;text-align:center;font:400 20px VT323,monospace}
+@media (max-width:600px){
+ body{padding:12px 6px 30px}.page{padding:12px 14px 30px}
+ .kicker{font-size:17px}.kicker::after{margin-left:0;width:100%;content:"TO DO OFFICE  P.01/01"}
+ .title{font-size:84px}.title::after{font-size:13px;letter-spacing:.14em}
+ .add{grid-template-columns:1fr auto}.add label{grid-column:1/-1}
+ .filters{gap:10px;flex-wrap:wrap}.filters::before{width:100%}
+ .list::before{content:"TIME    TASK / DEPT"}
+ .task{grid-template-columns:52px minmax(0,1fr) 58px 26px;grid-template-areas:"when text check del" "when tag check del"}
+ .num{display:none}.box{width:48px}.when{font-size:21px}
+}

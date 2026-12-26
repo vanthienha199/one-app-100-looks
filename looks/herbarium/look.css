@@ -1,0 +1,112 @@
+/* herbarium: a pressed plant on a herbarium sheet with a typed label. The specimen owns the left of the sheet, every task is a typed determination slip glued beside it, and the collector's label sits bottom right as it always does. */
+@import url("https://fonts.googleapis.com/css2?family=Cedarville+Cursive&family=Special+Elite&display=swap");
+
+:root{
+  --sheet:#f3eee0; --slip:#fbf8ee; --ink:#2a2622; --red:#9b2a1f; --violet:#4b3a78; --mute:#5c564b; --rule:#2a262255;
+  --specimen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 720'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath d='M0 0C22-16 62-18 96 0 62 14 22 13 0 0z' fill='%23757543' stroke='%234a4a26' stroke-width='1.2'/%3E%3Cpath d='M0 0h92' stroke='%234a4a26' stroke-width='1' fill='none'/%3E%3C/g%3E%3Cellipse id='p' cx='0' cy='-24' rx='7' ry='20' fill='%238d7396' stroke='%2359456a' stroke-width='1'/%3E%3Cg id='f'%3E%3Cuse href='%23p'/%3E%3Cuse href='%23p' transform='rotate(45)'/%3E%3Cuse href='%23p' transform='rotate(90)'/%3E%3Cuse href='%23p' transform='rotate(135)'/%3E%3Cuse href='%23p' transform='rotate(180)'/%3E%3Cuse href='%23p' transform='rotate(225)'/%3E%3Cuse href='%23p' transform='rotate(270)'/%3E%3Cuse href='%23p' transform='rotate(315)'/%3E%3Ccircle r='9' fill='%23a58a3a' stroke='%236b5a22'/%3E%3C/g%3E%3Crect id='t' x='-22' y='-5' width='44' height='10' fill='%23fffdf4' stroke='%23b9b29c' stroke-width='.8'/%3E%3C/defs%3E%3Cg fill='none' stroke='%234a4a26' stroke-linecap='round'%3E%3Cpath d='M110 640C96 540 128 430 108 310 94 220 120 140 104 60' stroke-width='4'/%3E%3Cpath d='M106 250C140 230 160 190 164 150' stroke-width='2.5'/%3E%3Cpath d='M110 640c-14 20-34 26-48 50M110 640c4 26-6 44 2 72M110 640c18 16 30 20 44 44M104 668c-10 8-14 20-26 26M118 662c12 10 12 24 26 30' stroke-width='1.3'/%3E%3C/g%3E%3Cuse href='%23l' transform='translate(109 560) rotate(-28)'/%3E%3Cuse href='%23l' transform='translate(108 566) rotate(204) scale(1.05)'/%3E%3Cuse href='%23l' transform='translate(116 452) rotate(-20) scale(.95)'/%3E%3Cuse href='%23l' transform='translate(115 458) rotate(196)'/%3E%3Cuse href='%23l' transform='translate(110 340) rotate(200) scale(.9)'/%3E%3Cuse href='%23l' transform='translate(111 334) rotate(-34) scale(.8)'/%3E%3Cuse href='%23l' transform='translate(103 216) rotate(190) scale(.75)'/%3E%3Cuse href='%23l' transform='translate(108 130) rotate(-24) scale(.6)'/%3E%3Cuse href='%23l' transform='translate(107 134) rotate(206) scale(.6)'/%3E%3Cuse href='%23f' transform='translate(104 52)'/%3E%3Cuse href='%23f' transform='translate(166 140) scale(.75) rotate(20)'/%3E%3Cuse href='%23t' transform='translate(112 500) rotate(8)'/%3E%3Cuse href='%23t' transform='translate(106 280) rotate(-6)'/%3E%3Cuse href='%23t' transform='translate(106 96) rotate(5)'/%3E%3Cuse href='%23t' transform='translate(110 620) rotate(-4)'/%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#56604f linear-gradient(100deg,#0000 0 62%,#00000022 62% 62.2%,#0000 62.2%);color:var(--ink);font:15px/1.35 "Special Elite","Courier New",monospace}
+.title,.kicker,.count,.note,.empty,.sheet-title,.list{margin:0;padding:0}
+.list{list-style:none}
+button,input{font:inherit;color:inherit}
+
+/* the sheet, lying on a grey-green genus folder */
+.page{position:relative;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"plant add" "plant filters" "plant sheet" "plant top" "foot foot";grid-template-rows:auto auto 1fr auto auto;
+  gap:0 32px;width:min(900px,calc(100% - 24px));min-height:852px;margin:24px auto;padding:28px 32px 16px;
+  background:var(--sheet) radial-gradient(circle at 12% 18%,#b08a4a22 0 5px,#0000 9px),radial-gradient(circle at 84% 63%,#b08a4a1c 0 7px,#0000 12px),radial-gradient(circle at 41% 91%,#b08a4a20 0 4px,#0000 8px);
+  background-color:var(--sheet);box-shadow:0 1px 0 #fff8 inset,10px 10px 0 -2px #c9c2a4,10px 10px 0 -1px #0003,0 18px 30px #0006}
+.add{grid-area:add}.filters{grid-area:filters}.sheet{grid-area:sheet}.top{grid-area:top}.foot{grid-area:foot}
+
+/* specimen, accession stamp, scale bar */
+.d1{position:absolute;left:20px;top:20px;width:300px;bottom:112px;background:var(--specimen) 50% 100%/contain no-repeat;filter:drop-shadow(1px 2px 1px #0003)}
+.d2{position:absolute;left:28px;top:28px;width:104px;height:56px;border:2px solid var(--violet);border-radius:50%;transform:rotate(-8deg);opacity:.8}
+.d2::before{content:"HERB.";position:absolute;inset:9px 0 auto;text-align:center;font-size:11px;letter-spacing:.2em;color:var(--violet)}
+.d2::after{content:"No. 0127";position:absolute;inset:24px 0 auto;text-align:center;font-size:15px;color:var(--violet)}
+.d3,.d5,.d6{display:none}
+.meter{position:absolute;left:32px;bottom:56px;width:268px;height:14px;border:1.5px solid var(--ink);background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1px),var(--ink) calc(10% - 1px) 10%) #fff}
+.meter::before{content:"0";position:absolute;left:-2px;top:-17px;font-size:11px}
+.meter::after{content:"scale  ·  done";position:absolute;right:0;top:-17px;font-size:11px;letter-spacing:.08em;white-space:pre}
+.meter-fill{height:100%;width:calc(var(--part) * 100%);background:repeating-linear-gradient(90deg,var(--ink) 0 26.5px,#0000 26.5px 53px);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+
+/* the collector's label, bottom right */
+.top{align-self:end;margin-top:20px;padding:10px 16px 12px;background:var(--slip);border:1.5px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;display:grid;grid-template-columns:1fr auto;gap:0 16px;align-items:end}
+.top::before{content:"H E R B A R I U M   S H E E T";grid-column:1/-1;white-space:pre;text-align:center;font-size:12px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--ink)}
+.title{grid-column:1;font:400 46px/1.25 "Cedarville Cursive",cursive;color:#33284f;border-bottom:1px dotted var(--ink);padding-left:8px}
+.kicker{grid-column:1/-1;grid-row:3;font-size:13px;padding-top:8px}
+.kicker::before{content:"Coll.  ";white-space:pre;color:var(--mute)}
+.count{grid-column:2;grid-row:2;font-size:14px;text-align:right;padding-bottom:6px}
+.count b{font:400 30px/1 "Cedarville Cursive",cursive;color:#33284f;padding:0 2px}
+.count i{font-style:normal}
+
+/* a blank slip to type on */
+.add{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 8px 8px 14px;background:var(--slip);box-shadow:0 1px 2px #0004;transform:rotate(.5deg)}
+.add label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.add input{min-width:0;height:36px;border:0;border-bottom:1px dotted var(--ink);border-radius:0;background:none;padding:4px 2px 0;font-size:16px}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{height:36px;padding:2px 14px 0;border:2px solid var(--violet);border-radius:18px/50%;background:none;color:var(--violet);font-size:14px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transform:rotate(-3deg);transition:transform .15s ease-out,background .15s}
+.add button:hover{background:var(--violet);color:var(--slip)}
+.add button:active{transform:rotate(-3deg) scale(.95)}
+.filters{display:flex;gap:20px;align-items:baseline;margin:18px 0 0;padding-left:2px}
+.filters::before{content:"Show:";font-size:13px;color:var(--mute)}
+.filters button{min-height:28px;min-width:44px;padding:2px 2px 0;border:0;background:none;font-size:14px;cursor:pointer;color:var(--ink)}
+.filters button[aria-pressed="true"]{color:var(--red);text-decoration:underline 2px;text-underline-offset:4px}
+.filters button[aria-pressed="true"]::before{content:"x ";white-space:pre}
+.filters button[aria-pressed="false"]::before{content:"- ";white-space:pre}
+.sheet-title{font-size:13px;font-weight:400;letter-spacing:.3em;text-transform:uppercase;margin:14px 0 10px;padding-left:2px}
+.sheet-title::after{content:" ----------------";letter-spacing:0;color:var(--mute)}
+
+/* determination slips */
+.list{display:grid;gap:9px}
+.task{position:relative;display:grid;grid-template-columns:34px 28px 1fr auto 62px 26px;align-items:center;gap:0 8px;min-height:44px;padding:3px 6px 3px 8px;background:var(--slip);box-shadow:0 1px 2px #0005;transform:rotate(-.5deg)}
+.task:nth-child(3n+2){transform:rotate(.6deg) translateX(10px)}
+.task:nth-child(3n){transform:rotate(-.2deg) translateX(-8px)}
+.task::before{content:"";position:absolute;left:-10px;top:-5px;width:30px;height:11px;background:#fffdf4cc;border:.5px solid #b9b29c;transform:rotate(-32deg);box-shadow:0 1px 1px #0002}
+.check{position:relative;z-index:1;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:26px;height:26px;border:1.5px solid var(--violet);border-radius:50%;box-shadow:inset 0 0 0 2px var(--slip),inset 0 0 0 3px #4b3a7888;transition:transform .15s ease-out}
+.check:hover .box{transform:scale(1.1)}
+[data-done="true"] .box{border-color:var(--red);background:var(--red);box-shadow:inset 0 0 0 2px var(--slip);transform:rotate(-12deg)}
+[data-done="true"] .box::after{content:"";display:block;width:7px;height:12px;margin:4px auto 0;border:solid var(--slip);border-width:0 2.5px 2.5px 0;transform:rotate(40deg)}
+.num{font-size:12px;color:var(--mute)}
+.num::before{content:"n."}
+.text{font-size:16px;line-height:1.25;padding-top:3px}
+[data-done="true"] .text{color:var(--mute);text-decoration:line-through 2px var(--red)}
+.when{font-size:14px;padding-top:3px}
+.tag{font-size:13px;color:var(--red);padding-top:3px}
+.tag::before{content:"/ ";white-space:pre;color:var(--mute)}
+.del{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);font-size:17px;line-height:1;cursor:pointer}
+.del:hover{color:var(--slip);background:var(--red)}
+.empty{padding:28px 8px;color:var(--mute);background:var(--slip);box-shadow:0 1px 2px #0004;transform:rotate(-.5deg)}
+
+.foot{display:flex;justify-content:flex-end;align-items:center;gap:24px;padding-top:14px;margin-top:14px;border-top:1px dashed var(--rule)}
+.note{font-size:11px;letter-spacing:.06em;color:var(--mute);order:-1;margin-right:auto}
+.clear{min-height:30px;padding:3px 12px 0;border:1.5px solid var(--red);border-radius:2px;background:none;color:var(--red);font-size:13px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transform:rotate(-1.5deg)}
+.clear:hover{background:var(--red);color:var(--slip)}
+.d4{position:absolute;right:20px;top:12px;width:60px;height:10px;display:block;background:#fffdf4cc;border:.5px solid #b9b29c;transform:rotate(24deg)}
+
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.check input:focus-visible + .box{outline:3px solid var(--violet);outline-offset:2px}
+
+@media (max-width:760px){
+  .page{grid-template-columns:64px minmax(0,1fr);grid-template-areas:"top top" "plant add" "plant filters" "plant sheet" "foot foot";grid-template-rows:auto;gap:0 8px;margin:12px auto;padding:20px 14px 12px;min-height:0}
+  .top{margin:0 0 20px;align-self:start}
+  .title{font-size:40px}
+  .d1{left:0;top:322px;bottom:96px;width:134px;background-position:0 0;background-size:134px auto}
+  .d2,.d4{display:none}
+  .meter{left:16px;right:16px;width:auto;bottom:86px}
+  .meter-fill{background:var(--ink)}
+  .add{grid-template-columns:1fr auto;gap:4px 8px;padding:8px}
+  .add label{grid-column:1/-1}
+  .filters{gap:10px}
+  .task{grid-template-columns:34px 1fr 26px;gap:0 6px;padding:5px 4px 5px 6px}
+  .task:nth-child(n){transform:rotate(-.4deg)}
+  .task:nth-child(2n){transform:rotate(.5deg)}
+  .num{display:none}
+  .text{grid-column:2;grid-row:1}
+  .when{grid-column:2;grid-row:2;font-size:13px}
+  .tag{grid-column:2;grid-row:2;padding-left:52px}
+  .check{grid-row:1/3}.del{grid-column:3;grid-row:1/3}
+  .foot{margin-top:64px;flex-wrap:wrap;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -1,0 +1,119 @@
+/* carbon-copy: a carbon copy order form in triplicate (white, pink, yellow). One wide printed form with full-height column rules and ball-pen handwriting; the three filters are the three copies, so choosing one brings that coloured sheet to the top. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&family=Reenie+Beanie&display=swap");
+
+:root{
+  --white:#f8f7f1; --pink:#f5c6cf; --yellow:#f4e58a; --desk:#59606b;
+  --paper:var(--white); --under1:var(--pink); --under2:var(--yellow);
+  --print:#1b2a5c; --line:#7c8cc0; --pen:#1f3cae; --red:#b3201a; --hole:#3a404a;
+  --form:"Archivo Narrow","Arial Narrow","Helvetica Neue",Arial,sans-serif; --hand:"Reenie Beanie","Segoe Print","Bradley Hand",cursive;
+}
+.page:has(.filters [data-show="open"][aria-pressed="true"]){--paper:var(--pink);--under1:var(--yellow);--under2:var(--white);--pen:#3b3777}
+.page:has(.filters [data-show="done"][aria-pressed="true"]){--paper:var(--yellow);--under1:var(--white);--under2:var(--pink);--pen:#3f3a6e}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--desk)}
+body{margin:0;min-height:100vh;padding:18px 28px 48px 16px;color:var(--print);font:400 15px/1.2 var(--form);
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),var(--desk)}
+
+/* three sheets, snapped together at the stub */
+.page{position:relative;isolation:isolate;max-width:940px;margin:0 auto;display:flex;flex-direction:column}
+.page::before{content:"";position:absolute;inset:44px 0 0 0;z-index:-1;background:var(--paper);box-shadow:7px 7px 0 var(--under1),8px 8px 0 rgba(0,0,0,.25),14px 14px 0 var(--under2),16px 18px 14px rgba(0,0,0,.45);transition:background .25s ease-out}
+
+/* filters: the edges of the three copies, each in its own paper colour */
+.filters{order:-1;display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;height:44px;padding-right:22px}
+.filters button{width:108px;height:32px;padding:0;border:0;border-radius:3px 3px 0 0;color:var(--print);font:700 15px/1 var(--form);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 -6px 6px -4px rgba(0,0,0,.3);transition:height .16s cubic-bezier(.3,1.4,.5,1)}
+.filters [data-show="all"]{background:var(--white)}
+.filters [data-show="open"]{background:var(--pink)}
+.filters [data-show="done"]{background:var(--yellow)}
+.filters button:hover{height:38px}
+.filters button[aria-pressed="true"]{height:44px;box-shadow:none;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+
+/* stub and header boxes */
+.top{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"meter meter meter" "title date count";align-items:stretch;border-bottom:3px solid var(--print)}
+/* meter: one feed hole per task along the stub; finished ones are punched through */
+.meter{grid-area:meter;height:34px;margin-bottom:14px;border-bottom:2px dashed var(--print);
+  background:radial-gradient(circle,transparent 0 6px,var(--line) 6.5px 8px,transparent 8.5px) 0 50%/calc(100%/var(--all)) 100% repeat-x}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:radial-gradient(circle,var(--hole) 0 8px,transparent 8.5px) 0 50%/calc(100%/var(--done)) 100% repeat-x;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.title{grid-area:title;margin:0;padding:0 24px 12px;align-self:end;font:700 68px/.9 var(--form);letter-spacing:.01em;text-transform:uppercase;color:var(--print)}
+.kicker,.count{position:relative;margin:0;padding:22px 16px 6px;border-left:2px solid var(--print);border-top:2px solid var(--print);font:400 30px/1 var(--hand);color:var(--pen);white-space:nowrap}
+.kicker{grid-area:date}
+.count{grid-area:count;min-width:170px;font:700 30px/1 Georgia,"Times New Roman",serif;color:var(--red);letter-spacing:.02em}
+.count span,.count i{font:400 20px/1 Georgia,"Times New Roman",serif;font-style:italic}
+.kicker::before,.count::before{position:absolute;left:8px;top:5px;font:700 11px/1 var(--form);letter-spacing:.18em;color:var(--print)}
+.kicker::before{content:"DATE"}
+.count::before{content:"No."}
+.deco{display:none}
+
+.add{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:12px;padding:8px 24px 10px;border-bottom:3px solid var(--print)}
+.add label{align-self:start;padding-top:4px;font:700 11px/1 var(--form);letter-spacing:.18em;text-transform:uppercase}
+.add input{width:100%;height:40px;padding:0 4px;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;color:var(--pen);font:400 30px/1 var(--hand)}
+.add input::placeholder{color:#4a5270;opacity:1}
+.add button{height:40px;min-width:88px;padding:0 18px;border:2px solid var(--print);border-radius:0;background:var(--print);color:#fff;font:700 18px/1 var(--form);letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:background .15s ease-out,color .15s ease-out,transform .15s ease-out}
+.add button:hover{background:transparent;color:var(--print)}
+.add button:active{transform:scale(.96)}
+.add input:focus-visible,.add button:focus-visible,.filters button:focus-visible,.clear:focus-visible,.del:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* the ruled table: columns run the full height of the sheet */
+.sheet{--cols:60px minmax(0,1fr) 96px 104px 56px 40px}
+.sheet-title{margin:0;display:grid;grid-template-columns:var(--cols);height:26px;align-items:center;background:var(--print);color:#fff;font:700 13px/1 var(--form);letter-spacing:.2em;text-transform:uppercase;padding-left:0}
+.sheet-title::before{content:"No.";grid-area:1/1;text-align:center}
+.sheet-title::after{content:"Time";grid-area:1/3;text-align:center}
+.sheet-title{background:linear-gradient(var(--print),var(--print))}
+.sheet-title{text-indent:14px}
+.sheet-title::before,.sheet-title::after{text-indent:0}
+.list{list-style:none;margin:0;padding:0}
+.list::after{content:"";display:block;height:92px;background:repeating-linear-gradient(transparent 0 45px,var(--line) 45px 46px)}
+.task{display:grid;grid-template-columns:var(--cols);grid-template-areas:"num text when tag check del";align-items:stretch;min-height:46px;border-bottom:1px solid var(--line)}
+.task>*{display:flex;align-items:center}
+.num,.when,.tag,.check{border-right:1.5px solid var(--print);justify-content:center}
+.num{grid-area:num;font:400 30px/1 var(--hand);color:var(--pen)}
+.text{grid-area:text;padding:2px 14px 0;border-right:1.5px solid var(--print);font:400 30px/1 var(--hand);color:var(--pen);overflow-wrap:anywhere}
+.task:nth-child(odd) .text{padding-left:20px;letter-spacing:.01em}
+.task:nth-child(3n) .text{padding-top:6px}
+.when{grid-area:when;font:400 28px/1 var(--hand);color:var(--pen)}
+.tag{grid-area:tag;font:400 25px/1 var(--hand);color:var(--pen)}
+.check{grid-area:check;position:relative;min-height:44px}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:24px;height:24px;border:1.5px solid var(--print);background:rgba(255,255,255,.35);transition:background .15s ease-out}
+.check:hover .box{background:rgba(31,60,174,.14)}
+.check input:focus-visible+.box{outline:3px solid var(--red);outline-offset:2px}
+.check input:checked+.box{background:no-repeat -3px -12px/40px 40px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 22c3 3 5 7 7 11 5-13 12-22 23-30' fill='none' stroke='%231f3cae' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");overflow:visible}
+.box{overflow:visible}
+.task[data-done="true"] .text,.task[data-done="true"] .when{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--pen)}
+.task[data-done="true"]{background:repeating-linear-gradient(-55deg,transparent 0 9px,rgba(27,42,92,.07) 9px 10px)}
+.del{grid-area:del;justify-content:center;width:100%;padding:0;border:0;background:none;color:var(--print);font:400 22px/1 var(--form);cursor:pointer}
+.del:hover{color:var(--red)}
+.empty{margin:0;padding:8px 24px;min-height:46px;font:400 30px/1 var(--hand);color:var(--pen);border-bottom:1px solid var(--line)}
+
+/* totals box and the copy legend */
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border-top:3px solid var(--print)}
+.note{order:-1;margin:0;padding:14px 24px 16px;font:600 13px/1.3 var(--form);letter-spacing:.14em;text-transform:uppercase}
+.note::before{content:"";display:inline-block;width:42px;height:10px;margin-right:10px;background:linear-gradient(90deg,var(--white) 33%,var(--pink) 33% 66%,var(--yellow) 66%);outline:1px solid var(--print)}
+.clear{min-width:200px;min-height:44px;padding:0 20px;border:0;border-left:2px solid var(--print);border-radius:0;background:transparent;color:var(--red);font:700 17px/1 var(--form);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .15s ease-out}
+.clear:hover{background:rgba(179,32,26,.12)}
+
+@media (max-width:720px){
+  body{padding:10px 20px 40px 8px}
+  .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meter meter" "title title" "date count"}
+  .title{font-size:54px;padding:0 12px 10px}
+  .meter{margin-bottom:10px;height:28px}
+  .kicker{border-left:0;font-size:26px;padding:20px 10px 6px;white-space:normal}
+  .count{min-width:0;font-size:24px;padding:20px 10px 6px}.count span,.count i{font-size:16px}
+  .filters button{width:88px}
+  .add{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px 10px}
+  .add label{grid-column:1/-1}
+  .sheet-title{grid-template-columns:40px minmax(0,1fr);}
+  .sheet-title::after{display:none}
+  .task{grid-template-columns:40px minmax(0,1fr) auto 48px;grid-template-areas:"num text text check" "num when tag del";min-height:0}
+  .num{font-size:26px}
+  .text{border-right:0;padding:6px 10px 0!important;font-size:27px;min-height:32px}
+  .when{border-right:0;justify-content:flex-start;padding:0 10px 4px;font-size:23px}
+  .tag{border-right:0;justify-content:flex-start;padding:0 10px 4px 4px;font-size:23px}
+  .tag::before{content:"/";margin-right:10px;color:var(--print)}
+  .check{border-right:0;border-left:1.5px solid var(--print);min-height:36px}
+  .del{border-left:1.5px solid var(--print);min-height:28px}
+  .list::after{height:46px}
+  .foot{grid-template-columns:1fr}
+  .note{padding:12px}
+  .clear{border-left:0;border-top:2px solid var(--print)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

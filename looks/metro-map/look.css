@@ -1,0 +1,76 @@
+/* metro-map: a city metro map with one line and its stations. Every task is a station, the line snakes across the map and down the phone, and stations already passed lose the line colour. */
+@import url("https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap");
+:root{--paper:#fdfcf8;--ink:#14213d;--mute:#525b70;--line:#d7263d;--gone:#a9adb8;--water:#d6e8f4;--font:"Overpass","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.3 var(--font);
+  background:linear-gradient(168deg,#0000 0 61%,var(--water) 61% 71%,#0000 71%) fixed,var(--paper)}
+.title,.kicker,.count,.note,.empty,.sheet-title,.list{margin:0;padding:0}.list{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1080px;margin:0 auto;padding:0 32px 32px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:end}
+.top,.sheet,.foot{grid-column:1/-1}
+.top{display:grid;grid-template-columns:auto 1fr auto;column-gap:24px;align-items:center;margin:0 -32px;padding:18px 32px;background:var(--ink);color:#fff}
+.title{grid-row:1/3;font:800 52px/1 var(--font)}
+.kicker{grid-column:2;font-weight:600}
+.count{grid-column:3;grid-row:1/3;font-weight:600;text-align:right}.count i{font-style:normal}.count b{font:800 34px var(--font)}.count span::after{content:" stops"}
+.meter{grid-column:2;height:10px;max-width:420px;border-radius:5px;background:#fff4}.meter-fill{height:100%;width:calc(var(--part)*100%);border-radius:5px;background:#ffd23f;transition:width .4s ease-out}
+.add{grid-column:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:20px}
+.add label{font-weight:800}
+.add input{min-width:0;height:42px;padding:0 14px;border:2px solid var(--ink);border-radius:21px;background:#fff}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{height:42px;padding:0 24px;border:0;border-radius:21px;background:var(--line);color:#fff;font-weight:800;cursor:pointer}
+.add button:hover{background:var(--ink)}
+.filters{grid-column:2;display:flex;border:2px solid var(--ink);border-radius:21px;overflow:hidden;background:#fff;height:42px}
+.filters button{min-width:66px;border:0;background:none;font-weight:800;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.sheet{margin-top:28px}
+.sheet-title{display:flex;align-items:center;gap:10px;font:800 15px var(--font);margin-bottom:8px}
+.sheet-title::before{content:"";width:44px;height:12px;background:var(--line);border-radius:2px}
+.sheet-title::after{content:"line";margin-left:-5px}
+/* three stations to a row, every other row runs backwards */
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;padding:0 48px}
+.task{--c:var(--line);--in:var(--line);position:relative;display:grid;grid-template-columns:auto auto auto 28px;grid-template-rows:44px auto auto;justify-content:center;align-content:start;column-gap:8px;min-height:140px;padding:0 6px;text-align:center}
+[data-done="true"]{--c:var(--gone)}
+/* the track through this station */
+.task::before{content:"";position:absolute;left:0;right:0;top:16px;height:12px;background:var(--c)}
+.task:nth-child(1 of :not([hidden]))::before{left:50%}.task:nth-last-child(1 of :not([hidden]))::before{right:50%}
+.task:nth-child(6n+1 of :not([hidden])){grid-column:1}.task:nth-child(6n+2 of :not([hidden])){grid-column:2}.task:nth-child(6n+3 of :not([hidden])){grid-column:3}
+.task:nth-child(6n+4 of :not([hidden])){grid-column:3}.task:nth-child(6n+5 of :not([hidden])){grid-column:2}.task:nth-child(6n of :not([hidden])){grid-column:1}
+.task:nth-child(6n+4 of :not([hidden]))::before{left:0;right:0}.task:nth-child(6n+4 of :not([hidden])):nth-last-child(1 of :not([hidden]))::before{left:50%}
+.task:nth-child(6n+5 of :not([hidden])):nth-last-child(1 of :not([hidden]))::before{left:50%;right:0}.task:nth-child(6n of :not([hidden])):nth-last-child(1 of :not([hidden]))::before{left:50%;right:0}
+/* the bend down to the next row */
+.task:nth-child(6n+3 of :not([hidden])):not(:nth-last-child(1 of :not([hidden])))::after{content:"";box-sizing:border-box;position:absolute;left:100%;width:44px;top:16px;height:calc(100% + 12px);border:12px solid var(--c);border-left:0;border-radius:0 44px 44px 0}
+.task:nth-child(6n of :not([hidden])):not(:nth-last-child(1 of :not([hidden])))::after{content:"";box-sizing:border-box;position:absolute;right:100%;width:44px;top:16px;height:calc(100% + 12px);border:12px solid var(--c);border-right:0;border-radius:44px 0 0 44px}
+.check{grid-column:1/-1;grid-row:1;justify-self:center;position:relative;z-index:1;width:44px;height:44px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.box{position:absolute;inset:6px;border-radius:50%;background:#fff;border:5px solid var(--ink)}
+.check:hover .box{inset:3px}
+.text{grid-column:1/-1;grid-row:2;font:800 19px/1.2 var(--font);padding:6px 4px 4px;overflow-wrap:anywhere}
+.num{grid-column:1;grid-row:3;align-self:center;font:800 13px var(--font);color:var(--mute)}
+.num::before{content:"T"}
+.when{grid-column:2;grid-row:3;align-self:center;font:600 14px var(--font);font-variant-numeric:tabular-nums}
+.tag{grid-column:3;grid-row:3;align-self:center;padding:1px 9px;border-radius:10px;background:var(--ink);color:#fff;font:600 12px/1.5 var(--font)}
+.del{grid-column:4;grid-row:3;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.del:hover{background:var(--line);color:#fff}
+[data-done="true"] .box{background:var(--gone);border-color:#6d7280}
+[data-done="true"] .box::after{content:"";position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+[data-done="true"] .text{font-weight:400;color:var(--mute);text-decoration:line-through}
+[data-done="true"] .tag{background:var(--mute)}
+.empty{padding:40px;text-align:center;font-weight:800;border-top:12px solid var(--line)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px;border-top:2px solid var(--ink);padding-top:12px}
+.note{font-size:13px;color:var(--mute)}
+.clear{min-height:36px;padding:0 18px;border:2px solid var(--ink);border-radius:18px;background:#fff;font-weight:800;cursor:pointer}
+.clear:hover{background:var(--ink);color:#fff}
+.deco{display:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top :focus-visible{outline-color:#ffd23f}
+.check input:focus-visible+.box{outline:3px solid var(--ink);outline-offset:4px}
+@media (max-width:720px){.page{grid-template-columns:minmax(0,1fr);padding:0 14px 24px}.top{margin:0 -14px;padding:14px;column-gap:14px}.title{font-size:38px}.kicker{font-size:13px}.count b{font-size:26px}.count span{display:none}.count{font-size:13px}
+ .add{grid-template-columns:1fr auto}.add label{grid-column:1/-1}.filters{grid-column:1;margin-top:12px}.filters button{flex:1}
+ .list{display:block;padding:0}
+ .task{grid-template-columns:44px auto auto auto 1fr;grid-template-rows:auto auto;justify-content:start;text-align:left;min-height:76px;padding:0;column-gap:8px}
+ .task:nth-child(n)::before{left:16px!important;right:auto!important;top:0;bottom:0;width:12px;height:auto}
+ .task:nth-child(1 of :not([hidden]))::before{top:22px}.task:nth-last-child(1 of :not([hidden]))::before{bottom:calc(100% - 22px)}
+ .task:nth-child(n)::after{display:none}
+ .check{grid-column:1;grid-row:1}.text{grid-column:2/6;grid-row:1;align-self:center;padding:8px 0 2px}.num{grid-column:2;grid-row:2}.when{grid-column:3;grid-row:2}.tag{grid-column:4;grid-row:2}.del{grid-column:5;grid-row:2;justify-self:end}
+ .foot{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

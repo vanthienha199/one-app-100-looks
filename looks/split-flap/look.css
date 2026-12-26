@@ -1,0 +1,120 @@
+/* split-flap: a railway station split-flap departure board. Every character sits on its own hinged flap, rows are departures led by their time, and a finished row gets a yellow flap */
+@import url("https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@500;700&family=Barlow+Condensed:wght@500;600&display=swap");
+:root{
+  --hall:#2c3036; --board:#0a0a0c; --flap:#26272c; --ink:#f3f0e6; --dim:#a8a59b; --yellow:#ffd21f; --metal:#9aa0a8;
+  --ls:.32em; --gap:2px; --fs:22px; --lh:40px; --split:1px; --cut:.62;
+  --a:calc(1ch + var(--ls)); --p:calc((var(--ls) - var(--gap)) / 2);
+  --label:600 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--hall) linear-gradient(#1d2024,#30343a 220px,#3a3f46)}
+body{margin:0;padding:56px 20px 48px;color:var(--ink);font:500 16px/1.4 "Barlow Condensed","Arial Narrow",sans-serif}
+.page{position:relative;max-width:1080px;margin:0 auto;padding:28px 30px 22px;background:var(--board);border:3px solid #3b3e44;border-radius:4px;
+  box-shadow:0 0 0 1px #000,0 28px 50px -18px rgba(0,0,0,.7),inset 0 0 0 1px #1c1c20}
+
+/* one flap per character: a monospace face, wide tracking, and a tiled background that draws the cells */
+.title,.kicker,.count,.task .text,.task .when,.task .tag,.task .num{
+  box-sizing:content-box;position:relative;display:block;margin:0;width:max-content;max-width:100%;
+  font:700 var(--fs)/var(--lh) "Overpass Mono",ui-monospace,Menlo,Consolas,monospace;font-style:normal;
+  text-transform:uppercase;letter-spacing:var(--ls);color:var(--ink);white-space:nowrap;
+  border-left:var(--p) solid transparent;
+  background:
+    linear-gradient(transparent calc(100% - 3px),var(--board) 0) 0 0/100% var(--lh) padding-box border-box,
+    linear-gradient(90deg,var(--flap) calc(100% - var(--gap)),var(--board) 0) calc(-1 * var(--p)) 0/var(--a) 100% padding-box border-box;
+  clip-path:inset(0 calc(var(--p) + var(--gap)) 0 0);
+}
+.title::after,.kicker::after,.count::after,.task .text::after,.task .when::after,.task .tag::after,.task .num::after{
+  content:"";position:absolute;inset:0 0 0 calc(-1 * var(--p));pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.045) calc(50% - var(--split)),rgba(0,0,0,var(--cut)) 0 50%,transparent 0,transparent calc(100% - 3px),var(--board) 0) 0 0/100% var(--lh);
+}
+
+/* header: the big name of the board, the date line and the count in flaps, a station clock, the meter */
+.top{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"title info clock" "meter meter meter";gap:14px 28px;align-items:end}
+.title{grid-area:title;--fs:104px;--lh:136px;--gap:5px;--flap:#222327;--split:3px;--cut:.95}
+.title span{font:inherit}
+.kicker{grid-area:info;--fs:17px;--lh:32px;align-self:start;justify-self:end;margin-top:22px}
+.count{grid-area:info;--fs:17px;--lh:32px;justify-self:end;margin-bottom:8px}
+.count b{font-weight:700;color:var(--yellow)}
+.count i{font-style:normal}
+.meter{grid-area:meter;height:16px;background:linear-gradient(90deg,var(--flap) calc(100% - 4px),transparent 0) 0 0/calc(100% / max(var(--all),1)) 100%}
+.meter-fill{height:100%;width:calc(var(--part) * 100%);background:linear-gradient(90deg,var(--yellow) calc(100% - 4px),transparent 0) 0 0/calc(100% / max(var(--done),1)) 100%}
+.deco{display:none}
+.d1{display:block;grid-area:clock;position:relative;width:112px;aspect-ratio:1;border-radius:50%;margin-bottom:8px;border:5px solid #3b3e44;
+  background:radial-gradient(circle,var(--ink) 0 60%,transparent 61%),repeating-conic-gradient(from -1.5deg,#111 0 3deg,var(--ink) 0 30deg)}
+.d1::before,.d1::after{content:"";position:absolute;left:50%;bottom:50%;width:5px;margin-left:-2.5px;background:#111;transform-origin:50% 100%;border-radius:1px}
+.d1::before{height:27%;transform:rotate(-62deg)}
+.d1::after{height:40%;width:4px;margin-left:-2px;transform:rotate(48deg)}
+.d2,.d3{display:block;position:absolute;top:-62px;width:10px;height:60px;background:linear-gradient(90deg,#6b7078,#c2c7ce 45%,#5a5f66)}
+.d2{left:12%}.d3{right:12%}
+
+/* the desk strip under the board head: the entry slot on the left, three flap tabs on the right */
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin-top:26px;padding-top:18px;border-top:1px solid #2a2b30;max-width:620px;float:left;width:58%}
+.add label{grid-column:1/-1;font:var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.add input{min-width:0;height:44px;padding:0 14px;border:1px solid #4a4c53;border-radius:2px;background:#000;color:var(--ink);caret-color:var(--yellow);
+  font:500 17px/1 "Overpass Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.add input::placeholder{color:#8e8b83;opacity:1}
+.add button,.filters button,.clear{position:relative;height:44px;padding:0 18px;border:0;border-radius:2px;cursor:pointer;
+  font:700 16px/44px "Overpass Mono",ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.2em;
+  background:var(--flap);color:var(--ink);transition:background .16s cubic-bezier(.2,.7,.2,1),color .16s,transform .12s}
+.add button::after,.filters button::after,.clear::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.32)}
+.add button{background:var(--yellow);color:#111}
+.add button:hover{background:#ffe060}
+.filters{display:flex;gap:4px;justify-content:flex-end;margin-top:26px;padding-top:41px;border-top:1px solid #2a2b30}
+.filters button:hover{background:#34363c}
+.filters button[aria-pressed="true"]{background:var(--yellow);color:#111}
+button:active{transform:scaleY(.9)}
+
+/* the board proper: time, text, number, remark, status flap */
+.sheet{clear:both;padding-top:26px}
+.sheet-title{margin:0 0 10px;display:flex;align-items:center;gap:14px;font:var(--label);font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--yellow)}
+.sheet-title::after{content:"";flex:1;height:1px;background:#2a2b30}
+.list{list-style:none;margin:0;padding:0}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 60px 36px;grid-template-areas:"when text num tag check del";gap:0 18px;align-items:start;padding:5px 0;
+  transform-origin:50% 0;animation:flip .12s cubic-bezier(.3,.6,.3,1) backwards;animation-delay:calc(min(var(--i),8) * 16ms)}
+@keyframes flip{from{transform:perspective(600px) rotateX(-70deg)}}
+.task .when{grid-area:when;color:var(--yellow);width:calc(5 * var(--a))}
+.task .text{grid-area:text;white-space:normal;width:round(down,100% - var(--p),var(--a));max-width:none}
+.task .num{grid-area:num;width:calc(2 * var(--a));text-align:right;--flap:#1b1c20}
+.task .tag{grid-area:tag;width:calc(6 * var(--a));overflow:hidden;font-weight:500}
+.check{grid-area:check;position:relative;display:block;height:var(--lh);cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{position:absolute;inset:0 0 3px;background:var(--flap);transition:background .16s cubic-bezier(.2,.7,.2,1)}
+.box::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.5);z-index:1}
+.box::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid #5d5f66}
+.check:hover .box{background:#34363c}
+.check input:checked + .box{background:var(--yellow)}
+.check input:checked + .box::after{width:12px;height:22px;margin:-15px -6px;border:solid #111;border-width:0 5px 5px 0;border-radius:0;transform:rotate(42deg)}
+.del{grid-area:del;width:36px;height:calc(var(--lh) - 3px);padding:0;border:1px solid #3b3e44;border-radius:2px;background:none;color:var(--dim);cursor:pointer;
+  font:500 20px/1 "Overpass Mono",monospace;transition:color .16s,border-color .16s}
+.del:hover{color:var(--yellow);border-color:var(--yellow)}
+.task[data-done="true"] .text,.task[data-done="true"] .when,.task[data-done="true"] .tag,.task[data-done="true"] .num{color:var(--dim);--flap:#17181b}
+.empty{margin:8px 0;padding:14px 16px;background:var(--flap);color:var(--ink);font:700 17px/1.5 "Overpass Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em}
+
+.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding-top:16px;border-top:1px solid #2a2b30}
+.clear{background:none;border:1px solid #4a4c53;color:var(--ink)}
+.clear::after{display:none}
+.clear:hover{border-color:var(--yellow);color:var(--yellow)}
+.note{margin:0;font:var(--label);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.check input:focus-visible + .box{outline:3px solid #fff;outline-offset:3px}
+
+@media (max-width:760px){
+  :root{--fs:15px;--lh:30px}
+  body{padding:40px 8px 28px}
+  .page{padding:16px 12px 14px;border-width:2px}
+  .top{grid-template-columns:1fr auto;grid-template-areas:"title clock" "kicker kicker" "count count" "meter meter";gap:6px 12px;align-items:center}
+  .title{--fs:50px;--lh:70px;--gap:3px;--split:2px}
+  .kicker,.count{--fs:12px;--lh:24px;justify-self:start;margin:0}
+  .kicker{grid-area:kicker}.count{grid-area:count;margin-bottom:6px}
+  .d1{width:66px;border-width:3px;margin:0}
+  .d2,.d3{top:-44px;height:42px}
+  .add{float:none;width:auto;margin-top:16px;padding-top:14px}
+  .filters{justify-content:flex-start;margin-top:14px;padding-top:0;border:0}
+  .add button,.filters button,.clear{padding:0 14px;font-size:14px}
+  .sheet{padding-top:20px}
+  .task{grid-template-columns:auto auto minmax(0,1fr) 46px 32px;grid-template-areas:"when num tag check del" "text text text text text";gap:3px 10px;padding:9px 0;border-top:1px solid #1f2024}
+  .del{width:32px}
+  .foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

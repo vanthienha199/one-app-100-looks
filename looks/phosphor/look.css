@@ -1,0 +1,112 @@
+/* phosphor: a green phosphor terminal with scan lines. One glowing colour on a curved glass tube inside a plastic case: an inverse-video status line on top, a prompt you type at, and the tasks printed below as plain lines with dot leaders. */
+@import url("https://fonts.googleapis.com/css2?family=VT323&display=swap");
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --tube:#031104; --on:#4dff73; --dim:#27a546; --hot:#d2ffdb; --case:#c9c1a9; --case-dark:#8f8770; --lip:#1b1a15; --room:#0d0c0a;
+  --glow:0 0 7px rgba(77,255,115,.55),0 0 1px rgba(77,255,115,.9);
+  --font:"VT323","Lucida Console","Courier New",monospace;
+}
+html{background:var(--room)}
+body{margin:0;min-height:100vh;background:radial-gradient(70% 55% at 50% 38%,rgba(50,190,90,.13),transparent 70%),var(--room);
+  color:var(--on);font:26px/1.2 var(--font)}
+p,h1,h2,ul{margin:0;padding:0}
+button,input{font:inherit;color:inherit;border-radius:0}
+
+/* the tube: rounded glass, a dark lip, then the plastic case, all drawn as rings */
+.page{position:relative;isolation:isolate;width:min(100% - 120px,900px);margin:64px auto 96px;padding:28px 36px 30px;
+  background:radial-gradient(120% 100% at 50% 45%,#07200b 0,var(--tube) 62%,#010601 100%);
+  border-radius:34px/40px;text-shadow:var(--glow);
+  box-shadow:inset 0 0 60px #000,0 0 0 10px var(--lip),0 0 0 12px #000,0 0 0 46px var(--case),0 0 0 48px var(--case-dark),0 6px 0 48px #6d6654,0 40px 90px 30px #000}
+.page::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(rgba(0,0,0,.34) 0 1px,transparent 1px 3px),linear-gradient(115deg,rgba(255,255,255,.07) 0,transparent 28%)}
+.page::after{content:"";position:absolute;left:0;right:0;top:0;height:22%;z-index:4;pointer-events:none;
+  background:linear-gradient(transparent,rgba(77,255,115,.06) 70%,transparent);animation:roll 7s linear infinite}
+@keyframes roll{from{transform:translateY(-100%)}to{transform:translateY(460%)}}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.deco{display:none}
+/* power light on the case, below the glass */
+.d4{display:block;position:absolute;right:26px;bottom:-34px;width:10px;height:10px;border-radius:50%;background:#59ff7d;box-shadow:0 0 8px 2px rgba(89,255,125,.8),inset 0 -2px 2px rgba(0,0,0,.35)}
+.d5{display:block;position:absolute;left:26px;bottom:-33px;width:74px;height:8px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--case-dark) 0 3px,transparent 3px 7px)}
+
+/* status line in inverse video */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
+.kicker,.count{background:var(--on);color:var(--tube);text-shadow:none;padding:0 1ch;box-shadow:0 0 14px rgba(77,255,115,.45);text-transform:uppercase;white-space:nowrap}
+.kicker{grid-area:1/1;overflow:hidden;text-overflow:clip}
+.count{grid-area:1/2;text-align:right}
+.count b{font-weight:400}.count i{font-style:normal}
+.title{grid-area:2/1;margin:14px 0 2px;font:400 132px/.78 var(--font);letter-spacing:-.01em;text-transform:uppercase;
+  text-shadow:0 0 14px rgba(77,255,115,.7),0 0 2px rgba(77,255,115,.9),4px 0 0 rgba(77,255,115,.18)}
+/* progress: a bracketed row of character cells */
+.meter{grid-area:2/2;align-self:end;margin-bottom:14px;position:relative;width:26ch;height:1.05em;padding:0 1.2ch;
+  background:repeating-linear-gradient(90deg,transparent 0 .35ch,var(--dim) .35ch .65ch,transparent .65ch 1ch) 1.2ch 78%/calc(100% - 2.4ch) .22em no-repeat}
+.meter::before,.meter::after{position:absolute;top:-.12em;content:"[" / ""}
+.meter::before{left:0}.meter::after{right:0;content:"]" / ""}
+.meter-fill{height:100%;width:calc(var(--part) * 100%);box-shadow:0 0 10px rgba(77,255,115,.5);
+  background:repeating-linear-gradient(90deg,var(--on) 0 calc(1ch - 2px),var(--tube) calc(1ch - 2px) 1ch)}
+
+/* the prompt */
+.add{display:flex;align-items:center;gap:1ch;margin-top:14px;padding-top:12px;border-top:2px dashed var(--dim)}
+.add label{white-space:nowrap;text-transform:uppercase}
+.add label::after{content:" >" / ""}
+.add input{flex:1;min-width:0;height:34px;padding:0;border:0;background:transparent;text-shadow:var(--glow);caret-color:var(--on);caret-shape:block}
+.add input::placeholder{color:var(--dim);opacity:1}
+.add input:focus-visible{outline:0;box-shadow:0 2px 0 var(--on)}
+.add::before{content:"" / "";order:1;width:.55em;height:.9em;background:var(--on);box-shadow:0 0 10px rgba(77,255,115,.7);animation:blink 1.06s steps(2,jump-none) infinite}
+.add label{order:0}.add input{order:2}.add button{order:3}
+@keyframes blink{to{opacity:0}}
+.add button,.clear,.filters button{height:32px;padding:0 1ch;border:0;background:transparent;text-transform:uppercase;text-shadow:var(--glow);cursor:pointer}
+.add button::before,.clear::before{content:"<" / ""}.add button::after,.clear::after{content:">" / ""}
+.add button:hover,.clear:hover,.filters button:hover{background:rgba(77,255,115,.16)}
+.add button:active,.clear:active{background:var(--on);color:var(--tube);text-shadow:none}
+
+/* view switch: the chosen word is inverse */
+.filters{display:flex;gap:1ch;margin-top:10px}
+.filters button[aria-pressed="true"]{background:var(--on);color:var(--tube);text-shadow:none;box-shadow:0 0 14px rgba(77,255,115,.45)}
+
+/* the listing */
+.sheet{margin-top:10px}
+.sheet-title{font:inherit;font-weight:400;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:1ch}
+.sheet-title::after{content:"";flex:1;border-top:2px dashed var(--dim)}
+.list{list-style:none;margin-top:4px}
+.task{display:grid;grid-template-columns:3ch 5ch auto minmax(2ch,1fr) 6ch 7ch 3ch;grid-template-areas:"num check text lead when tag del";align-items:start;line-height:32px}
+.task::after{content:"";grid-area:lead;height:32px;margin:0 1ch;background:radial-gradient(circle,var(--dim) 1.2px,transparent 1.6px) 0 68%/1ch 4px repeat-x}
+.task:hover{background:rgba(77,255,115,.08)}
+.num{grid-area:num;color:var(--dim);text-align:right;padding-right:1ch}
+.check{grid-area:check;position:relative;display:block;height:32px;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box::before{content:"[ ]" / ""}
+.check input:checked + .box::before{content:"[x]" / ""}
+.check input:focus-visible + .box{outline:2px solid var(--hot);outline-offset:2px}
+.text{grid-area:text;min-width:0;overflow-wrap:anywhere}
+.when{grid-area:when}
+.tag{grid-area:tag;color:var(--dim);text-transform:uppercase}
+.del{grid-area:del;justify-self:end;width:3ch;min-width:26px;height:32px;padding:0;border:0;background:transparent;color:var(--dim);cursor:pointer;text-shadow:none}
+.del:hover{background:var(--on);color:var(--tube)}
+/* done: ticked and printed at half intensity */
+.task[data-done="true"]{color:var(--dim);text-shadow:0 0 4px rgba(39,165,70,.5)}
+.empty{margin-top:8px}
+.empty::before{content:"? " / ""}
+
+/* bottom line */
+.foot{display:flex;align-items:center;justify-content:space-between;gap:1ch;margin-top:12px;padding-top:10px;border-top:2px dashed var(--dim)}
+.note{order:-1;color:var(--dim);text-shadow:none}
+
+@media (max-width:720px){
+  body{font-size:21px}
+  .page{width:calc(100% - 44px);margin:26px auto 44px;padding:18px 14px 18px;border-radius:22px/26px;
+    box-shadow:inset 0 0 40px #000,0 0 0 5px var(--lip),0 0 0 18px var(--case),0 0 0 19px var(--case-dark),0 4px 0 19px #6d6654}
+  .d4{right:8px;bottom:-15px;width:7px;height:7px}.d5{display:none}
+  .kicker,.count{padding:0 .5ch}.kicker .year{display:none}
+  .kicker{grid-area:1/1/2/-1}.count{grid-area:2/1/3/-1;text-align:left;margin-top:4px}
+  .title{font-size:92px;grid-area:3/1/4/-1}
+  .meter{grid-area:4/1/5/-1;width:100%;margin:4px 0 0}
+  .add{flex-wrap:wrap}.add label{width:100%}.add::before{display:none}
+  .task{grid-template-columns:4.5ch minmax(0,1fr) 3ch;grid-template-areas:"check text del" "num when del";line-height:28px;padding:3px 0}
+  .task::after{content:none}
+  .num{grid-area:num;text-align:left;padding:0}
+  .num::after{content:"." / ""}
+  .when{grid-area:when;color:var(--dim)}
+  .tag{grid-area:when;justify-self:end}
+  .check,.del{height:28px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.page::after{display:none}}

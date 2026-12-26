@@ -1,0 +1,80 @@
+/* shipping-label: a parcel shipping label with barcodes and routing codes. Each task is a boxed label segment led by a huge routing time, and a delivered one is stamped across. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Libre+Barcode+128&display=swap");
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:26px 14px 44px;font:500 16px/1.3 "Archivo Narrow","Arial Narrow",Arial,sans-serif;color:#0c0c0c;
+ background:#b08a5a repeating-linear-gradient(92deg,#0000000d 0 3px,#0000 3px 9px)}
+.page{--bars:repeating-linear-gradient(90deg,#0c0c0c 0 2px,#0000 2px 4px,#0c0c0c 4px 5px,#0000 5px 9px,#0c0c0c 9px 13px,#0000 13px 15px,#0c0c0c 15px 16px,#0000 16px 19px);
+ max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 0 #6f532f,0 18px 24px -14px #000a}
+:focus-visible{outline:3px solid #0c0c0c;outline-offset:2px;box-shadow:0 0 0 7px #ff9d1c}
+.deco{display:none}
+.top{display:grid;grid-template-columns:120px 1fr auto;border:4px solid #0c0c0c;position:relative}
+.top .d1{display:grid;grid-column:1;grid-row:1/3;place-items:center;border-right:4px solid #0c0c0c}
+.top .d1::after{content:"T";font:700 140px/1 "Archivo Narrow",sans-serif}
+.kicker{grid-column:2;grid-row:1;margin:0;padding:10px 12px 0;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kicker::before{content:"Ship date  ";font-weight:500}
+.title{grid-column:2;grid-row:2;margin:0;padding:0 12px 10px;font:700 66px/.95 "Archivo Narrow",sans-serif;text-transform:uppercase}
+.title::before{content:"Priority";display:block;font-size:16px;letter-spacing:.42em;margin:6px 0 2px}
+.count{grid-column:3;grid-row:1/3;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;background:#0c0c0c;color:#fff;text-transform:uppercase;font-weight:700;letter-spacing:.1em;font-size:14px}
+.count b.open-n{font-size:64px;line-height:1;letter-spacing:0}
+.count i{font-style:normal}
+.meter{grid-column:1/-1;height:54px;border-top:4px solid #0c0c0c;padding:8px 14px}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:var(--bars);border-bottom:4px solid #0c0c0c;transition:width .4s ease-out}
+.meter{background:repeating-linear-gradient(90deg,#dcdcdc 0 2px,#0000 2px 5px) content-box}
+.add{display:grid;grid-template-columns:auto 1fr auto;border:4px solid #0c0c0c;border-top:0}
+.add label{display:flex;align-items:center;padding:0 12px;border-right:2px solid #0c0c0c;font-weight:700;text-transform:uppercase}
+.add input{min-width:0;height:50px;border:0;padding:0 12px;font:700 20px "Archivo Narrow",sans-serif;color:#0c0c0c;background:#fff;border-radius:0}
+.add input::placeholder{color:#555}
+.add input:focus-visible{outline-offset:-5px;box-shadow:none}
+.add button{border:0;background:#0c0c0c;color:#fff;padding:0 26px;font:700 18px "Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:.14em;cursor:pointer}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);border:4px solid #0c0c0c;border-top:0}
+.filters button{min-height:40px;border:0;border-left:2px solid #0c0c0c;background:#fff;color:#0c0c0c;font:700 15px "Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:.2em;cursor:pointer}
+.filters button:first-child{border-left:0}
+.filters button[aria-pressed="true"]{background:#0c0c0c;color:#fff}
+.sheet{border:4px solid #0c0c0c;border-top:0}
+.sheet-title{margin:0;padding:4px 10px;font:700 13px/1.4 "Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:.1em;border-bottom:2px solid #0c0c0c}
+.sheet-title::after{content:" / routed by time"}
+.list{list-style:none;margin:0;padding:0}
+.task{position:relative;display:grid;grid-template-columns:168px 1fr 76px;grid-template-areas:"when text check" "when tag check";border-bottom:4px solid #0c0c0c}
+.task:last-child{border-bottom:0}
+.when{grid-area:when;display:flex;align-items:center;justify-content:center;border-right:4px solid #0c0c0c;font:700 52px/1 "Archivo Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.text{grid-area:text;font:700 24px/1.15 "Archivo Narrow",sans-serif;text-transform:uppercase;padding:10px 40px 4px 12px;overflow-wrap:anywhere}
+.tag{grid-area:tag;display:flex;align-items:flex-end;gap:10px;padding:0 12px 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.tag::after{content:"";width:150px;max-width:50%;height:26px;margin-left:auto;background:var(--bars);background-position:calc(var(--i)*7px) 0}
+.num{position:absolute;left:6px;top:4px;font-size:12px;font-weight:700}
+.num::before{content:"PKG "}
+.check{grid-area:check;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-left:2px solid #0c0c0c;cursor:pointer}
+.check::after{content:"RECV";font-size:11px;font-weight:700;letter-spacing:.12em}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:38px;height:38px;border:3px solid #0c0c0c}
+input:checked+.box{background:#0c0c0c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10l5 5 9-10' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center/28px no-repeat}
+input:focus-visible+.box{outline:3px solid #0c0c0c;outline-offset:2px;box-shadow:0 0 0 7px #ff9d1c}
+.del{position:absolute;right:82px;top:6px;width:26px;height:26px;padding:0;border:2px solid #0c0c0c;background:#fff;color:#0c0c0c;font-size:18px;line-height:1;cursor:pointer}
+.del:hover{background:#0c0c0c;color:#fff}
+.task[data-done="true"] .text{color:#555;text-decoration:line-through 2px}
+.task[data-done="true"] .when{color:#fff;background:#666}
+.task[data-done="true"]::after{content:"DELIVERED";position:absolute;right:150px;top:50%;transform:translateY(-50%) rotate(-9deg);border:4px double #b3200f;color:#b3200f;padding:2px 12px;font:700 26px/1.1 "Archivo Narrow",sans-serif;letter-spacing:.16em;pointer-events:none;background:#fffd}
+.empty{margin:0;padding:34px;text-align:center;font-weight:700;text-transform:uppercase}
+.foot{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;margin-top:14px}
+.foot::before{content:"*TODO-010127*";grid-column:1/-1;text-align:center;font:64px/1 "Libre Barcode 128",monospace;white-space:nowrap;overflow:hidden}
+.clear{min-height:36px;padding:0 16px;border:3px solid #0c0c0c;background:#fff;color:#0c0c0c;font:700 14px "Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:.12em;cursor:pointer}
+.clear:hover{background:#0c0c0c;color:#fff}
+.note{margin:0;font-size:13px;text-align:right;grid-column:2;grid-row:2}
+.clear{grid-column:1;grid-row:2;justify-self:start}
+@media (max-width:600px){
+ body{padding:10px 6px 30px}.page{padding:8px}
+ .top{grid-template-columns:62px 1fr auto}.top .d1::after{font-size:76px}
+ .title{font-size:44px;padding:0 8px 8px}.title::before{font-size:12px;letter-spacing:.24em}
+ .kicker{font-size:13px;padding:6px 8px 0}.kicker::before{content:none}
+ .count{padding:0 8px;font-size:11px}.count b.open-n{font-size:42px}
+ .add{grid-template-columns:1fr auto}.add label{grid-column:1/-1;border:0;border-bottom:2px solid #0c0c0c;padding:4px 12px}
+ .task{grid-template-columns:1fr 62px;grid-template-areas:"when check" "text check" "tag check"}
+ .when{justify-content:flex-start;border:0;font-size:36px;padding:18px 10px 0}
+ .task[data-done="true"] .when{color:#555;background:none}
+ .text{font-size:20px;padding:4px 10px}
+ .tag{padding:0 10px 8px}
+ .del{right:68px}
+ .task[data-done="true"]::after{right:100px;top:26px;font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* on a wide label the stamp takes the barcode's place, clear of the address */
+@media (min-width:601px){.task[data-done="true"] .tag::after{visibility:hidden}.task[data-done="true"]::after{right:100px;top:auto;bottom:4px;transform:rotate(-4deg);font-size:22px}}

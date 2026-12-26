@@ -1,0 +1,84 @@
+/* motorway-sign: a green motorway direction sign. Each task is a destination in large white letters with its time set where the distance goes, and a finished one is closed off with a yellow cross. */
+@import url("https://fonts.googleapis.com/css2?family=Overpass:wght@600;700;800;900&display=swap");
+:root{--green:#00633f;--deep:#004a30;--white:#fff;--yellow:#ffd200;--blue:#0a4e9b;--ink:#14181a;--f:"Overpass","Highway Gothic",Arial,sans-serif}
+*{box-sizing:border-box}
+html{background:#4b5054}
+body{margin:0;min-height:100vh;padding:22px 20px 40px;color:var(--white);font:700 16px/1.3 var(--f);
+  background:linear-gradient(#a9cde8,#dcecf5 760px,#4b5054 760px)}
+.page{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto}
+.top,.add,.sheet,.foot{grid-column:1/-1}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
+.deco{display:none}
+.top,.sheet,.add,.foot{position:relative;border-radius:14px;box-shadow:inset 0 0 0 5px var(--green),inset 0 0 0 9px var(--white),0 6px 12px rgba(10,30,40,.3)}
+/* overhead panel with the junction number */
+.top{background:var(--green);padding:22px 30px 20px;display:grid;grid-template-columns:auto 1fr auto;column-gap:28px;align-items:center}
+.title{grid-column:1;grid-row:1;margin:0;font:900 62px/1 var(--f);white-space:nowrap}
+.kicker{grid-column:2;grid-row:1;margin:0;border-left:4px solid var(--white);padding-left:22px;font:700 20px/1.3 var(--f)}
+.kicker span{display:inline-block}
+.count{grid-column:3;grid-row:1;margin:0;background:var(--yellow);color:var(--ink);border-radius:8px;border:3px solid var(--ink);padding:4px 14px 2px;font:800 16px var(--f);text-transform:uppercase}
+.count b{font:900 34px var(--f)}.count i{font-style:normal}
+/* the road so far */
+.meter{grid-column:1/-1;height:18px;margin-top:16px;background:var(--ink);border-radius:3px;position:relative}
+.meter::after{content:"";position:absolute;left:6px;right:6px;top:8px;height:2px;background:repeating-linear-gradient(90deg,#fff 0 16px,transparent 16px 30px)}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:var(--yellow);border-radius:3px;transition:width .5s ease-out}
+/* lane signs, each with an arrow pointing down into the list */
+.filters{grid-column:2;grid-row:2;display:flex;gap:8px;margin:14px 0 8px;justify-content:flex-end}
+.filters button{width:104px;height:54px;padding:0 0 14px;border:3px solid var(--white);border-radius:8px;background:var(--green);color:var(--white);font:800 16px var(--f);text-transform:uppercase;cursor:pointer;position:relative}
+.filters button::after{content:"";position:absolute;left:50%;bottom:6px;width:8px;height:8px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
+.filters button[aria-pressed="true"]{background:var(--yellow);border-color:var(--ink);color:var(--ink)}
+.sheet{grid-row:3;background:var(--green);padding:16px 30px 20px}
+.sheet-title{margin:0;padding:6px 0 8px;font:900 20px var(--f);text-transform:uppercase;letter-spacing:.16em;border-bottom:4px solid var(--white)}
+.list{list-style:none;margin:0;padding:0}
+.task{position:relative;display:grid;grid-template-columns:44px 52px minmax(0,1fr) auto 118px 32px;column-gap:14px;align-items:center;min-height:62px;border-bottom:2px solid rgba(255,255,255,.55)}
+.task:last-child{border-bottom:0}
+.check{grid-column:1;position:relative;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:30px;height:30px;border:3px solid var(--white);border-radius:6px}
+.check input:checked+.box{background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12l5 6L20 6' fill='none' stroke='%2300633f' stroke-width='4'/%3E%3C/svg%3E") center/100% no-repeat}
+.check input:focus-visible+.box{outline:4px solid var(--yellow);outline-offset:3px;box-shadow:0 0 0 9px var(--ink)}
+.num{grid-column:2;justify-self:stretch;background:var(--blue);border:3px solid var(--white);border-radius:6px;text-align:center;font:900 20px/32px var(--f)}
+.text{grid-column:3;font:800 27px/1.2 var(--f);padding:8px 0;overflow-wrap:anywhere}
+.tag{grid-column:4;font:700 15px var(--f);text-transform:uppercase;border:2px solid var(--white);border-radius:5px;padding:1px 8px}
+.when{grid-column:5;justify-self:end;font:900 32px var(--f);font-variant-numeric:tabular-nums}
+.when::after{content:" \2191";font-size:26px}
+.del{grid-column:6;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--white);font:700 24px var(--f);cursor:pointer;padding:0}
+.del:hover{background:var(--white);color:var(--green)}
+/* closed: greyed wording and a taped yellow cross over the distance */
+.task[data-done="true"] :is(.text,.when){color:#b9d6c9;text-decoration:line-through 3px var(--yellow)}
+.task[data-done="true"] .when{position:relative;text-decoration:none}
+.task[data-done="true"] .when::before{content:"";position:absolute;right:-5px;top:10px;width:30px;height:30px;background:linear-gradient(to top right,transparent calc(50% - 3px),var(--yellow) calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to bottom right,transparent calc(50% - 3px),var(--yellow) calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px))}
+.task[data-done="true"] .num{background:#56616a}
+.empty{margin:0;padding:40px 0 30px;text-align:center;font:800 24px var(--f)}
+/* blue services panel */
+.add{grid-row:4;margin-top:14px;background:var(--blue);box-shadow:inset 0 0 0 4px var(--blue),inset 0 0 0 7px var(--white),0 6px 12px rgba(10,30,40,.3);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:18px 24px}
+.add label{font:900 18px var(--f);text-transform:uppercase}
+.add input{min-width:0;height:44px;border:0;border-radius:6px;background:#fff;color:var(--ink);font:700 18px var(--f);padding:0 12px}
+.add input::placeholder{color:#4c5660;opacity:1;font-weight:600}
+.add button{height:44px;padding:0 26px;border:3px solid var(--white);border-radius:6px;background:var(--blue);color:#fff;font:900 17px var(--f);text-transform:uppercase;cursor:pointer}
+.add button:hover{background:#fff;color:var(--blue)}
+.foot{grid-row:5;margin-top:14px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px var(--ink),0 6px 12px rgba(10,30,40,.3);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px}
+.clear{min-height:36px;padding:0 16px;border:3px solid #a5121b;border-radius:6px;background:#a5121b;color:#fff;font:800 14px var(--f);text-transform:uppercase;cursor:pointer}
+.note{margin:0;font:700 15px var(--f);text-align:right}
+@media (max-width:760px){
+  body{padding:10px 8px 28px}
+  .page{grid-template-columns:minmax(0,1fr)}
+  .top{padding:18px 18px 16px;grid-template-columns:1fr auto;column-gap:10px;row-gap:10px}
+  .title{font-size:44px}
+  .kicker{grid-column:1/-1;grid-row:2;border-left:0;padding:0;font-size:16px}
+  .count{grid-column:2;padding:2px 8px;font-size:12px}.count b{font-size:24px}
+  .filters{grid-column:1;justify-content:center}
+  .filters button{width:auto;flex:1}
+  .sheet{grid-row:3;padding:14px 14px 14px}
+  .task{grid-template-columns:40px minmax(0,1fr) auto 28px;column-gap:8px;padding:8px 0}
+  .num{display:none}.check{width:40px;grid-row:1/3}
+  .text{grid-column:2/4;grid-row:1;font-size:20px;padding:0}
+  .tag{grid-column:2;grid-row:2;justify-self:start;font-size:12px}
+  .when{grid-column:3;grid-row:2;font-size:22px}.when::after{font-size:18px}
+  .del{grid-column:4;grid-row:1/3;width:28px}
+  .add{grid-template-columns:1fr auto;padding:16px;gap:10px}.add label{grid-column:1/-1}.add button{padding:0 16px}
+  .foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* one destination, one line */
+@media (min-width:761px){.task>*{grid-row:1}}
+@media (max-width:760px){.task[data-done="true"] .when::before{top:2px;width:24px;height:24px;right:-4px}}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bakery orders</title>
+</head>
+<body>
+<h1>Today's orders</h1>
+<p>Open orders: <span id="count">2</span></p>
+<form id="add">
+  <label for="new">New order</label>
+  <input id="new" type="text" placeholder="2 sourdough for Mia">
+  <button type="submit">Add</button>
+</form>
+<ul id="list">
+  <li><label><input type="checkbox"> 2 sourdough loaves, pick up 8:00</label> <button type="button" class="del" aria-label="Delete order">x</button></li>
+  <li><label><input type="checkbox" checked> 12 cinnamon rolls, pick up 9:30</label> <button type="button" class="del" aria-label="Delete order">x</button></li>
+  <li><label><input type="checkbox"> 1 birthday cake, pick up 15:00</label> <button type="button" class="del" aria-label="Delete order">x</button></li>
+</ul>
+<p><button type="button" id="clear">Clear done</button></p>
+<script>
+const list = document.getElementById('list'), count = document.getElementById('count');
+const tell = () => { count.textContent = list.querySelectorAll('input:not(:checked)').length; };
+document.getElementById('add').addEventListener('submit', e => {
+  e.preventDefault();
+  const box = document.getElementById('new'); if (!box.value.trim()) return;
+  const li = document.createElement('li');
+  li.innerHTML = '<label><input type="checkbox"> </label> <button type="button" class="del" aria-label="Delete order">x</button>';
+  li.querySelector('label').append(box.value.trim()); list.append(li); box.value = ''; tell();
+});
+list.addEventListener('click', e => { if (e.target.classList.contains('del')) { e.target.closest('li').remove(); tell(); } });
+list.addEventListener('change', tell);
+document.getElementById('clear').addEventListener('click', () => { list.querySelectorAll('input:checked').forEach(i => i.closest('li').remove()); tell(); });
+</script>
+</body>
+</html>

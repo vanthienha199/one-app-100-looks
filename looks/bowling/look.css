@@ -1,0 +1,78 @@
+/* bowling: a bowling score sheet with frames. Each task is one frame read across the lane, the mark goes in the corner box, and the running total under it counts the tasks done so far. */
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Kalam:wght@400;700&display=swap");
+:root{--paper:#fbf9f0;--ink:#173a5e;--rule:#2d5f8f;--tint:#dde9f2;--pencil:#2b2b30;--mute:#4d5560;--red:#b02a1e;--lane:#d9a868;
+  --cond:"Oswald","Arial Narrow",sans-serif;--hand:"Kalam","Comic Sans MS",cursive}
+*{box-sizing:border-box}
+html{background:var(--lane)}
+body{margin:0;padding:24px 16px 40px;color:var(--ink);font:500 15px/1.3 var(--cond);background:repeating-linear-gradient(90deg,#0000 0 46px,#5e351033 46px 48px),repeating-linear-gradient(90deg,#ffffff14 0 96px,#0000 96px 192px),var(--lane)}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+.page{max-width:1136px;margin:0 auto;background:var(--paper);padding:24px 28px 20px;box-shadow:0 16px 28px -14px #3a1f06aa}
+.top{display:grid;grid-template-columns:auto 1fr auto auto;gap:0 28px;align-items:end;border-bottom:3px solid var(--rule);padding-bottom:14px}
+.title{grid-column:1;grid-row:1/3;font:700 76px/.95 var(--cond);text-transform:uppercase}
+.kicker{grid-column:2;grid-row:1;font:500 14px var(--cond);text-transform:uppercase;letter-spacing:.14em;border-bottom:1px solid var(--rule);padding-bottom:4px;justify-self:start;min-width:280px}
+.kicker::before{content:"Date  ";white-space:pre;color:var(--mute)}
+.kicker span{font:700 19px var(--hand);letter-spacing:0;text-transform:none;color:var(--pencil)}
+.meter{grid-column:2;grid-row:2;height:14px;border:2px solid var(--rule);margin-top:12px}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:var(--rule);transition:width .4s ease-out}
+.count{grid-column:3;grid-row:1/3;border:2px solid var(--rule);text-transform:uppercase;letter-spacing:.1em;text-align:center;padding:4px 14px 8px;font-size:13px}
+.count b{display:inline-block;font:700 34px var(--hand);color:var(--pencil);letter-spacing:0}
+.count i{font-style:normal}
+.deco{display:none}
+/* the ten pins */
+.top .d1{display:block;grid-column:4;grid-row:1/3;width:96px;height:80px;--p:radial-gradient(circle,var(--paper) 0 4px,var(--red) 4.5px 9px,#0000 9.5px);
+  background:var(--p) 0 0/24px 20px,var(--p) 24px 0/24px 20px,var(--p) 48px 0/24px 20px,var(--p) 72px 0/24px 20px,var(--p) 12px 20px/24px 20px,var(--p) 36px 20px/24px 20px,var(--p) 60px 20px/24px 20px,var(--p) 24px 40px/24px 20px,var(--p) 48px 40px/24px 20px,var(--p) 36px 60px/24px 20px;background-repeat:no-repeat}
+.add{display:flex;align-items:center;gap:12px;margin-top:16px;border:2px solid var(--rule);padding:6px 6px 6px 14px}
+.add label{text-transform:uppercase;letter-spacing:.14em;white-space:nowrap}
+.add input{flex:1;min-width:0;height:38px;border:0;border-radius:0;background:none;font:400 19px var(--hand);color:var(--pencil)}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{min-height:38px;border:0;background:var(--red);color:var(--paper);font:700 16px var(--cond);letter-spacing:.12em;text-transform:uppercase;padding:0 24px;cursor:pointer}
+.add button:hover{background:var(--ink)}.add button:active{transform:scale(.97)}
+.filters{display:flex;justify-content:flex-end;margin-top:14px;gap:0}
+.filters button{min-height:34px;min-width:80px;border:2px solid var(--rule);margin-left:-2px;background:none;text-transform:uppercase;letter-spacing:.12em;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--rule);color:var(--paper)}
+.filters button:hover{text-decoration:underline}
+.sheet{margin-top:-34px}
+.sheet-title{font:700 20px/34px var(--cond);text-transform:uppercase;letter-spacing:.14em;margin-bottom:8px}
+.sheet-title::after{content:" · one frame each";font-weight:500;color:var(--mute);font-size:14px}
+.list{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));counter-reset:total frame;border-left:2px solid var(--rule)}
+.task{counter-increment:frame;display:grid;grid-template-columns:1fr 36px;grid-template-rows:26px 36px 112px auto 30px 60px;border:2px solid var(--rule);border-left:0;margin-top:-2px;text-align:center}
+.task[data-done="true"]{counter-increment:frame total}
+.num{grid-column:1/-1;grid-row:1;background:var(--rule);color:var(--paper);font:700 15px/26px var(--cond)}
+.check{grid-column:2;grid-row:2;position:relative;width:36px;height:36px;border-left:2px solid var(--rule);border-bottom:2px solid var(--rule);cursor:pointer;display:block}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{display:block;width:100%;height:100%}
+.check:hover .box{background:var(--tint)}
+[data-done="true"] .box,[data-done="true"] .check:hover .box{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M1 1l32 32M33 1L1 33' stroke='%23b02a1e' stroke-width='5'/%3E%3C/svg%3E") center/100% no-repeat}
+.del{grid-column:1;grid-row:2;justify-self:start;align-self:center;margin-left:4px;width:28px;height:28px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;padding:0}
+.del:hover{color:var(--paper);background:var(--red)}
+.text{grid-column:1/-1;grid-row:3;align-self:center;font:700 18px/1.35 var(--hand);color:var(--pencil);padding:4px 8px;overflow-wrap:anywhere}
+[data-done="true"] .text{font-weight:400;color:var(--mute);text-decoration:line-through 2px var(--red)}
+.when{grid-column:1/-1;grid-row:4;font:500 15px var(--cond)}
+.tag{grid-column:1/-1;grid-row:5;font:500 12px/30px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.task::after{content:counter(total);grid-column:1/-1;grid-row:6;border-top:2px solid var(--rule);background:var(--tint);font:700 34px/58px var(--hand);color:var(--pencil)}
+.empty{border:2px solid var(--rule);padding:48px 16px;text-align:center;font:700 22px var(--hand)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;border-top:3px solid var(--rule);padding-top:12px}
+.foot::before{content:"Final score = tasks done";text-transform:uppercase;letter-spacing:.14em}
+.clear{order:3;min-height:32px;border:2px solid var(--rule);background:none;text-transform:uppercase;letter-spacing:.12em;cursor:pointer;padding:0 14px}
+.clear:hover{background:var(--rule);color:var(--paper)}
+.note{font:400 14px var(--hand);color:var(--mute)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.check input:focus-visible+.box{outline:3px solid var(--red);outline-offset:2px}
+@media (max-width:980px){.list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:600px){
+  body{padding:10px 8px 28px}
+  .page{padding:14px 12px}
+  .top{grid-template-columns:auto 1fr;gap:6px 14px}
+  .title{font-size:44px;grid-row:1}.kicker{grid-column:2;grid-row:1;min-width:0;font-size:12px;letter-spacing:.06em}.kicker::before{display:none}.kicker span{font-size:15px}
+  .count{grid-column:1;grid-row:2;padding:0 10px}.count b{font-size:22px}.meter{grid-column:2;margin:0;align-self:center}
+  .top .d1{display:none}
+  .add{flex-wrap:wrap;gap:4px 8px}.add label{width:100%}.add button{padding:0 16px}
+  .filters{justify-content:stretch}.filters button{flex:1;min-width:0}
+  .sheet{margin-top:8px}.sheet-title::after{content:""}
+  .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .task{grid-template-rows:26px 36px 80px auto 24px 48px}.task::after{line-height:46px;font-size:28px}
+  .tag{line-height:24px}
+  .foot::before{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

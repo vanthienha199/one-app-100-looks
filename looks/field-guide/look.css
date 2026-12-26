@@ -1,0 +1,109 @@
+/* field-guide: a page of a bird field guide with range notes. Each task is a species account: a small painted bird with a plate number, a bold name, a tick box for the life list and a tiny range map keyed by colour; the filters are thumb tabs on the page edge. */
+@import url("https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@400;600;700&display=swap");
+
+:root{
+  --page:#fbfaf4; --ink:#1f262b; --mute:#56616a; --rule:#1f262b40; --red:#b3261e; --slate:#35474f; --wash:#e6eee9;
+  --b1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 55h50' stroke='%236b5a3c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M17 41L3 53l11-1 9-7z' fill='%23333c44'/%3E%3Cellipse cx='30' cy='37' rx='17' ry='11' transform='rotate(-25 30 37)' fill='%23c96a2b'/%3E%3Cpath d='M19 33c8-8 20-6 25 3-8 7-20 7-25-3z' fill='%23333c44'/%3E%3Ccircle cx='44' cy='22' r='9' fill='%23333c44'/%3E%3Cpath d='M52 19l9 3-9 3z' fill='%23d9a441'/%3E%3Ccircle cx='46' cy='20' r='1.7' fill='%23fff'/%3E%3Cpath d='M30 47v8M36 46v9' stroke='%23333c44' stroke-width='1.6'/%3E%3C/svg%3E");
+  --b2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 40c2-10 14-13 26-11 7 1 10-3 11-9l8 2c1 15-8 25-22 25H17c-7 0-11-2-11-7z' fill='%238a6f52'/%3E%3Cpath d='M12 38c6-6 16-6 24-2-4 6-16 8-24 2z' fill='%235d4a36'/%3E%3Ccircle cx='47' cy='18' r='8' fill='%232f5d46'/%3E%3Cpath d='M54 16h9l-1 4h-8z' fill='%23d9a441'/%3E%3Ccircle cx='49' cy='16' r='1.6' fill='%23fff'/%3E%3Cpath d='M40 26h12' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M2 52q5-4 10 0t10 0 10 0 10 0 10 0 10 0' stroke='%235f8ea6' fill='none' stroke-width='2'/%3E%3C/svg%3E");
+  --b3:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 28C22 18 10 16 1 21c9 3 14 8 18 15l13-3 13 3c4-7 9-12 18-15-9-5-21-3-31 7z' fill='%235b4634'/%3E%3Cpath d='M26 34l6 18 6-18z' fill='%23a8552a'/%3E%3Ccircle cx='32' cy='27' r='5' fill='%23efe6d2'/%3E%3Cpath d='M32 30l-2 4h4z' fill='%23d9a441'/%3E%3Cpath d='M6 22l10 5M58 22l-10 5' stroke='%23efe6d2' stroke-width='1.5'/%3E%3C/svg%3E");
+  --b4:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 56h48' stroke='%236b5a3c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M18 14l6 8M46 14l-6 8' stroke='%235d4a36' stroke-width='5' stroke-linecap='round'/%3E%3Cellipse cx='32' cy='35' rx='16' ry='21' fill='%237a6248'/%3E%3Cellipse cx='32' cy='42' rx='10' ry='12' fill='%23d8c7a4'/%3E%3Ccircle cx='25' cy='26' r='7' fill='%23efe6d2'/%3E%3Ccircle cx='39' cy='26' r='7' fill='%23efe6d2'/%3E%3Ccircle cx='25' cy='26' r='3' fill='%231f262b'/%3E%3Ccircle cx='39' cy='26' r='3' fill='%231f262b'/%3E%3Cpath d='M32 29l-3 5h6z' fill='%23d9a441'/%3E%3C/svg%3E");
+  --sea:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill-rule='evenodd' fill='%23d3e3ec' d='M0 0h48v48H0zM11 7c8-4 20-3 27 3 6 5 4 13 1 19-3 6-2 13-10 13S19 34 14 28C9 21 5 12 11 7z'/%3E%3Cpath fill='none' stroke='%2335474f' stroke-width='1' d='M11 7c8-4 20-3 27 3 6 5 4 13 1 19-3 6-2 13-10 13S19 34 14 28C9 21 5 12 11 7z'/%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#2c3a33 linear-gradient(90deg,#00000055,#0000 18%);color:var(--ink);font:15px/1.45 "Libre Franklin",Arial,sans-serif}
+.title,.kicker,.count,.note,.empty,.sheet-title,.list{margin:0;padding:0}
+.list{list-style:none}
+button,input{font:inherit;color:inherit}
+
+/* a right-hand book page: gutter shadow on the left, thumb tabs on the right */
+.page{position:relative;width:min(1048px,calc(100% - 96px));min-height:852px;margin:24px auto;padding:24px 56px 20px 64px;
+  background:linear-gradient(90deg,#0000002e,#00000008 3%,#0000 8%) var(--page);box-shadow:3px 0 0 #e9e6da,5px 0 0 #c9c6ba,7px 0 0 #e9e6da,9px 0 0 #b9b6aa,0 16px 32px #0007}
+.top{display:grid;grid-template-columns:1fr 320px;grid-template-areas:"kicker count" "title meter";align-items:end;gap:0 32px;padding-bottom:16px;border-bottom:3px solid var(--ink)}
+.kicker{grid-area:kicker;font:italic 13px/1 "Libre Caslon Text",Georgia,serif;padding-bottom:12px;border-bottom:1px solid var(--rule);margin-right:-32px}
+.count{grid-area:count;font:600 11px/1 "Libre Franklin",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:right;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.count b{font-weight:700;font-size:13px}
+.count i{font-style:normal}
+.title{grid-area:title;font:700 84px/1 "Libre Caslon Text",Georgia,serif;letter-spacing:-.03em;padding-top:16px}
+.title span + span{font-style:italic;font-weight:400}
+/* progress: a seasonal abundance bar, January to December */
+.meter{grid-area:meter;position:relative;height:16px;margin-bottom:10px;background:repeating-linear-gradient(90deg,#0000 0 calc(100%/12 - 1px),var(--page) calc(100%/12 - 1px) calc(100%/12)),linear-gradient(#0000 6px,#c9d3d0 6px 10px,#0000 10px)}
+.meter::before{content:"J F M A M J J A S O N D";position:absolute;left:0;right:0;bottom:22px;padding:0 9px;font:600 10px/1 "Libre Franklin",sans-serif;color:var(--mute);text-align:justify;text-align-last:justify}
+.meter-fill{height:100%;width:calc(var(--part) * 100%);background:var(--red);border-radius:0 8px 8px 0;mix-blend-mode:multiply;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.d1{position:absolute;top:78px;right:400px;width:150px;height:64px;background:var(--b3) 0 100%/52px no-repeat,var(--b3) 62px 30%/36px no-repeat,var(--b3) 112px 0/24px no-repeat;opacity:.9}
+.d2,.d3,.d5,.d6{display:none}
+
+/* pencilled field note */
+.add{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:end;padding:14px 0 12px}
+.add label{font:italic 15px/36px "Libre Caslon Text",serif}
+.add label::after{content:":"}
+.add input{min-width:0;height:36px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;padding:0 4px;font:italic 16px "Libre Caslon Text",serif}
+.add input::placeholder{color:var(--mute);opacity:1}
+.add button{height:36px;padding:0 20px;border:1.5px solid var(--ink);border-radius:18px;background:var(--ink);color:var(--page);font:700 11px/1 "Libre Franklin",sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:transform .15s ease-out,background .15s}
+.add button:hover{background:var(--red);border-color:var(--red)}
+.add button:active{transform:scale(.96)}
+
+/* thumb index */
+.filters{position:absolute;right:-40px;top:176px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.filters button{width:34px;height:72px;padding:0;border:0;border-radius:0 6px 6px 0;background:var(--slate);color:#fff;font:700 11px/1 "Libre Franklin",sans-serif;letter-spacing:.14em;text-transform:uppercase;writing-mode:vertical-rl;cursor:pointer;transition:width .2s cubic-bezier(.2,.8,.2,1);box-shadow:2px 2px 3px #0005}
+.filters button:nth-child(2){background:#7a5612}
+.filters button:nth-child(3){background:var(--red)}
+.filters button[aria-pressed="true"]{width:44px;box-shadow:inset 5px 0 0 var(--page),2px 2px 3px #0005}
+
+.sheet-title{font:600 11px/1 "Libre Franklin",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);padding:6px 0 8px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between}
+.sheet-title::after{content:"Plate 1";font:italic 13px/1 "Libre Caslon Text",serif;letter-spacing:0;text-transform:none}
+/* species accounts, two columns with a centre rule */
+.list{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;background:linear-gradient(var(--rule) 0 0) 50% 0/1px 100% no-repeat}
+.task{position:relative;display:grid;grid-template-columns:92px 30px auto 1fr 52px 26px;grid-template-rows:auto auto 1fr;align-items:start;gap:0 8px;padding:14px 0;border-bottom:1px solid var(--rule);--range:#2e7d4f;--bird:var(--b1);--rx:52%;--ry:36%}
+.task:nth-child(4n+2){--bird:var(--b2);--rx:40%;--ry:56%}
+.task:nth-child(4n+3){--bird:var(--b4);--rx:60%;--ry:52%}
+.task:nth-child(4n){--bird:var(--b3);--rx:46%;--ry:30%}
+[data-tag="family"]{--range:#8a4fa3}[data-tag="town"]{--range:#c9622b}[data-tag="fun"]{--range:#2f6fb0}[data-tag="new"]{--range:#a88416}
+.task::before{content:"";grid-column:1;grid-row:1/4;width:92px;height:92px;border-radius:50% 46% 52% 44%;background:var(--bird) 50% 50%/72px no-repeat,var(--wash)}
+.task::after{content:"";grid-column:5;grid-row:1/4;width:52px;height:52px;margin-top:4px;border:1px solid var(--slate);border-radius:3px;
+  background:var(--sea) 0 0/100% no-repeat,radial-gradient(ellipse 13px 9px at var(--rx) var(--ry),var(--range) 96%,#0000),#f3ecd8}
+.num{position:absolute;left:0;top:12px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--page);border:1px solid var(--ink);font:700 11px/18px "Libre Franklin",sans-serif;text-align:center}
+.check{grid-column:2;grid-row:1/3;position:relative;width:30px;height:30px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{position:relative;width:18px;height:18px;border:1.5px solid var(--ink);background:#fff;transition:transform .15s ease-out}
+.check:hover .box{transform:scale(1.12)}
+[data-done="true"] .box::after{content:"";position:absolute;left:4px;top:-11px;width:12px;height:24px;border:solid var(--red);border-width:0 3px 3px 0;border-radius:0 0 3px 0;transform:rotate(38deg) skewY(8deg)}
+.text{grid-column:3/5;grid-row:1;font:700 21px/1.25 "Libre Caslon Text",Georgia,serif;padding-top:3px}
+[data-done="true"] .text{font-weight:400;font-style:italic;color:var(--mute)}
+[data-done="true"]::before{filter:grayscale(.8) opacity(.75)}
+.when{grid-column:3;grid-row:2;font:600 12px/1.2 "Libre Franklin",sans-serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;padding-top:6px}
+.when::before{content:"L ";color:var(--mute);font-weight:400}
+.tag{grid-column:4;grid-row:2;font:italic 13px/1.2 "Libre Caslon Text",serif;padding:5px 0 0 8px}
+.tag::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;background:var(--range);border-radius:2px}
+.del{grid-column:6;grid-row:1/3;width:26px;height:26px;margin-top:2px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);font-size:18px;line-height:1;cursor:pointer}
+.del:hover{background:var(--ink);color:var(--page)}
+.empty{padding:40px 0;text-align:center;font:italic 16px "Libre Caslon Text",serif;color:var(--mute)}
+
+.foot{position:relative;display:flex;align-items:center;gap:24px;padding-top:16px}
+.clear{min-height:30px;padding:0 16px;border:1.5px solid var(--ink);border-radius:15px;background:none;font:700 11px/1 "Libre Franklin",sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .15s}
+.clear:hover{background:var(--ink);color:var(--page)}
+.note{font:italic 13px/1.3 "Libre Caslon Text",serif;color:var(--mute)}
+.d4{display:block;margin-left:auto;font:700 13px/1 "Libre Franklin",sans-serif}
+.d4::before{content:"127"}
+
+:focus-visible{outline:3px solid #1b5fae;outline-offset:2px}
+.check input:focus-visible + .box{outline:3px solid #1b5fae;outline-offset:3px}
+
+@media (max-width:860px){
+  .page{width:100%;margin:0;min-height:100vh;padding:16px 16px 20px 24px;box-shadow:none}
+  .top{grid-template-columns:1fr auto;grid-template-areas:"kicker count" "title title" "meter meter";gap:0 12px}
+  .kicker{margin-right:-12px}
+  .title{font-size:64px;padding:12px 0 28px}
+  .d1{top:56px;right:16px}
+  .add{grid-template-columns:1fr auto;gap:0 8px}
+  .add label{grid-column:1/-1;line-height:1.4}
+  .filters{position:static;flex-direction:row;gap:4px;margin:4px 0 12px}
+  .filters button,.filters button[aria-pressed="true"]{writing-mode:horizontal-tb;width:auto;flex:1;height:32px;border-radius:6px 6px 0 0;box-shadow:none;opacity:.82}
+  .filters button[aria-pressed="true"]{opacity:1;box-shadow:inset 0 -4px 0 var(--page)}
+  .list{grid-template-columns:1fr;background:none}
+  .task{grid-template-columns:60px 30px auto 1fr 40px 26px;gap:0 6px}
+  .task::before{width:60px;height:60px;background-size:48px,auto}
+  .task::after{width:40px;height:40px}
+  .text{font-size:17px}
+  .foot{flex-wrap:wrap;gap:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

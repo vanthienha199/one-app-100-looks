@@ -1,0 +1,111 @@
+/* admit-one: a roll of admit-one cinema tickets. Tickets stay joined in strips with a perforation and two notches at every joint, the strip unwinds from a coil beside the title, and a finished task is torn across the way an usher tears a ticket. */
+@import url("https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Roboto+Condensed:wght@500;700&display=swap");
+:root{--curtain:#2b0a10;--ink:#1c1410;--yellow:#f3c53d;--red:#ee6a4c;--cream:#f6e7c1;--torn:#4a3a10;
+  --slab:"Alfa Slab One","Rockwell Extra Bold","Rockwell",Georgia,serif;--cond:"Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html{background:var(--curtain);overflow-x:clip}
+body{overflow-x:clip;margin:0;padding:24px 28px 48px;font:500 15px/1.3 var(--cond);color:var(--ink);
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.24) 0 3px,transparent 3px 58px,rgba(255,255,255,.035) 58px 62px,transparent 62px 116px),var(--curtain)}
+.page{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 24px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* ticket stock: four quadrant gradients cut a round notch out of every corner */
+.top,.add,.task,.filters button,.clear{--n:9px;position:relative;
+  background:radial-gradient(circle at 0 0,transparent var(--n),var(--stock) calc(var(--n) + .6px)) 0 0/51% 51% no-repeat,
+    radial-gradient(circle at 100% 0,transparent var(--n),var(--stock) calc(var(--n) + .6px)) 100% 0/51% 51% no-repeat,
+    radial-gradient(circle at 0 100%,transparent var(--n),var(--stock) calc(var(--n) + .6px)) 0 100%/51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%,transparent var(--n),var(--stock) calc(var(--n) + .6px)) 100% 100%/51% 51% no-repeat;
+  filter:drop-shadow(0 6px 5px rgba(0,0,0,.4))}
+.top::before,.add::before,.task::before{content:"";position:absolute;inset:8px 13px;border:2px solid var(--ink);border-radius:3px;box-shadow:inset 0 0 0 3px var(--stock),inset 0 0 0 4px var(--ink);pointer-events:none}
+
+/* the head of the strip, coming off the roll */
+.top{--stock:var(--red);grid-column:1/-1;margin-top:28px;min-height:196px;padding:0 0 0 196px;display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto 1fr auto}
+.kicker{grid-column:1;margin:0;padding:26px 0 0;font:700 13px/1 var(--cond);letter-spacing:.22em;text-transform:uppercase}
+.kicker .day::before,.kicker .year::after{content:"\2605";font-size:11px;margin:0 8px}
+.kicker .day::before{margin-left:0}
+.title{grid-column:1;grid-row:2/4;align-self:center;margin:0;padding:0 0 18px;font:400 112px/.86 var(--slab);text-transform:uppercase;letter-spacing:.01em}
+.count{grid-column:2;grid-row:1/3;margin:0;padding:22px 30px 0 28px;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-content:center;align-items:end;font:700 14px/1.15 var(--cond);letter-spacing:.2em;text-transform:uppercase}
+.count .open-n{grid-row:1/3;font:400 92px/.8 var(--slab);letter-spacing:0}
+.count i{display:none}.count .all-n{font:400 22px/1 var(--slab);letter-spacing:0}
+.count .all-n::before{content:"of ";font:700 14px/1 var(--cond);letter-spacing:.2em}
+/* a little strip: one stub per task, inked when used */
+.meter{--cell:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='16'%3E%3Crect x='1' y='1' width='21' height='14' rx='2' fill='none' stroke='%231c1410' stroke-width='2'/%3E%3C/svg%3E");
+  grid-column:2;grid-row:3;margin:10px 30px 26px 28px;padding-left:0;height:16px;width:calc(var(--all)*26px);max-width:232px;background:var(--cell) 0 0/26px 16px repeat-x;position:relative}
+.count{padding-bottom:0}
+.meter-fill{height:100%;width:calc(var(--done)*26px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='16'%3E%3Crect x='1' y='1' width='21' height='14' rx='2' fill='%231c1410' stroke='%231c1410' stroke-width='2'/%3E%3Cpath d='M6 8.500l3.500 3 6.500-7' fill='none' stroke='%23ee6a4c' stroke-width='2.200'/%3E%3C/svg%3E") 0 0/26px 16px repeat-x;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.top{overflow:visible}
+.deco{display:none}
+/* the roll itself */
+.top .d1{display:block;position:absolute;z-index:2;left:-34px;bottom:-8px;width:226px;height:226px;border-radius:50%;
+  background:radial-gradient(circle,var(--curtain) 0 11%,#7a6a4c 11.500% 12.500%,#cdb98c 13% 19%,#7a5a3a 19.500% 20.500%,transparent 21%),repeating-radial-gradient(circle,#ee6a4c 0 3px,#b5432c 3px 4.500px);
+  box-shadow:0 14px 18px -6px rgba(0,0,0,.65),inset 0 0 0 2px #b5432c,inset -14px -18px 30px rgba(60,10,0,.35)}
+.top .d2{display:block;position:absolute;right:290px;top:0;bottom:0;width:0;border-left:2px dashed rgba(28,20,16,.6)}
+.d2::before,.d2::after{content:"";position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--curtain)}
+.d2::before{top:-9px}.d2::after{bottom:-9px}
+
+/* a blank ticket to fill in, and a strip of three small ones */
+.add{--stock:var(--cream);grid-column:1;display:grid;grid-template-columns:minmax(0,1fr) 112px;grid-template-rows:auto 1fr;min-height:92px}
+.add label{grid-column:1;padding:20px 0 0 30px;font:700 12px/1 var(--cond);letter-spacing:.24em;text-transform:uppercase}
+.add input{grid-column:1;min-width:0;margin:2px 22px 20px 30px;padding:6px 0 4px;border:0;border-bottom:2px dotted var(--ink);border-radius:0;background:transparent;font:400 21px/1.2 var(--slab);color:var(--ink)}
+.add input::placeholder{color:#6a5a3c;opacity:1}
+.add button{grid-column:2;grid-row:1/-1;margin:8px 13px 8px 0;border:0;border-left:2px dashed rgba(28,20,16,.6);background:transparent;color:var(--ink);font:400 24px/1 var(--slab);text-transform:uppercase;letter-spacing:.04em;cursor:pointer;transition:background .15s ease-out,color .15s ease-out}
+.add button:hover{background:var(--ink);color:var(--cream)}
+.add :focus-visible{outline-color:var(--ink);outline-offset:-5px}
+.filters{grid-column:2;display:flex}
+.filters button{--stock:var(--yellow);--n:7px;min-width:92px;min-height:92px;padding:0 12px;border:0;border-left:2px dashed rgba(28,20,16,.6);color:var(--ink);font:400 17px/1 var(--slab);text-transform:uppercase;letter-spacing:.04em;cursor:pointer;transition:transform .15s ease-out}
+.filters button:first-child{border-left-color:transparent}
+.filters button::after{content:"show";display:block;margin-top:8px;font:700 11px/1 var(--cond);letter-spacing:.24em}
+.filters button[aria-pressed="true"]{--stock:var(--ink);color:var(--yellow)}
+.filters button:hover{transform:translateY(-3px)}
+
+/* the strips */
+.sheet{grid-column:1/-1;min-width:0}
+.sheet-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}
+.task{--stock:var(--yellow);min-height:168px;padding:20px 20px 18px 22px;display:grid;grid-template-columns:30px minmax(0,1fr) 44px;grid-template-rows:auto 1fr auto;border-left:2px dashed rgba(28,20,16,.6)}
+.num{grid-column:1;grid-row:1/-1;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font:400 16px/30px var(--slab);letter-spacing:.06em}
+.num::before{content:"No. 000";font:700 12px/1 var(--cond);letter-spacing:.14em}
+.tag{grid-column:2;grid-row:1;text-align:center;font:700 12px/1 var(--cond);letter-spacing:.24em;text-transform:uppercase;padding-top:2px}
+.tag::before,.tag::after{content:"\2605";font-size:10px;margin:0 8px;vertical-align:1px}
+.text{grid-column:2;grid-row:2;align-self:center;padding:6px 8px;text-align:center;font:400 19px/1.14 var(--slab);text-transform:uppercase;overflow-wrap:anywhere;text-wrap:balance}
+.when{grid-column:2;grid-row:3;justify-self:center;padding:4px 14px 3px;border:2px solid var(--ink);border-radius:999px;font:700 15px/1 var(--cond);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.check{grid-column:3;grid-row:1/3;justify-self:end;align-self:start;position:relative;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:28px;height:28px;border:2px dashed var(--ink);border-radius:50%;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.check input:checked+.box{border-style:solid;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2.500l2.200 4.800 5.300.600-3.900 3.600 1.100 5.200L10 14l-4.700 2.700 1.100-5.200L2.500 7.900l5.300-.600z' fill='%23f3c53d'/%3E%3C/svg%3E") center/18px no-repeat;transform:rotate(-12deg)}
+.check input:focus-visible+.box{outline:3px solid var(--ink);outline-offset:2px}
+.del{grid-column:3;grid-row:3;justify-self:end;width:32px;height:32px;margin:0 1px -4px 0;border:0;border-radius:50%;background:transparent;color:var(--ink);font:700 20px/1 var(--cond);cursor:pointer;padding:0}
+.del:hover{background:var(--ink);color:var(--yellow)}
+/* torn: a jagged gap right across the ticket, and the print rubbed back */
+.task[data-done="true"]::after{content:"";position:absolute;top:0;bottom:0;right:66px;width:13px;background:var(--curtain);
+  clip-path:polygon(50% 0,100% 8%,50% 16%,100% 24%,50% 33%,100% 41%,50% 50%,100% 58%,50% 66%,100% 75%,50% 83%,100% 91%,50% 100%,0 100%,50% 91%,0 83%,50% 75%,0 66%,50% 58%,0 50%,50% 41%,0 33%,50% 24%,0 16%,50% 8%,0 0)}
+.task[data-done="true"]{--stock:#d9b44a}
+.task[data-done="true"] :is(.text,.tag,.when,.num){color:var(--torn);border-color:var(--torn)}
+.task[data-done="true"] .text{text-decoration:line-through 3px}
+.empty{margin:0;padding:44px 24px;border:2px dashed rgba(246,231,193,.6);border-radius:6px;color:var(--cream);font:400 22px/1.3 var(--slab);text-align:center}
+.foot{grid-column:1/-1;display:flex;align-items:center;gap:18px}
+.clear{--stock:var(--cream);--n:6px;border:0;min-height:40px;padding:10px 22px 8px;color:var(--ink);font:400 14px/1 var(--slab);text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.clear:hover{--stock:var(--red)}
+.note{margin:0;color:var(--cream);font:500 14px/1.3 var(--cond);letter-spacing:.06em}
+
+@media (min-width:1000px){.task:nth-child(3n+1 of :not([hidden])){border-left-color:transparent}}
+@media (min-width:700px) and (max-width:999.9px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}.task:nth-child(2n+1 of :not([hidden])){border-left-color:transparent}.title{font-size:84px}}
+@media (max-width:699.9px){
+  body{padding:16px 14px 40px}
+  .page{grid-template-columns:minmax(0,1fr);gap:18px}
+  .top{margin-top:34px;padding:0;grid-template-columns:minmax(0,1fr) auto;min-height:0}
+  .kicker{grid-column:1/-1;padding:24px 110px 0 28px;font-size:12px;letter-spacing:.14em;line-height:1.5}
+  .title{grid-column:1/-1;grid-row:2;padding:12px 0 14px 26px;font-size:70px}
+  .count{grid-column:1;grid-row:3;border-left:0;padding:0 0 26px 28px;column-gap:10px}
+  .count .open-n{font-size:56px}
+  .meter{grid-column:2;grid-row:3;align-self:end;margin:0 28px 30px 12px}
+  .top .d1{left:auto;right:-44px;top:-66px;bottom:auto;width:124px;height:124px}
+  .top .d2{display:none}
+  .add,.filters,.sheet,.foot{grid-column:1}
+  .add{grid-template-columns:minmax(0,1fr) 88px}.add label{padding-left:28px}.add input{margin-left:28px;margin-right:14px;font-size:18px}
+  .filters button{flex:1;min-width:0;min-height:72px}
+  .list{grid-template-columns:minmax(0,1fr);row-gap:0}
+  .task{border-left:0;border-top:2px dashed rgba(28,20,16,.6);min-height:146px}
+  .task:nth-child(1 of :not([hidden])){border-top-color:transparent}
+  .foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

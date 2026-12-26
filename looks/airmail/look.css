@@ -1,0 +1,134 @@
+/* airmail: an airmail envelope with a red and blue border. The blue label is the title, the stamp counts, the postmark carries the date, the cancel lines grow as the meter, and tasks are the hand-written address lines stepping to the right. */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Patrick+Hand&display=swap");
+:root{
+  --paper:#f2f5fa; --white:#fffdf4; --ink:#1b2c66; --soft:#55618a; --red:#c41f2e; --blue:#1d3f94;
+  --mark:#2b2d3f; --violet:#6a2d86; --green:#1f6b45; --line:#aebcd6; --desk:#27313f;
+  --hand:"Patrick Hand","Segoe Print","Bradley Hand",cursive;
+  --print:"Barlow Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5 Q10 -1 20 5 T40 5' fill='none' stroke='%232b2d3f' stroke-width='1.7'/%3E%3C/svg%3E");
+  --wave-faint:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5 Q10 -1 20 5 T40 5' fill='none' stroke='%23c5cfe2' stroke-width='1.7'/%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:22px/1.2 var(--hand);
+  background:var(--desk) repeating-linear-gradient(92deg,#ffffff06 0 2px,#0000 2px 7px)}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+.deco{display:none}
+
+/* the envelope */
+.page{position:relative;max-width:1064px;margin:40px auto;padding:30px 44px 18px;background:var(--paper);
+  border:18px solid var(--blue);
+  border-image:repeating-linear-gradient(-45deg,var(--red) 0 15px,var(--paper) 15px 30px,var(--blue) 30px 45px,var(--paper) 45px 60px) 18;
+  box-shadow:0 2px 0 #0004,0 26px 44px -14px #000b;
+  display:grid;grid-template-columns:230px minmax(0,1fr) 270px 168px;column-gap:28px;row-gap:10px;align-items:start;
+  grid-template-areas:"label . cancel stamp" "clear list list list" "filters add add add" "note note note note"}
+.top,.foot{display:contents}
+
+/* the blue airmail label is the title */
+.title{grid-area:label;justify-self:start;display:flex;align-items:center;gap:.32em;margin-top:10px;padding:10px 20px 11px 16px;
+  background:var(--blue);color:#fff;font:700 36px/1 var(--print);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;
+  box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 5px #fff;transform:rotate(-3deg)}
+.title::before{content:"";width:34px;height:24px;margin-right:4px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Cpath d='M1 13 33 1 22 23l-6-8z' fill='%23fff'/%3E%3Cpath d='M16 15 33 1' stroke='%231d3f94' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* the stamp is the counter */
+.count{grid-area:stamp;justify-self:end;position:relative;isolation:isolate;width:160px;padding:26px 18px 24px;color:#fff;
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 5px;transform:rotate(2deg);
+  font:700 15px/1 var(--print);letter-spacing:.14em;text-transform:uppercase;
+  background:
+    radial-gradient(circle,var(--paper) 3.6px,#0000 4.2px) 0 -6px/12px 12px round no-repeat,
+    radial-gradient(circle,var(--paper) 3.6px,#0000 4.2px) 0 calc(100% + 6px)/12px 12px round no-repeat,
+    radial-gradient(circle,var(--paper) 3.6px,#0000 4.2px) -6px 0/12px 12px no-repeat round,
+    radial-gradient(circle,var(--paper) 3.6px,#0000 4.2px) calc(100% + 6px) 0/12px 12px no-repeat round,
+    var(--white)}
+.count::before{content:"";position:absolute;inset:11px;z-index:-1;background:var(--red) repeating-linear-gradient(0deg,#0000 0 2px,#ffffff1f 2px 3px);
+  box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px #fff}
+.count .open-n{flex:0 0 100%;text-align:center;font-size:84px;line-height:.92;letter-spacing:0}
+.count i{font-style:normal}
+
+/* the postmark is the date, the cancel lines are the meter */
+.kicker{grid-area:cancel;justify-self:start;z-index:2;width:106px;height:106px;margin-top:22px;border-radius:50%;
+  border:2.5px solid var(--mark);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5.5px var(--mark);
+  display:grid;place-content:center;justify-items:center;gap:4px;color:var(--mark);
+  font:700 13px/1 var(--print);letter-spacing:.09em;text-transform:uppercase;transform:rotate(-9deg)}
+.kicker .date{font-size:15px;padding:4px 1px;border-block:1.5px solid var(--mark)}
+.meter{grid-area:cancel;align-self:start;position:relative;z-index:2;height:50px;margin:50px -92px 0 104px;
+  background:var(--wave-faint) 0 0/40px 10px;transform:rotate(-2deg);transform-origin:0 50%}
+.meter-fill{height:100%;width:calc(var(--part)*100%);background:var(--wave) 0 0/40px 10px;mix-blend-mode:multiply;
+  transition:width .45s cubic-bezier(.2,.7,.2,1)}
+
+/* the address: one task per line, each line starts a little further right */
+.sheet{grid-area:list;margin-top:-6px}
+.sheet-title{font:700 13px/1 var(--print);letter-spacing:.22em;text-transform:uppercase;color:var(--red);padding:0 0 4px 44px}
+.task{display:grid;grid-template-columns:34px 16px minmax(0,1fr) auto auto 30px;column-gap:10px;align-items:end;
+  min-height:50px;padding:6px 0 5px;border-bottom:1.5px dotted var(--line)}
+.check{position:relative;display:grid;place-items:center;width:34px;height:34px;align-self:center}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;transition:background .18s ease-out}
+.box::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(40deg) scale(0);transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
+.check input:checked + .box{background:var(--mark);border-color:var(--mark);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--mark)}
+.check input:checked + .box::after{transform:rotate(40deg) scale(1)}
+.check input:focus-visible + .box{outline:3px solid var(--red);outline-offset:4px}
+.num{font:500 13px/1 var(--print);color:var(--soft);padding-bottom:7px;text-align:right}
+.text{font-size:28px;line-height:1.05;padding-left:min(calc(var(--i)*10px),80px);overflow-wrap:anywhere}
+.when{font:700 15px/1 var(--print);letter-spacing:.08em;color:var(--red);padding-bottom:6px}
+.tag{font:700 12px/1 var(--print);letter-spacing:.14em;text-transform:uppercase;color:var(--blue);border:1.5px solid;padding:3px 6px 2px;margin-bottom:4px;transform:rotate(-2deg)}
+.task[data-tag="family"] .tag{color:var(--red)}
+.task[data-tag="town"] .tag{color:var(--violet)}
+.task[data-tag="fun"] .tag{color:var(--green)}
+.task[data-tag="new"] .tag{color:var(--mark)}
+.task:nth-child(even) .tag{transform:rotate(1.5deg)}
+.del{width:30px;height:30px;padding:0;border:0;background:none;color:var(--soft);font:500 24px/1 var(--print);align-self:center}
+.del:hover{color:var(--red)}
+.task[data-done="true"] .text{color:var(--soft);text-decoration:line-through 1.5px var(--red)}
+.empty{padding:28px 44px;font-size:26px;color:var(--soft)}
+
+/* the next blank address line */
+.add{grid-area:add;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:12px;padding-left:44px}
+.add label{font:700 13px/1 var(--print);letter-spacing:.16em;text-transform:uppercase;color:var(--red);padding-bottom:12px}
+.add input{min-width:0;height:44px;padding:4px 2px 0;border:0;border-bottom:2px solid var(--ink);background:none;font-size:26px}
+.add input::placeholder{color:var(--soft);opacity:1}
+.add button,.filters button{height:42px;border:2px solid var(--red);background:none;color:var(--red);
+  font:700 16px/1 var(--print);letter-spacing:.16em;text-transform:uppercase;transition:background .16s ease-out,color .16s ease-out}
+.add button{padding:0 20px}
+.add button:hover,.filters button:hover{background:#c41f2e1a}
+.add button:active,.filters button:active,.clear:active{transform:scale(.97)}
+
+/* code boxes bottom left are the filters, the hand stamp clears */
+.filters{grid-area:filters;display:flex;gap:6px;align-self:end}
+.filters button{flex:1;padding:0 4px}
+.filters button[aria-pressed="true"]{background:var(--red);color:#fff}
+.clear{grid-area:clear;align-self:center;justify-self:start;margin:30px 0 0 12px;padding:10px 16px 9px;border:4px double var(--violet);background:none;color:var(--violet);
+  font:700 19px/1 var(--print);letter-spacing:.16em;text-transform:uppercase;transform:rotate(-7deg)}
+.clear:hover{background:#6a2d8614}
+.note{grid-area:note;margin-top:12px;text-align:center;font:500 12px/1 var(--print);letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
+
+@media (max-width:820px){
+  .page{margin:10px;padding:16px 14px 12px;border-width:10px;column-gap:10px;row-gap:12px;grid-template-columns:minmax(0,1fr) 124px;
+    border-image:repeating-linear-gradient(-45deg,var(--red) 0 10px,var(--paper) 10px 20px,var(--blue) 20px 30px,var(--paper) 30px 40px) 10;
+    grid-template-areas:"label stamp" "cancel stamp" "filters filters" "list list" "add add" "clear note"}
+  .title{margin-top:4px;font-size:27px;padding:8px 14px 9px 12px}
+  .title::before{width:26px;height:19px}
+  .count{width:124px;padding:22px 14px 20px;font-size:13px}
+  .count .open-n{font-size:62px}
+  .kicker{width:80px;height:80px;margin-top:0;font-size:10px;gap:2px}
+  .kicker .date{font-size:12px;padding:3px 0}
+  .meter{height:40px;margin:22px -44px 0 76px}
+  .sheet{margin-top:0}
+  .sheet-title{padding-left:0}
+  .task{grid-template-columns:34px auto auto minmax(0,1fr) 30px;column-gap:8px;row-gap:2px;align-items:center;
+    grid-template-areas:"check text text text del" ". num when tag ."}
+  .check{grid-area:check}.num{grid-area:num;padding:0}.when{grid-area:when;padding:0}
+  .tag{grid-area:tag;justify-self:start;margin:0}.del{grid-area:del}
+  .text{grid-area:text;font-size:24px;padding-left:min(calc(var(--i)*4px),28px)}
+  .add{padding-left:0;grid-template-columns:minmax(0,1fr) auto}
+  .add label{grid-column:1/-1;padding:0}
+  .clear{margin:0;font-size:16px;padding:8px 10px 7px}
+  .note{margin:0;align-self:center;text-align:right;letter-spacing:.12em;line-height:1.4}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

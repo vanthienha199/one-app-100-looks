@@ -1,0 +1,107 @@
+/* composition-book: a black and white marbled composition notebook. The marbled cover fills the screen behind a cloth-tape spine, the white label plate carries the title, and the list is the class-schedule table printed inside the cover. */
+@import url("https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Rokkitt:wght@500;800&display=swap");
+:root{
+  --ink:#111111; --card:#f7f3e7; --stock:#ebe3cd; --pencil:#3a3a3a; --rub:#565656; --red:#a8261d;
+  --print:"Rokkitt",Rockwell,"Courier New",serif; --hand:"Patrick Hand","Comic Sans MS",cursive;
+  --marble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 11 11 0 0 -10.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23f3f0e6'/%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:#1a1a1a var(--marble) 0 0/360px;color:var(--ink);font:500 17px/1.35 var(--print)}
+/* the cloth tape spine */
+body::before{content:"";position:fixed;inset:0 auto 0 0;width:72px;z-index:3;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px),#131313;
+  box-shadow:2px 0 0 #000,10px 0 18px rgba(0,0,0,.5)}
+.title,.kicker,.count,.note,.list,.sheet-title,.empty{margin:0;padding:0}
+.list{list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+
+.page{min-height:100vh;margin-left:72px;padding:48px;display:grid;align-content:center;justify-content:center;
+  grid-template-columns:minmax(0,372px) minmax(0,640px);gap:0 56px;
+  grid-template-areas:"top add" "top filters" "top sheet" "foot sheet"}
+
+/* the label plate on the cover */
+.top{grid-area:top;align-self:start;margin-top:32px;background:var(--card);border:4px solid var(--ink);border-radius:10px;
+  box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 6px var(--ink),0 2px 0 rgba(0,0,0,.4);
+  padding:32px 32px 24px;display:grid;gap:16px;text-align:center;position:relative}
+.title{font:800 76px/.86 var(--print);text-transform:uppercase;letter-spacing:.07em;margin-right:-.07em;padding-bottom:16px;border-bottom:6px double var(--ink)}
+.title span{display:inline-block}
+.kicker,.count{display:flex;align-items:baseline;gap:8px;text-align:left;border-bottom:1.5px solid var(--ink);padding:8px 0 0;font:400 23px/1.2 var(--hand);color:var(--pencil);white-space:nowrap;flex-wrap:wrap}
+.kicker::before,.count::before{font:800 12px/1 var(--print);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin-right:8px}
+.kicker::before{content:"Date"}
+.count::before{content:"Left"}
+.count b{font-weight:400}.count i{font-style:normal}
+/* the printed ruler: progress is pencilled along it */
+.meter{position:relative;height:28px;margin-top:8px;border:1.5px solid var(--ink);border-radius:2px;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 10%) 0 0/100% 13px no-repeat,
+  repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 2%) 0 0/100% 7px no-repeat,#fbf8ee}
+.meter-fill{position:absolute;left:0;bottom:0;height:9px;width:calc(var(--part)*100%);
+  background:repeating-linear-gradient(115deg,var(--pencil) 0 2px,#8a8a8a 2px 3px);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.deco{display:none}
+
+/* inside cover: one printed plate made of form, filters and table */
+.add,.filters,.sheet{background:var(--stock);border:2.5px solid var(--ink);margin:0}
+.add{grid-area:add;border-bottom:0;border-radius:6px 6px 0 0;padding:16px 16px 8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:end}
+.add label{font:800 13px/1 var(--print);letter-spacing:.16em;text-transform:uppercase;padding-bottom:8px}
+.add input{min-width:0;height:36px;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:transparent;font:400 22px/1 var(--hand);color:var(--pencil);padding:0 4px}
+.add input::placeholder{color:#6b6453;opacity:1}
+.add button{height:36px;min-width:72px;border:0;border-radius:3px;background:var(--ink);color:var(--card);font:800 15px/1 var(--print);letter-spacing:.16em;text-transform:uppercase;transition:transform .15s ease-out,background .15s ease-out}
+.add button:hover{background:#333}.add button:active{transform:scale(.97)}
+
+.filters{grid-area:filters;border-block:0;padding:4px 16px 12px;display:flex;gap:4px 16px;flex-wrap:wrap}
+.filters button{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 8px 4px 4px;border:0;background:none;font:800 13px/1 var(--print);letter-spacing:.16em;text-transform:uppercase}
+.filters button::before{content:"";width:16px;height:16px;border:1.5px solid var(--ink);border-radius:2px;background:var(--card)}
+.filters button[aria-pressed="true"]::before{background:linear-gradient(45deg,transparent 43%,var(--pencil) 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--pencil) 43% 57%,transparent 57%),var(--card)}
+.filters button:hover{text-decoration:underline;text-underline-offset:4px}
+
+.sheet{grid-area:sheet;border-top:0;border-radius:0 0 6px 6px}
+.sheet-title{font:800 15px/1 var(--print);letter-spacing:.34em;text-transform:uppercase;text-align:center;padding:8px;border-block:5px double var(--ink)}
+.list{position:relative;padding-top:26px}
+.list::before,.list::after{position:absolute;top:0;height:26px;white-space:pre;font:800 11px/26px var(--print);letter-spacing:.12em;text-transform:uppercase}
+.list::before{content:"Done\9No.\9Task";left:8px;tab-size:48px}
+.list::after{content:"Time\9 Class";right:44px;width:164px;padding-left:8px;tab-size:72px}
+.task{display:grid;grid-template-columns:48px 48px minmax(0,1fr) 72px 92px 44px;min-height:50px;border-top:1.5px solid var(--ink)}
+.task > *{display:flex;align-items:center;min-width:0}
+.num,.text,.when,.tag,.del{border-left:1.5px solid var(--ink);padding:0 8px}
+.check{position:relative;justify-content:center;cursor:pointer}
+.check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{position:relative;width:22px;height:22px;border:1.5px solid var(--ink);border-radius:2px;background:var(--card)}
+.task[data-done="true"] .box::after{content:"";position:absolute;left:7px;top:-6px;width:10px;height:21px;border:solid var(--pencil);border-width:0 3px 3px 0;border-radius:1px;transform:rotate(38deg)}
+.num{justify-content:center;font:800 16px/1 var(--print)}
+.text{font:400 23px/1.15 var(--hand);color:var(--pencil);padding-block:8px}
+.when,.tag{font:400 19px/1 var(--hand);color:var(--pencil)}
+.task[data-done="true"] .text{text-decoration:line-through 2px var(--pencil);color:var(--rub)}
+.task[data-done="true"] :is(.when,.tag){color:var(--rub)}
+.del{justify-content:center;border-block:0;border-right:0;background:none;font:800 22px/1 var(--print);color:var(--ink);transition:color .15s ease-out}
+.del:hover{color:var(--red)}
+.empty{padding:32px 16px;text-align:center;font:400 22px/1.2 var(--hand);color:var(--pencil);border-top:1.5px solid var(--ink)}
+
+/* the small printed box at the foot of the cover */
+.foot{grid-area:foot;align-self:end;background:var(--card);border:2.5px solid var(--ink);border-radius:4px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.note{font:800 11px/1.3 var(--print);letter-spacing:.14em;text-transform:uppercase}
+.clear{min-height:32px;padding:4px 12px;border:1.5px solid var(--ink);border-radius:3px;background:transparent;font:800 13px/1 var(--print);letter-spacing:.14em;text-transform:uppercase;transition:background .15s ease-out,color .15s ease-out}
+.clear:hover{background:var(--ink);color:var(--card)}.clear:active{transform:scale(.97)}
+
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.check input:focus-visible + .box{outline:3px solid var(--red);outline-offset:3px}
+
+@media (max-width:900px){
+  body::before{width:20px}
+  .page{margin-left:20px;padding:16px 12px 24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "add" "filters" "sheet" "foot";align-content:start;gap:0}
+  .top{margin:0 0 16px;padding:20px 20px 16px;gap:8px}
+  .title{font-size:56px;padding-bottom:12px}
+  .kicker,.count{font-size:20px}
+  .add{grid-template-columns:minmax(0,1fr) auto;padding:12px 12px 8px}
+  .add label{grid-column:1/-1;padding:0}
+  .filters{padding:4px 12px 8px;gap:4px 8px}
+  .list{padding-top:0}.list::before,.list::after{display:none}
+  .task{grid-template-columns:44px 32px minmax(0,1fr) 40px;grid-template-rows:auto auto}
+  .check,.num,.del{grid-row:1/3}
+  .text{grid-column:3;grid-row:1;font-size:21px;padding:8px 8px 0}
+  .when{grid-column:3;grid-row:2;padding:0 8px 8px;font-size:17px;gap:8px}
+  .tag{grid-column:3;grid-row:2;justify-self:end;border:0;padding:0 8px 8px;font-size:17px}
+  .del{grid-column:4}
+  .foot{margin-top:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

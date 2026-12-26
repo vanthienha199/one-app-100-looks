@@ -1,0 +1,10 @@
+{
+  "name": "100-looks",
+  "version": "0.1.0",
+  "description": "100 complete looks for an app. Each look is a DESIGN.md that a coding agent can follow.",
+  "author": { "name": "Ha Le", "url": "https://github.com/vanthienha199" },
+  "homepage": "https://vanthienha199.github.io/one-app-100-looks/wall.html",
+  "repository": "https://github.com/vanthienha199/one-app-100-looks",
+  "license": "MIT",
+  "keywords": ["design", "design-md", "ui", "css", "themes", "looks"]
+}
