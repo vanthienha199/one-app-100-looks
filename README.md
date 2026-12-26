@@ -2,7 +2,7 @@
 
 **100 looks for your app. Each one is a DESIGN.md that a coding agent can follow.** One small to-do app is drawn 100 ways. Every look starts from a real everyday object, such as a ferry timetable, a seed packet or a card catalogue.
 
-![All 100 looks of the to-do app, each shown as a small screenshot with its name](assets/wall.jpg)
+![The same to-do app changes its look again and again: a ticket roll, an airmail envelope, an almanac page, a bakery box and 96 more](assets/looks.webp)
 
 ## Give your app one of these looks
 
@@ -28,6 +28,12 @@ Without a skill, copy one file and ask your agent to follow it:
     cp looks/seed-packet/DESIGN.md /path/to/your-project/DESIGN.md
 
 The file uses [Google's DESIGN.md format](https://github.com/google-labs-code/design.md): colours, type, spacing and components as data, then the rules in plain words. `look.css` is written for the markup in `app.html`, so it is a reference for other projects rather than a drop-in theme.
+
+## See all 100
+
+[Open the live wall](https://vanthienha199.github.io/one-app-100-looks/) and click a tile to use that look.
+
+![All 100 looks of the to-do app, each shown as a small screenshot with its name](assets/wall.jpg)
 
 ## Try a look in the browser
 
