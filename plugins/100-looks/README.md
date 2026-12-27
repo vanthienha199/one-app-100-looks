@@ -26,7 +26,7 @@ You can see all 100 looks on one page at https://vanthienha199.github.io/one-app
 
 ## What it does on your machine
 
-- The plugin is made of Markdown files and two pictures. It has no script, no hook and no MCP server. It needs no account and no key.
+- The plugin is made of Markdown files and a few pictures. It has no script, no hook and no MCP server. It needs no account and no key.
 - It writes one file into your project, named DESIGN.md, and it asks before it replaces a file of that name. After that the agent edits the UI files you asked about.
 - The plugin sends nothing anywhere. A look names font families, and the agent loads them in the way your project already loads fonts, so your page may then fetch those fonts from a font host.
 

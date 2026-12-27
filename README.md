@@ -58,7 +58,7 @@ Without `look=` the page loads `looks/plain`, the baseline: browser defaults wit
     looks/<name>/look.css     the whole look, CSS only
     looks/<name>/DESIGN.md    the same look described for a coding agent
 
-The rules are in [CONTRACT.md](CONTRACT.md). The plugin is the folder `plugins/100-looks/`, and that folder is all an install copies: Markdown files, two pictures and no script. Its skill in `plugins/100-looks/skills/100-looks/` holds a copy of every `DESIGN.md` and a list of them. `node scripts/skill.mjs` writes it from `looks/`.
+The rules are in [CONTRACT.md](CONTRACT.md). The plugin is the folder `plugins/100-looks/`, and that folder is all an install copies: Markdown files, a few pictures and no script. Its skill in `plugins/100-looks/skills/100-looks/` holds a copy of every `DESIGN.md` and a list of them. `node scripts/skill.mjs` writes it from `looks/`.
 
 ## Add a look
 
