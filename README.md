@@ -8,6 +8,8 @@ The film, 25 seconds:
 
 https://github.com/user-attachments/assets/0e02d1d1-515b-4486-be28-f727dc832cc6
 
+If this is useful to you, a star helps other people find it.
+
 ## Give your app one of these looks
 
 In Claude Code:
