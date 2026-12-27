@@ -40,9 +40,11 @@ if (check) {
   // the same plugin has two manifests: .claude-plugin/plugin.json for Claude Code, and plugin.json at the plugin root for agents that follow agent-plugins.org
   for (const key of ["name", "version", "description", "homepage", "repository", "license"]) if (plugin[key] !== open[key]) problems.push(`the two plugin.json files of plugins/100-looks differ in ${key}`);
   if (open.$schema !== "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json") problems.push("plugins/100-looks/plugin.json must name the agent-plugins.org schema 1.0.0");
-  for (const f of ["README.md", "LICENSE", "assets/icon.png"]) if (!existsSync(join(plug, f))) problems.push(`plugins/100-looks/${f} is missing`);
+  for (const f of ["README.md", "LICENSE", "assets/icon.png", ".claude-plugin/icon.png"]) if (!existsSync(join(plug, f))) problems.push(`plugins/100-looks/${f} is missing`);
   if (existsSync(join(plug, "LICENSE")) && readFileSync(join(plug, "LICENSE"), "utf8") !== readFileSync(join(root, "LICENSE"), "utf8")) problems.push("plugins/100-looks/LICENSE differs from LICENSE");
   const same = (a, b) => existsSync(join(root, a)) && existsSync(join(root, b)) && readFileSync(join(root, a)).equals(readFileSync(join(root, b)));
+  // the icon lies twice: Claude's directory reads .claude-plugin/icon.png, agent-plugins.org clients read assets/icon.png
+  if (!same("plugins/100-looks/assets/icon.png", "plugins/100-looks/.claude-plugin/icon.png")) problems.push("the two icon.png files of plugins/100-looks differ");
   if (!same("assets/skill-demo.png", "plugins/100-looks/docs/skill-demo.png")) problems.push("plugins/100-looks/docs/skill-demo.png differs from assets/skill-demo.png. Copy it again");
   const readme = readFileSync(join(root, "README.md"), "utf8");
   for (const line of [`/plugin marketplace add vanthienha199/one-app-100-looks`, `/plugin install ${plugin.name}@${market.name}`, `npx skills add vanthienha199/one-app-100-looks`]) if (!readme.includes(line)) problems.push(`README must show: ${line}`);
