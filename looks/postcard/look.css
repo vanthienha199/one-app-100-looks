@@ -70,11 +70,7 @@ button{cursor:pointer}
 .num::after{content:"."}
 .text{overflow-wrap:anywhere}
 .when{font-size:23px;color:var(--soft)}
-.tag{font-size:23px;text-decoration:underline wavy var(--print) 1.5px;text-underline-offset:4px}
-.task[data-tag="family"] .tag{text-decoration-color:var(--red)}
-.task[data-tag="town"] .tag{text-decoration-color:var(--blue)}
-.task[data-tag="fun"] .tag{text-decoration-color:#b5651d}
-.task[data-tag="new"] .tag{text-decoration-color:var(--soft)}
+.tag{font-size:23px;text-decoration:underline wavy var(--pencil) 1.5px;text-underline-offset:4px}
 .del{width:28px;height:28px;padding:0;border:0;background:none;color:var(--soft);font:700 26px/1 var(--hand);align-self:center}
 .del:hover{color:var(--red)}
 .task[data-done="true"] .text{color:var(--soft);text-decoration:line-through 2px var(--pencil)}

@@ -1,4 +1,4 @@
-/* teletext: a teletext page with blocky colours and page numbers. Forty columns on black, eight flat colours, a double-height headline on a blue band, every task an index line that ends in its own three digit page number, and four coloured keys along the bottom edge. */
+/* teletext: a teletext page with blocky colours and page numbers. Fifty-two columns on black, eight flat colours, a double-height headline on a blue band, every task an index line that ends in its own three digit page number, and four coloured keys along the bottom edge. */
 @import url("https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double&family=Bitcount+Single&display=swap");
 *,*::before,*::after{box-sizing:border-box}
 :root{
