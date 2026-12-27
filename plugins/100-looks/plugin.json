@@ -1,6 +1,7 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "100-looks",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "100 complete looks for an app. Each look is a DESIGN.md that a coding agent can follow.",
   "author": { "name": "Ha Le", "url": "https://github.com/vanthienha199" },
   "homepage": "https://vanthienha199.github.io/one-app-100-looks/wall.html",

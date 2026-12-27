@@ -58,7 +58,7 @@ Without `look=` the page loads `looks/plain`, the baseline: browser defaults wit
     looks/<name>/look.css     the whole look, CSS only
     looks/<name>/DESIGN.md    the same look described for a coding agent
 
-The rules are in [CONTRACT.md](CONTRACT.md). The skill in `skills/100-looks/` holds a copy of every `DESIGN.md` and a list of them. `node scripts/skill.mjs` writes it from `looks/`.
+The rules are in [CONTRACT.md](CONTRACT.md). The plugin is the folder `plugins/100-looks/`, and that folder is all an install copies: Markdown files, two pictures and no script. Its skill in `plugins/100-looks/skills/100-looks/` holds a copy of every `DESIGN.md` and a list of them. `node scripts/skill.mjs` writes it from `looks/`.
 
 ## Add a look
 
@@ -72,7 +72,7 @@ The rules are in [CONTRACT.md](CONTRACT.md). The skill in `skills/100-looks/` ho
         npx design.md lint looks/<your-name>/DESIGN.md
         node scripts/skill.mjs
 
-To redraw the wall picture and `wall.html`, run `npm test` first and then `node scripts/wall.mjs assets/wall.jpg`. The count 100 is written by hand in this README, in `skills/100-looks/SKILL.md` and in `.claude-plugin/`. With a new look, change it in those places, or `npm test` stops and says so.
+To redraw the wall picture and `wall.html`, run `npm test` first and then `node scripts/wall.mjs assets/wall.jpg`. The count 100 is written by hand in this README, in the files of `plugins/100-looks/` and in `.claude-plugin/marketplace.json`. With a new look, change it in those places, or `npm test` stops and says so.
 
 ## How the check works
 
@@ -81,7 +81,7 @@ To redraw the wall picture and `wall.html`, run `npm test` first and then `node 
 
 It needs Node and Google Chrome (or Playwright's headless shell on macOS). Set `CHROME=/path/to/chrome` to choose a browser. GitHub Actions runs the same two commands on every push.
 
-First it compares `skills/100-looks/` with `looks/` and fails if they differ. Then, for every look, the check:
+First it compares `plugins/100-looks/skills/100-looks/` with `looks/` and fails if they differ. Then, for every look, the check:
 
 - requires both `look.css` and `DESIGN.md`
 - opens the app at 1200x900 and at 390x844, and saves a screenshot of each
