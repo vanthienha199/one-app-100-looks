@@ -1,5 +1,5 @@
 ---
-name: 100-looks
+name: "100-looks"
 description: "Give an app or web page a complete, distinct look instead of the default one. Holds 100 looks, each a full DESIGN.md (colours, type, spacing, components, rules) drawn from a real everyday object such as a ferry timetable, a seed packet or a card catalogue. Use it when the user asks to design, style, restyle or theme a UI, asks for a look, a visual style or a DESIGN.md, or says the app looks generic or AI-made."
 ---
 
