@@ -32,7 +32,7 @@ Files next to this one:
    - Buttons and checkboxes are at least 24 by 24 CSS pixels.
    - Nothing scrolls sideways at a width of 390 pixels.
    - Every control shows a focus ring.
-   - If the project already has the `@google/design.md` package, run its lint on the look file. If it does not, do not download anything for this. Tell the user they can run `npx @google/design.md lint` on the file themselves.
+   - Do not install or run a tool for this skill. Tell the user they can run `npx @google/design.md lint` on the look file themselves.
 7. Tell the user which look you used, where the look file is, what you changed, and which of the checks above you did not run.
 
 ## Rules
