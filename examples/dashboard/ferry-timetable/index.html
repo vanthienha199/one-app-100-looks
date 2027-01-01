@@ -1,0 +1,1052 @@
+<!doctype html>
+<!--
+  EmberAI dashboard in the Ferry Timetable look of the 100-looks skill.
+  The look file is DESIGN.md next to this page. Tokens below carry its names and values.
+
+  Adapted from examples/dashboard.html in https://github.com/heydamir/unslop
+  by Damir Sokolovsky (@heydamir), licensed CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/
+  Changed in two steps: first cleaned with the unslop skill, then restyled here
+  (colors, type, layout, drawings, motion). Words, numbers, links and buttons are the same.
+
+  What became what
+    Masthead   the month is the title, the ferry and the scallops are the picture
+    Crossing   the two figures are the two piers. The line between them has 10 parts: 3 solid ones
+               behind the ferry (3 fewer than last month) and 7 dashes ahead of it (7 still overdue)
+    Tabs       the navigation, standing on the top rule of the table
+    Sailings   each day is a column, its revenue is the water level. One scale, zero at the bottom
+    Plans      each plan is a column, its customers are set like a departure time
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmberAI Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+
+        /* Tokens of DESIGN.md */
+        --primary: #11264a;
+        --on-primary: #fcfbf6;
+        --surface: #f4f1e7;
+        --surface-raised: #fcfbf6;
+        --band: #d8e3ed;
+        --muted: #3f4f69;
+        --accent: #b3261e;
+        --desk: #b9c7cf;
+        --focus: #ffd23f;
+
+        --condensed: "Barlow Condensed", "Arial Narrow", sans-serif;
+        --text: "Barlow", system-ui, sans-serif;
+        --headline-display: 700 124px/0.82 var(--condensed);
+        --time-lg: 700 44px/1 var(--condensed);
+        --count-lg: 700 88px/0.8 var(--condensed);
+        --body-md: 500 15px/1.3 var(--text);
+        --label-md: 600 15px/1 var(--condensed);
+        --label-sm: 600 13px/1 var(--condensed);
+
+        --xs: 4px;
+        --sm: 8px;
+        --cell: 10px;
+        --md: 16px;
+        --lg: 24px;
+        --page: 40px;
+        --gutter: 84px;
+        --columns: 7;
+
+        /* The chart: 4 rows, 300 units from the bottom rule to the top */
+        --head: 35px;
+        --plot: 288px;
+        --boat: 108px;
+        --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='24' viewBox='0 0 32 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%2311264a' d='M1 3A7 5 0 0 0 15 3M17 15A7 5 0 0 0 31 15'/%3E%3C/svg%3E");
+        --waves-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='24' viewBox='0 0 32 24' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23d8e3ed' d='M1 3A7 5 0 0 0 15 3M17 15A7 5 0 0 0 31 15'/%3E%3C/svg%3E");
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: var(--md);
+        background: var(--desk);
+        color: var(--primary);
+        font: var(--body-md);
+        -webkit-font-smoothing: antialiased;
+        -webkit-text-size-adjust: 100%;
+      }
+      h1,
+      h2,
+      p,
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        font: inherit;
+        list-style: none;
+      }
+      b {
+        font-weight: inherit;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      input {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        position: relative;
+        z-index: 3;
+        outline: 2px solid var(--primary);
+        outline-offset: 0;
+        box-shadow: 0 0 0 6px var(--focus);
+      }
+
+      /* Labels: row names, tabs, pier signs */
+      .name,
+      .where,
+      .who,
+      .sign,
+      .crossing h2,
+      .caption h2,
+      .tabs a,
+      .day,
+      .plan,
+      .plans h2,
+      .search .hint,
+      kbd {
+        font: var(--label-md);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      nav h2,
+      .note,
+      .plans .of {
+        font: var(--label-sm);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      /* The sheet: one ruled page on the desk */
+      .sheet {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        max-width: 1104px;
+        margin: 0 auto;
+        background: var(--surface);
+      }
+      main,
+      .revenue,
+      .drawer {
+        display: contents;
+      }
+
+      /* Masthead */
+      .topline {
+        grid-area: 1 / 1 / 2 / -1;
+        display: flex;
+        align-items: center;
+        gap: var(--md);
+        padding: var(--md) var(--page) 0;
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: var(--sm);
+      }
+      .flag {
+        width: 26px;
+        height: 22px;
+      }
+      .where,
+      .sign {
+        padding: var(--xs) var(--sm);
+        background: var(--on-primary);
+        color: var(--primary);
+      }
+      .who {
+        margin-left: auto;
+      }
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        background-color: var(--primary);
+        color: var(--on-primary);
+        transition: background-color 150ms var(--ease);
+      }
+      .icon-btn svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+      }
+      .icon-btn:hover {
+        background-color: var(--accent);
+      }
+      .icon-btn:active svg {
+        transform: translateY(1px);
+      }
+      .menu {
+        display: none;
+      }
+
+      .masthead {
+        grid-area: 2 / 1 / 3 / -1;
+        position: relative;
+        padding: var(--md) var(--page);
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      .masthead::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        height: 8px;
+        background: radial-gradient(circle at 50% 0, var(--primary) 7.6px, transparent 8.2px) 0 0 / 16px 8px repeat-x;
+      }
+      h1 {
+        font: var(--headline-display);
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+      }
+
+      /* The crossing: two piers, one ferry */
+      .crossing {
+        --row: 70px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        grid-template-rows: var(--row);
+        align-items: end;
+        margin-top: var(--lg);
+      }
+      .paid {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: var(--sm) var(--md);
+        align-items: baseline;
+        justify-content: start;
+      }
+      .overdue {
+        display: contents;
+      }
+      .figure {
+        font: var(--time-lg);
+      }
+      .paid .figure {
+        grid-area: 2 / 1 / 3 / 3;
+      }
+      .change {
+        color: var(--band);
+        font-variant-numeric: tabular-nums;
+      }
+      .change b {
+        color: var(--on-primary);
+      }
+      .overdue h2 {
+        grid-area: 1 / 2;
+        justify-self: end;
+        align-self: start;
+        z-index: 1;
+        padding: var(--xs) var(--sm);
+        background: var(--on-primary);
+        color: var(--primary);
+        transform: translateX(calc(50% - 2 * var(--lg) - var(--sm)));
+      }
+      .overdue .figure {
+        grid-area: 1 / 3;
+      }
+      .overdue .change {
+        grid-area: 1 / 4;
+        align-self: center;
+        margin-left: var(--cell);
+      }
+      .overdue .change b {
+        display: block;
+      }
+      .route {
+        --ship: min(240px, 44%);
+        --part: calc((100% - var(--ship) - var(--lg) - var(--md)) / 10);
+        grid-area: 1 / 2;
+        position: relative;
+        height: 100%;
+        margin: 0 calc(2 * var(--lg));
+      }
+      .sign {
+        position: absolute;
+        top: 0;
+        left: var(--sm);
+        transform: translateX(-50%);
+      }
+      .pier {
+        position: absolute;
+        bottom: var(--xs);
+        width: var(--md);
+        height: var(--md);
+        border-radius: 9999px;
+        background: var(--on-primary);
+      }
+      .pier::before {
+        content: "";
+        position: absolute;
+        bottom: 12px;
+        left: 7px;
+        width: 2px;
+        height: calc(var(--row) - 39px);
+        background: var(--on-primary);
+      }
+      .pier.a {
+        left: 0;
+      }
+      .pier.b {
+        right: 0;
+      }
+      .ahead,
+      .sailed {
+        position: absolute;
+        bottom: var(--cell);
+        height: 4px;
+      }
+      .ahead {
+        left: var(--lg);
+        width: calc(var(--part) * 7);
+        background: linear-gradient(90deg, transparent 17%, var(--on-primary) 0 83%, transparent 0) 0 0 / calc(100% / 7) 100%;
+      }
+      .sailed {
+        right: var(--sm);
+        width: calc(var(--part) * 3 + 20px);
+        background: var(--on-primary);
+      }
+      .ferry {
+        --body: var(--on-primary);
+        --cut: var(--primary);
+        display: block;
+        aspect-ratio: 240 / 92;
+      }
+      .route .ferry {
+        position: absolute;
+        bottom: 0;
+        left: calc(var(--lg) + var(--part) * 7);
+        width: var(--ship);
+      }
+
+      /* Caption of the table, and the navigation as its tabs */
+      .caption {
+        grid-area: 3 / 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--md);
+        padding: var(--lg) 0 var(--md) var(--page);
+      }
+      .caption .change {
+        color: var(--muted);
+      }
+      .caption .change b {
+        color: var(--primary);
+      }
+      .count {
+        flex: 0 0 100%;
+        margin-left: -3px;
+        font: var(--count-lg);
+      }
+      nav {
+        grid-area: 3 / 2;
+        align-self: end;
+        margin-right: var(--page);
+      }
+      nav h2 {
+        margin-bottom: var(--sm);
+        color: var(--muted);
+      }
+      .tabs {
+        display: flex;
+      }
+      .tabs a {
+        display: flex;
+        align-items: center;
+        gap: var(--xs);
+        height: 36px;
+        padding: 0 var(--cell);
+        border: 2px solid var(--primary);
+        border-bottom: 0;
+        background-color: var(--surface);
+        transition: background-color 150ms var(--ease);
+      }
+      .tabs li + li a {
+        margin-left: -2px;
+      }
+      .tabs a:hover {
+        background-color: var(--band);
+      }
+      .tabs a:active {
+        background-color: var(--desk);
+      }
+      .tabs a[aria-current] {
+        background-color: var(--primary);
+        color: var(--on-primary);
+      }
+
+      /* The table: seven sailings, one for each day */
+      .days {
+        grid-area: 4 / 1 / 5 / -1;
+        position: relative;
+        margin: 0 var(--page);
+        border-top: 4px solid var(--primary);
+        background:
+          linear-gradient(var(--primary) 0 0) 0 0 / 100% var(--head) no-repeat,
+          linear-gradient(var(--surface-raised) 50%, var(--band) 0) 0 var(--head) / 100% calc(var(--plot) / 2);
+      }
+      .days ol {
+        display: grid;
+        grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+        margin-left: var(--gutter);
+      }
+      .days li {
+        position: relative;
+      }
+      .day {
+        display: flex;
+        align-items: center;
+        height: var(--head);
+        padding: 0 var(--cell);
+        border-left: 1px solid var(--on-primary);
+        background-color: var(--primary);
+        color: var(--on-primary);
+      }
+      .sea {
+        display: block;
+        position: relative;
+        height: var(--plot);
+        border-left: 1px solid var(--primary);
+        overflow: clip;
+      }
+      .water {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: calc(var(--v) / 300 * var(--plot));
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8' preserveAspectRatio='none'%3E%3Cpath fill='%23d8e3ed' d='M0 1.2A8 6 0 0 0 16 1.2V8H0z'/%3E%3Cpath fill='none' stroke='%2311264a' stroke-width='2.4' d='M0 1.2A8 6 0 0 0 16 1.2'/%3E%3C/svg%3E") 0 0 / calc(100% / 8) 8px repeat-x,
+          linear-gradient(var(--band) 0 0) 0 8px / 100% 100% no-repeat;
+      }
+      .water::after {
+        content: "";
+        position: absolute;
+        inset: 14px 0 0;
+        background: var(--waves) 0 0 / 25% 24px;
+      }
+      .best .water {
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8' preserveAspectRatio='none'%3E%3Cpath fill='%2311264a' d='M0 0A8 6 0 0 0 16 0V8H0z'/%3E%3C/svg%3E") 0 0 / calc(100% / 8) 8px repeat-x,
+          linear-gradient(var(--primary) 0 0) 0 7px / 100% 100% no-repeat;
+      }
+      .best .water::after {
+        background-image: var(--waves-light);
+      }
+      .best .ferry {
+        --body: var(--primary);
+        --cut: var(--surface-raised);
+        position: absolute;
+        bottom: calc(var(--v) / 300 * var(--plot) - 5px);
+        left: calc(50% - var(--boat) / 2);
+        width: var(--boat);
+      }
+
+      /* The best day is a row name with a dagger. A dashed line leads to its ferry */
+      .note {
+        --level: calc(225 / 300 * var(--plot));
+        position: absolute;
+        bottom: var(--level);
+        left: 0;
+        padding: var(--xs) 0 var(--xs) var(--cell);
+        background-color: var(--surface-raised);
+      }
+      .note::before {
+        content: "\2020" / "";
+        margin-right: var(--xs);
+        color: var(--accent);
+      }
+      .lead {
+        position: absolute;
+        bottom: calc(225 / 300 * var(--plot) + 9px);
+        left: var(--gutter);
+        width: calc((100% - var(--gutter)) / 2 - var(--boat) / 2 - var(--sm));
+        height: 2px;
+        background: linear-gradient(90deg, transparent 20%, var(--primary) 0 80%, transparent 0) 0 0 / calc(100% / 30) 100%;
+      }
+
+      /* Plans: the next band of columns in the same table */
+      .plans {
+        grid-area: 5 / 1 / 6 / -1;
+        display: grid;
+        grid-template-columns: var(--gutter) repeat(var(--columns), minmax(0, 1fr));
+        grid-template-rows: var(--head) 64px;
+        margin: 0 var(--page);
+        border-top: 2px solid var(--primary);
+        border-bottom: 2px solid var(--primary);
+        background-color: var(--surface-raised);
+      }
+      .plans .names,
+      .plans ul,
+      .plans li {
+        display: grid;
+        grid-row: 1 / 3;
+        grid-template-rows: subgrid;
+      }
+      .plans ul {
+        grid-column: 2 / 7;
+        grid-template-columns: subgrid;
+      }
+      .plans h2,
+      .plan {
+        display: flex;
+        align-items: center;
+        background-color: var(--primary);
+        color: var(--on-primary);
+      }
+      .plans h2,
+      .plans .of {
+        padding-left: var(--cell);
+      }
+      .plans .of {
+        align-self: center;
+      }
+      .plan {
+        padding: 0 var(--cell);
+        border-left: 1px solid var(--on-primary);
+      }
+      .num {
+        display: flex;
+        align-items: center;
+        padding: 0 var(--cell) 2px;
+        border-left: 1px solid var(--primary);
+        font: var(--time-lg);
+        font-variant-numeric: tabular-nums;
+      }
+      .tabs .num {
+        padding: 0;
+        border: 0;
+        font: inherit;
+      }
+      .plans::after {
+        content: "";
+        grid-area: 1 / 7 / 3 / -1;
+        border-left: 1px solid var(--primary);
+        background:
+          linear-gradient(var(--primary) 0 0) 0 0 / 100% var(--head) no-repeat,
+          var(--waves) 0 43px / 12.5% 24px,
+          var(--band);
+      }
+
+      /* Request strip */
+      .search {
+        grid-area: 6 / 1 / 7 / -1;
+        display: grid;
+        grid-template-columns: calc(var(--gutter) - 2px) minmax(0, 1fr) auto;
+        height: 48px;
+        margin: var(--lg) var(--page) var(--page);
+        border: 2px solid var(--primary);
+        background-color: var(--surface-raised);
+      }
+      .search .hint {
+        display: flex;
+        align-items: center;
+        padding-left: var(--cell);
+        border-right: 1px solid var(--primary);
+        background-color: var(--band);
+      }
+      .search input {
+        width: 100%;
+        height: 100%;
+        padding: 0 var(--md);
+        background-color: var(--surface-raised);
+        appearance: none;
+      }
+      .search input::-webkit-search-cancel-button {
+        display: none;
+      }
+      kbd {
+        display: flex;
+        align-items: center;
+        padding: 0 var(--md);
+        background-color: var(--primary);
+        color: var(--on-primary);
+      }
+
+      /* One entrance: the water comes in and the ferry sails to its place */
+      @media (prefers-reduced-motion: no-preference) {
+        .water,
+        .best .ferry {
+          animation: tide 480ms var(--ease) backwards;
+          animation-delay: calc(min(var(--i), 4) * 40ms);
+        }
+        .route .ferry {
+          animation: sail 640ms var(--ease) backwards;
+        }
+        @keyframes tide {
+          from {
+            transform: translateY(var(--plot));
+          }
+        }
+        @keyframes sail {
+          from {
+            transform: translateX(40%);
+          }
+        }
+      }
+
+      /* Tablets and phones: the navigation folds into the menu, as before */
+      @media (max-width: 1079px) {
+        :root {
+          --page: 24px;
+        }
+        .tabs a {
+          padding: 0 var(--sm);
+          letter-spacing: 0.08em;
+        }
+        .count {
+          font-size: min(88px, 8vw);
+        }
+      }
+      @media (max-width: 900px) {
+        :root {
+          --boat: 10vw;
+        }
+        html {
+          scroll-padding-top: 52px; /* the sticky bar */
+        }
+        #find {
+          scroll-margin-top: var(--md);
+        }
+        body {
+          padding: 0 0 var(--lg);
+        }
+        .sheet {
+          display: block;
+        }
+        main,
+        .revenue {
+          display: block;
+        }
+        .topline {
+          position: sticky;
+          top: 0;
+          z-index: 4;
+          padding: var(--xs) calc(var(--page) - var(--cell)) var(--xs) var(--page);
+          gap: var(--cell);
+        }
+        .where,
+        .who {
+          font: var(--label-sm);
+          letter-spacing: 0.12em;
+        }
+        .icon-btn {
+          width: 44px;
+          height: 44px;
+        }
+        .who + .icon-btn {
+          margin: 0 calc(-1 * var(--cell)) 0 calc(-1 * var(--xs));
+        }
+        .menu {
+          display: grid;
+        }
+        .menu[aria-expanded="false"] .close,
+        .menu[aria-expanded="true"] .open {
+          display: none;
+        }
+        .drawer {
+          display: none;
+          padding: var(--md) var(--page) var(--lg);
+          background-color: var(--surface);
+        }
+        .drawer.shown {
+          display: block;
+        }
+        nav {
+          margin: 0;
+        }
+        .tabs {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          padding: 0 0 2px 2px;
+        }
+        .tabs a,
+        .tabs li + li a {
+          height: 44px;
+          margin: 0 0 -2px -2px;
+          padding: 0 var(--cell);
+          border-bottom: 2px solid var(--primary);
+          letter-spacing: 0.14em;
+        }
+        .drawer .search {
+          margin: var(--md) 0 0;
+          font-size: 16px;
+        }
+        kbd {
+          display: none;
+        }
+        .crossing {
+          --row: 92px;
+          grid-template-columns: 1fr auto auto;
+          grid-template-rows: var(--row) auto;
+          row-gap: var(--md);
+        }
+        .route {
+          grid-area: 1 / 1 / 2 / -1;
+          margin: 0 var(--md);
+        }
+        .overdue h2 {
+          grid-area: 1 / 1 / 2 / -1;
+          transform: none;
+        }
+        .overdue .figure {
+          grid-area: 2 / 2;
+        }
+        .overdue .change {
+          grid-area: 2 / 3;
+          align-self: end;
+        }
+        .caption {
+          padding: var(--lg) var(--page) var(--md);
+        }
+        .sheet {
+          padding-bottom: calc(2 * var(--md));
+        }
+        .plans {
+          grid-template-columns: var(--gutter) repeat(5, minmax(0, 1fr));
+        }
+        .plans::after {
+          display: none;
+        }
+        .plan {
+          font: var(--label-sm);
+          letter-spacing: 0.12em;
+        }
+      }
+      @media (max-width: 640px) {
+        :root {
+          --page: 16px;
+          --plot: 240px;
+          --boat: 11.8vw;
+        }
+        h1 {
+          max-width: 3em;
+          font-size: min(124px, 34vw);
+        }
+        .paid {
+          display: block;
+        }
+        .paid .figure {
+          margin: var(--xs) 0;
+        }
+        .overdue .figure {
+          align-self: start;
+          padding-top: calc(15px + var(--xs)); /* level with the other figure, under its label */
+        }
+        .overdue .change {
+          align-self: start;
+          padding-top: calc(15px + var(--sm));
+        }
+        .count {
+          font-size: min(88px, 20.8vw);
+        }
+
+        /* Seven days stay side by side, so that their levels can be compared */
+        .days ol {
+          margin-left: 0;
+        }
+        .days li:first-child > * {
+          border-left: 0;
+        }
+        .day {
+          justify-content: center;
+          padding: 0;
+          font: var(--label-sm);
+          letter-spacing: 0.12em;
+        }
+        .water,
+        .best .water {
+          background-size:
+            25% 8px,
+            100% 100%;
+        }
+        .water::after {
+          background-size: 50% 24px;
+        }
+        .note {
+          bottom: calc(var(--level) + var(--boat) * 92 / 240);
+          left: 50%;
+          padding: var(--xs);
+          transform: translateX(-50%);
+        }
+        .lead {
+          display: none;
+        }
+
+        /* Two plans to a band, with the row names printed again for each band */
+        .plans {
+          display: block;
+          position: relative;
+          border-bottom: 0;
+        }
+        .plans .names {
+          position: absolute;
+          z-index: 1;
+          top: 0;
+          left: 0;
+          width: var(--gutter);
+          grid-template-rows: var(--head) 64px;
+          border-bottom: 2px solid var(--primary);
+        }
+        .plans ul {
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: none;
+          margin-left: var(--gutter);
+        }
+        .plans li {
+          position: relative;
+          grid-row: auto;
+          grid-template-rows: var(--head) 64px;
+          border-bottom: 2px solid var(--primary);
+        }
+        .plans li:nth-child(n + 3):nth-child(odd)::before,
+        .plans li:nth-child(n + 3):nth-child(odd)::after {
+          position: absolute;
+          right: 100%;
+          display: flex;
+          align-items: center;
+          width: var(--gutter);
+          padding-left: var(--cell);
+          text-transform: uppercase;
+        }
+        .plans li:nth-child(n + 3):nth-child(odd)::before {
+          content: "Plans" / "";
+          top: 0;
+          height: var(--head);
+          background-color: var(--primary);
+          color: var(--on-primary);
+          font: var(--label-md);
+          letter-spacing: 0.14em;
+        }
+        .plans li:nth-child(n + 3):nth-child(odd)::after {
+          content: "Customers" / "";
+          top: var(--head);
+          bottom: -2px;
+          border-bottom: 2px solid var(--primary);
+          font: var(--label-sm);
+          letter-spacing: 0.12em;
+        }
+        .plans ul::after {
+          content: "";
+          border-bottom: 2px solid var(--primary);
+          border-left: 1px solid var(--primary);
+          background:
+            linear-gradient(var(--primary) 0 0) 0 0 / 100% var(--head) no-repeat,
+            var(--waves) 0 43px / 25% 24px,
+            var(--band);
+        }
+      }
+      @media (max-width: 359px) {
+        .topline {
+          gap: var(--xs);
+        }
+        .name,
+        .where,
+        .who {
+          letter-spacing: 0.06em;
+        }
+        .overdue .figure {
+          grid-area: 2 / 2 / 3 / 4;
+          justify-self: end;
+        }
+        .overdue .change {
+          grid-area: 3 / 1 / 4 / 4;
+          padding: 0;
+          margin-top: calc(-1 * var(--md));
+          text-align: right;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="ferry" viewBox="0 0 240 92">
+        <g fill="var(--body)">
+          <path d="M3 54 40 61H214L238 58 232 86 228 89H30L21 83Z" />
+          <path d="M34 60.500 37 43H218V60.500Z" />
+          <path d="M52 43.500 55 27H204V43.500Z" />
+          <path d="M58 27.500 62 13H96V27.500ZM57 11H100V13.500H57Z" />
+          <path d="M132 27.500 136 2H160L158 27.500Z" />
+          <path d="M107 0h2.400v27h-2.400zM101 7h14v1.600h-14z" />
+          <path d="M112 19h17l-3 6h-11zM165 19h17l-3 6h-11zM186 19h17l-3 6h-11z" />
+          <path d="M222 61 225.500 38h1.800L224 61zM226 38l14 2-4 4 4 5-15.500-1z" />
+          <path d="M204 34h15v1.600h-15zM208 35h1.600v9h-1.600zM213 35h1.600v9h-1.600zM217.400 35h1.600v9h-1.600z" />
+        </g>
+        <path d="M107.500 1 6 54M109 1l27 3M160 3l65 36" stroke="var(--body)" stroke-width=".8" fill="none" />
+        <g fill="var(--cut)">
+          <path d="M8 62.500 40 67.500H237l-.5 2.600H40L9.800 65.200Z" />
+          <path d="M44 48h9v8h-9zM57 48h9v8h-9zM70 48h9v8h-9zM83 48h9v8h-9zM96 48h9v8h-9zM109 48h9v8h-9zM122 48h9v8h-9zM135 48h9v8h-9zM148 48h9v8h-9zM161 48h9v8h-9zM174 48h9v8h-9zM187 48h9v8h-9zM200 48h9v8h-9z" />
+          <path d="M62 32h8v7h-8zM75 32h8v7h-8zM88 32h8v7h-8zM101 32h8v7h-8zM114 32h8v7h-8zM127 32h8v7h-8zM140 32h8v7h-8zM153 32h8v7h-8zM166 32h8v7h-8zM179 32h8v7h-8zM192 32h8v7h-8z" />
+          <path d="M63.500 17H93v5.500H62Z" />
+          <path d="M135.100 8H159.600l-.4 5.500H134.200z" />
+          <path d="M62 74h13v7H62zM81 74h13v7H81zM100 74h13v7h-13zM119 74h13v7h-13zM138 74h13v7h-13zM157 74h13v7h-13zM176 74h13v7h-13zM195 74h13v7h-13z" />
+          <path d="M37 42.800h181v1.100h-181zM52 26.800h152v1.100h-152z" />
+        </g>
+      </symbol>
+    </svg>
+
+    <div class="sheet">
+      <header class="topline">
+        <div class="brand">
+          <svg class="flag" viewBox="0 0 26 22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0h2v22H0zM2 1h24l-5 7 5 7H2zM11 3.500 7 8l4 4.500L15 8z" /></svg>
+          <span class="name">EmberAI</span>
+        </div>
+        <span class="where">Overview</span>
+        <span class="who">Damir</span>
+        <button class="icon-btn" type="button" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10v2h-4v2c3.300.5 5 3 5 6.500 0 2.800.7 4.300 2.300 5.500H3.700C5.300 15.800 6 14.300 6 11.500 6 8 7.700 5.500 11 5V3H7zM3 18h18v2H3zM10.500 21h3v2.500h-3z" /></svg>
+        </button>
+        <button class="icon-btn menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">
+          <svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v2.500H3zM3 11h18v2.500H3zM3 17h18v2.500H3z" /></svg>
+          <svg class="close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.800 4 12 10.200 18.200 4 20 5.800 13.800 12l6.200 6.200-1.800 1.800-6.200-6.200L5.800 20 4 18.200 10.200 12 4 5.800z" /></svg>
+        </button>
+      </header>
+
+      <div class="drawer" id="drawer">
+        <nav aria-labelledby="nav-head">
+          <h2 id="nav-head">Navigation</h2>
+          <ul class="tabs">
+            <li><a href="#overview" aria-current="page">Overview</a></li>
+            <li><a href="#inbox">Inbox <span class="num">12</span></a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#customers">Customers</a></li>
+            <li><a href="#invoices">Invoices</a></li>
+            <li><a href="#reports">Reports</a></li>
+          </ul>
+        </nav>
+
+        <label class="search">
+          <span class="hint">Search</span>
+          <input id="find" type="search" autocomplete="off" aria-keyshortcuts="Meta+K Control+K" />
+          <kbd aria-hidden="true">⌘K</kbd>
+        </label>
+      </div>
+
+      <main>
+        <div class="masthead" id="overview">
+          <h1>This month</h1>
+
+          <div class="crossing">
+            <section class="paid" aria-labelledby="paid-head">
+              <h2 id="paid-head">Paid this month</h2>
+              <p class="figure">$48,210.00</p>
+              <p class="change"><b>+12%</b> vs last month</p>
+            </section>
+
+            <div class="route" aria-hidden="true">
+              <span class="ahead"></span>
+              <span class="sailed"></span>
+              <span class="pier a"></span>
+              <span class="pier b"></span>
+              <span class="sign">Paid</span>
+              <svg class="ferry"><use href="#ferry" /></svg>
+            </div>
+
+            <section class="overdue" aria-labelledby="overdue-head">
+              <h2 id="overdue-head">Overdue</h2>
+              <p class="figure">7</p>
+              <p class="change"><b>3 fewer</b> vs last month</p>
+            </section>
+          </div>
+        </div>
+
+        <section class="revenue" aria-labelledby="revenue-head">
+          <div class="caption">
+            <h2 id="revenue-head">Revenue</h2>
+            <p class="change"><b>+4.2%</b> vs last month</p>
+            <p class="count">$124,860.40</p>
+          </div>
+
+          <div class="days" role="img" aria-label="Revenue by day, Monday to Sunday. Thursday is the highest day, Saturday the lowest.">
+            <ol>
+              <li style="--v: 120; --i: 0"><span class="day">Mon</span><span class="sea"><span class="water"></span></span></li>
+              <li style="--v: 172; --i: 1"><span class="day">Tue</span><span class="sea"><span class="water"></span></span></li>
+              <li style="--v: 133; --i: 2"><span class="day">Wed</span><span class="sea"><span class="water"></span></span></li>
+              <li style="--v: 225; --i: 3" class="best"><span class="day">Thu</span><span class="sea"><span class="water"></span><svg class="ferry"><use href="#ferry" /></svg></span></li>
+              <li style="--v: 161; --i: 4"><span class="day">Fri</span><span class="sea"><span class="water"></span></span></li>
+              <li style="--v: 97; --i: 5"><span class="day">Sat</span><span class="sea"><span class="water"></span></span></li>
+              <li style="--v: 143; --i: 6"><span class="day">Sun</span><span class="sea"><span class="water"></span></span></li>
+            </ol>
+            <span class="lead"></span>
+            <span class="note">Best day</span>
+          </div>
+        </section>
+
+        <section class="plans" aria-labelledby="plans-head">
+          <div class="names"><h2 id="plans-head">Plans</h2><span class="of">Customers</span></div>
+          <ul>
+            <li><span class="plan">Enterprise</span><span class="num">18</span></li>
+            <li><span class="plan">Business</span><span class="num">64</span></li>
+            <li><span class="plan">Pro</span><span class="num">210</span></li>
+            <li><span class="plan">Starter</span><span class="num">480</span></li>
+            <li><span class="plan">Free</span><span class="num">1.2k</span></li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const menu = document.querySelector(".menu");
+      const drawer = document.getElementById("drawer");
+      const find = document.getElementById("find");
+
+      function showMenu(open) {
+        menu.setAttribute("aria-expanded", String(open));
+        menu.setAttribute("aria-label", open ? "Close menu" : "Menu");
+        drawer.classList.toggle("shown", open);
+      }
+
+      menu.addEventListener("click", () => showMenu(menu.getAttribute("aria-expanded") !== "true"));
+      drawer.addEventListener("click", (event) => {
+        if (event.target.closest("a")) showMenu(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          showMenu(true);
+          find.focus();
+        } else if (event.key === "Escape") {
+          find.value = "";
+          find.blur();
+          showMenu(false);
+        }
+      });
+    </script>
+  </body>
+</html>

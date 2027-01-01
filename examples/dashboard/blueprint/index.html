@@ -1,0 +1,1043 @@
+<!doctype html>
+<!--
+  EmberAI dashboard, restyled with the "blueprint" look of the 100-looks skill
+  (https://github.com/vanthienha199/one-app-100-looks, MIT). The look file is DESIGN.md next to this page.
+
+  Starting point: the same dashboard after one run of the unslop skill. That page was adapted from
+  examples/dashboard.html in https://github.com/heydamir/unslop by Damir Sokolovsky (@heydamir),
+  licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed here: colors, type, layout, icons, navigation, figures, chart and plan list.
+  Kept: every word, number, button and link, the labels for screen readers and the keyboard use.
+
+  Icons: lucide, ISC license, https://lucide.dev
+
+  How the object is carried over
+    The sheet        the page: blue ground, fine grid, a frame line
+    The building     all the data, in rooms that share walls
+    Top wing         revenue: seven rooms, each as deep as its day, so the outer wall is the chart
+    Built rooms      the best day and the paid figure: hatched, marked in amber
+    Dimension lines  every small number: the change against last month, customers per plan, the days
+    Doors            navigation: six doors in one wall, the open one is the page you are on
+    Title block      bottom right: firm, sheet name, view, person
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmberAI Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+
+        /* colors, as named in DESIGN.md */
+        --primary: #124a7c;
+        --on-primary: #e8f4ff;
+        --deep: #0e3c66;
+        --line: #e8f4ff;
+        --soft: #b5d3ee;
+        --amber: #ffd36b;
+        --desk: #20262d;
+
+        /* typography */
+        --hand: "Architects Daughter", "Comic Sans MS", cursive;
+        --cond: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+        --project: 400 54px/1.05 var(--hand);
+        --room: 400 22px/1.3 var(--hand);
+        --dimension: 700 17px/1.3 var(--cond);
+        --dimension-track: 0.08em;
+        --field: 700 11px/1.3 var(--cond);
+        --field-track: 0.2em;
+
+        /* rounded */
+        --none: 0px;
+        --tag: 12px;
+        --full: 9999px;
+
+        /* spacing */
+        --grid: 20px;
+        --sm: 8px;
+        --md: 12px;
+        --lg: 22px;
+        --title-block: 290px;
+
+        /* shapes: 4px outer walls, 2px partitions, a door of two grid squares */
+        --wall: 4px;
+        --partition: 2px;
+        --door: calc(var(--grid) * 2);
+        --swing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M1 0v40' stroke='%23e8f4ff' stroke-width='2'/%3E%3Cpath d='M1 1a39 39 0 0 1 38.3 39' fill='none' stroke='%23e8f4ff' stroke-width='1.5'/%3E%3C/svg%3E");
+        --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M1 11 11 1' stroke='%23b5d3ee' stroke-width='1.5'/%3E%3C/svg%3E");
+        --hatch: repeating-linear-gradient(135deg, rgb(232 244 255 / 0.2) 0 1.5px, transparent 1.5px 9px);
+        --rule: linear-gradient(var(--line) 0 0);
+        --hair: linear-gradient(var(--soft) 0 0);
+
+        /* the revenue wing: depth of the deepest possible room, and how far the heading sits above it */
+        --h: clamp(280px, calc(100vh - 660px), 560px);
+        --lift: 60px;
+        --corridor: 44px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: var(--grid);
+        background: var(--desk);
+        color: var(--line);
+        font: var(--dimension);
+        letter-spacing: var(--dimension-track);
+        text-transform: uppercase;
+        -webkit-font-smoothing: antialiased;
+        -webkit-text-size-adjust: 100%;
+      }
+      h1,
+      h2,
+      p,
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        font: inherit;
+        list-style: none;
+      }
+      b {
+        font-weight: inherit;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      input {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--none);
+        background: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--amber);
+        outline-offset: 2px;
+      }
+      .i {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* The sheet: a blue ground with a fine grid and a frame line, lying on the desk */
+      .sheet {
+        position: relative;
+        display: grid;
+        grid-template:
+          "plan drawer" auto
+          "plan ." 1fr
+          "plan brand" auto
+          "plan titles" auto / minmax(0, 1fr) var(--title-block);
+        column-gap: var(--lg);
+        max-width: 1600px;
+        min-height: calc(100vh - 2 * var(--grid));
+        margin: 0 auto;
+        padding: var(--lg);
+        background:
+          linear-gradient(90deg, rgb(232 244 255 / 0.08) 1px, transparent 1px) var(--lg) var(--lg) / var(--grid) var(--grid),
+          linear-gradient(rgb(232 244 255 / 0.08) 1px, transparent 1px) var(--lg) var(--lg) / var(--grid) var(--grid),
+          var(--primary);
+        box-shadow:
+          inset 0 0 0 8px var(--primary),
+          inset 0 0 0 9px var(--line),
+          0 18px 30px -14px rgb(0 0 0 / 0.8);
+      }
+      .side,
+      .main {
+        display: contents;
+      }
+
+      /* A dimension line: slanted ticks at both ends, the figure on the line.
+         --at is where last month ends; what changed since then is drawn in amber */
+      .dim {
+        --at: 1;
+        position: relative;
+        display: block;
+        min-height: 22px;
+        background:
+          var(--tick) left 5px / 12px no-repeat,
+          var(--tick) right 5px / 12px no-repeat,
+          var(--hair) 6px 11px / calc(100% - 12px) 1px no-repeat;
+        text-align: center;
+      }
+      .dim::after {
+        content: "";
+        position: absolute;
+        top: 9px;
+        right: 6px;
+        left: calc(6px + (100% - 12px) * var(--at));
+        height: 5px;
+        background: var(--amber);
+      }
+      .dim > span {
+        position: relative;
+        z-index: 1;
+        display: inline-block;
+        padding: 0 var(--md);
+        background: var(--face);
+      }
+      .change b {
+        color: var(--amber);
+      }
+      .change i {
+        color: var(--soft);
+        font: var(--field);
+        letter-spacing: var(--field-track);
+      }
+      /* fewer: the part that went away is drawn as a broken line */
+      .less::after {
+        background: repeating-linear-gradient(90deg, var(--amber) 0 8px, transparent 8px 12px);
+      }
+
+      /* The building */
+      .plan {
+        --face: var(--primary);
+        grid-area: plan;
+        display: flex;
+        flex-direction: column;
+      }
+      h2,
+      .name {
+        font: var(--room);
+        letter-spacing: 0;
+      }
+      .figure {
+        margin-top: var(--sm);
+        font: var(--project);
+        letter-spacing: 0;
+      }
+
+      /* Top wing: seven rooms side by side, each as deep as its day */
+      .revenue {
+        position: relative;
+        padding-top: var(--lift);
+      }
+      .heading {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: calc(300% / 7 - var(--lg));
+      }
+      .heading .dim {
+        margin-top: var(--sm);
+      }
+      .days {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .days li {
+        display: grid;
+        grid-template-rows: var(--h) var(--corridor);
+        align-items: center;
+        background: linear-gradient(var(--primary) 0 0) 0 100% / 100% var(--corridor) no-repeat;
+      }
+      .days li:first-child {
+        background:
+          var(--rule) 0 100% / var(--wall) var(--corridor) no-repeat,
+          linear-gradient(var(--primary) 0 0) 0 100% / 100% var(--corridor) no-repeat;
+      }
+      .days li:last-child {
+        background:
+          var(--rule) 100% 100% / var(--wall) var(--corridor) no-repeat,
+          linear-gradient(var(--primary) 0 0) 0 100% / 100% var(--corridor) no-repeat;
+      }
+      /* --v is the day, --p and --n its neighbours. Where a room is deeper than the next one its side wall is
+         an outer wall, below that the two rooms share a partition */
+      .bay {
+        --k: calc(var(--h) / 234);
+        position: relative;
+        display: block;
+        align-self: end;
+        height: calc(var(--v) * var(--k));
+        border-top: var(--wall) solid var(--line);
+        background:
+          var(--rule) 0 0 / var(--wall) max(0px, calc((var(--v) - var(--p)) * var(--k))) no-repeat,
+          var(--rule) 100% 0 / var(--wall) max(0px, calc((var(--v) - var(--n)) * var(--k))) no-repeat,
+          var(--rule) 0 100% / 1px calc(min(var(--v), var(--p)) * var(--k)) no-repeat,
+          var(--rule) 100% 100% / 1px calc(min(var(--v), var(--n)) * var(--k)) no-repeat,
+          var(--rule) 0 100% / var(--md) var(--partition) no-repeat,
+          var(--rule) 100% 100% / calc(100% - var(--md) - var(--door)) var(--partition) no-repeat,
+          var(--fill, linear-gradient(transparent 0 0)),
+          var(--face);
+      }
+      .bay::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: var(--md);
+        width: var(--door);
+        height: var(--door);
+        background: var(--swing) 0 0 / 100% no-repeat;
+      }
+      /* a window in the outer wall */
+      .bay::after,
+      .room::after {
+        content: "";
+        position: absolute;
+        background: linear-gradient(var(--way, 180deg), var(--line) 1px, var(--face) 1px 3px, var(--line) 3px);
+      }
+      .bay::after {
+        top: calc(-1 * var(--wall));
+        right: 32%;
+        left: 32%;
+        height: var(--wall);
+      }
+      .day {
+        margin: 0 -6px;
+        color: var(--soft);
+      }
+      li:first-child > .day {
+        margin-left: 0;
+      }
+      li:last-child > .day {
+        margin-right: 0;
+      }
+      .top .day {
+        color: var(--line);
+      }
+      .built {
+        --face: var(--deep);
+        --fill: var(--hatch);
+      }
+      .note {
+        position: absolute;
+        top: var(--grid);
+        right: var(--sm);
+        left: var(--sm);
+        text-align: center;
+      }
+      .mark-text {
+        display: inline-block;
+        padding: 0 var(--sm);
+        background: var(--face);
+        color: var(--amber);
+        font: var(--room);
+        letter-spacing: 0;
+      }
+
+      /* The other rooms: two, three and two across, all touching */
+      .rooms,
+      .plans,
+      .plans ul {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: var(--partition);
+        background: var(--line);
+      }
+      .rooms {
+        flex: 1;
+        grid-template-rows: minmax(180px, 180fr) minmax(282px, 282fr);
+        border: var(--wall) solid var(--line);
+        border-top-width: var(--partition);
+      }
+      .plans {
+        grid-column: 1 / -1;
+        grid-template-rows: var(--door) 1fr;
+      }
+      .plans ul {
+        grid-column: 1 / -1;
+        grid-auto-rows: 1fr;
+      }
+      .room {
+        position: relative;
+        grid-column: span 2;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        place-items: center stretch;
+        padding: var(--sm) var(--md);
+        background: var(--fill, linear-gradient(transparent 0 0)), var(--face);
+        text-align: center;
+      }
+      .wide {
+        grid-column: span 3;
+      }
+      .room .dim {
+        order: -1;
+      }
+      .room::before {
+        content: "";
+        position: absolute;
+        bottom: calc(-1 * var(--gap, var(--partition)));
+        left: var(--md);
+        width: var(--door);
+        height: calc(var(--door) + var(--gap, var(--partition)));
+        background:
+          var(--swing) 0 0 / var(--door) no-repeat,
+          linear-gradient(var(--primary) 0 0) 0 100% / 100% var(--gap, var(--partition)) no-repeat;
+      }
+      .last {
+        --gap: var(--wall);
+      }
+      .west::after,
+      .east::after {
+        --way: 90deg;
+        top: 32%;
+        width: var(--wall);
+        height: 36%;
+      }
+      .west::after {
+        left: calc(-1 * var(--wall));
+      }
+      .east::after {
+        right: calc(-1 * var(--wall));
+      }
+      .text {
+        width: fit-content;
+        margin: 0 auto;
+        padding: var(--sm) var(--grid) 0;
+        background: var(--face);
+      }
+      .ring {
+        position: absolute;
+        right: var(--sm);
+        bottom: var(--sm);
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border: 1.5px solid var(--soft);
+        border-radius: var(--full);
+        color: var(--line);
+      }
+      .ring .i {
+        width: 16px;
+        height: 16px;
+      }
+      .target {
+        border: 2px solid var(--line);
+        background:
+          var(--rule) 50% 50% / 1px 100% no-repeat,
+          var(--rule) 50% 50% / 100% 1px no-repeat;
+      }
+      .mark {
+        position: absolute;
+        right: var(--sm);
+        bottom: var(--sm);
+        display: flex;
+        align-items: center;
+        gap: 0;
+      }
+      .mark .ring {
+        position: static;
+        border-color: var(--amber);
+        background: var(--amber);
+        color: var(--primary);
+      }
+      .mark .i {
+        stroke-width: 3.5;
+      }
+
+      /* The corridor in front of the plan rooms carries their heading on a dimension line */
+      .strip {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: var(--md);
+        padding: 0 var(--md);
+        background: var(--primary);
+      }
+      .strip::before {
+        content: "";
+        order: 1;
+        flex: 1;
+        height: 12px;
+        background:
+          var(--tick) left 0 / 12px no-repeat,
+          var(--tick) right 0 / 12px no-repeat,
+          var(--hair) 6px 6px / calc(100% - 12px) 1px no-repeat;
+      }
+      .strip span {
+        order: 2;
+        color: var(--soft);
+      }
+
+      /* Right column: the request box, then the layers */
+      .drawer {
+        grid-area: drawer;
+      }
+      .search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--sm);
+        height: 60px;
+        padding: 0 60px 0 var(--md);
+        border: 1.5px dashed var(--line);
+        background: var(--primary);
+        color: var(--soft);
+      }
+      .search input {
+        position: absolute;
+        inset: 11px 58px 11px var(--md);
+        width: auto;
+        padding: 0 42px 0 26px;
+        border-bottom: 1px solid var(--line);
+        color: var(--line);
+        font: var(--room);
+        letter-spacing: 0;
+        appearance: none;
+      }
+      .search input::-webkit-search-cancel-button {
+        display: none;
+      }
+      .search input:not(:placeholder-shown) ~ .hint {
+        visibility: hidden;
+      }
+      .hint {
+        font: var(--room);
+        letter-spacing: 0;
+      }
+      kbd,
+      .num {
+        padding: 2px var(--sm);
+        border: 1px solid var(--soft);
+        border-radius: var(--tag);
+        color: var(--line);
+        font: var(--field);
+        letter-spacing: 0.08em;
+      }
+      kbd {
+        margin-left: auto;
+      }
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        background: var(--line);
+        color: var(--primary);
+        transition: background-color 150ms ease-out;
+      }
+      .icon-btn:hover {
+        background: var(--soft);
+      }
+      .bell {
+        position: absolute;
+        z-index: 1;
+        top: calc(var(--lg) + var(--md));
+        right: calc(var(--lg) + var(--md));
+      }
+      .menu {
+        display: none;
+      }
+      .drawer h2 {
+        margin: var(--lg) 0 var(--sm);
+        color: var(--soft);
+        font: var(--field);
+        letter-spacing: var(--field-track);
+      }
+      .layers {
+        border: var(--partition) solid var(--line);
+        border-left: 0;
+        background: var(--primary);
+      }
+      .layers a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--md);
+        height: calc(var(--door) + var(--md));
+        padding-right: var(--md);
+      }
+      .layers li + li a::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: 1px;
+        background: var(--soft);
+      }
+      .layers .num {
+        margin-left: auto;
+      }
+      .layers a:focus-visible {
+        z-index: 1;
+      }
+      /* one wall with six doors: shut, except for the page you are on and the one under the pointer */
+      .door {
+        flex: none;
+        width: 44px;
+        height: 52px;
+        fill: none;
+        stroke: var(--line);
+      }
+      .door .jamb {
+        stroke-width: 4;
+      }
+      .door .leaf {
+        stroke-width: 2;
+        transform-origin: 2px 46px;
+        transition: transform 200ms ease-out;
+      }
+      .door .arc {
+        stroke: var(--soft);
+        stroke-width: 1.5;
+        stroke-dasharray: 3 4;
+      }
+      .layers a:hover .leaf,
+      .layers a[aria-current] .leaf {
+        transform: rotate(90deg);
+      }
+      .layers a:hover .arc,
+      .layers a[aria-current] .arc {
+        stroke: var(--line);
+        stroke-dasharray: none;
+      }
+      .layers a[aria-current] {
+        background: var(--line);
+        color: var(--primary);
+      }
+      .layers a[aria-current] .leaf,
+      .layers a[aria-current] .arc,
+      .layers a[aria-current] .gap {
+        stroke: var(--primary);
+      }
+      .door .gap {
+        stroke: none;
+        stroke-width: 4;
+      }
+
+      /* Title block, at the end of the sheet */
+      .brand {
+        grid-area: brand;
+        display: flex;
+        align-items: center;
+        gap: var(--md);
+        padding: var(--sm) var(--md);
+        border: var(--partition) solid var(--line);
+        border-bottom: 0;
+        background: var(--primary);
+      }
+      .logo {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: var(--line);
+        stroke-width: 1.25;
+        stroke-linejoin: round;
+      }
+      .name {
+        min-width: 0;
+      }
+      .titles {
+        grid-area: titles;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: var(--partition) solid var(--line);
+        border-top-width: 1px;
+        background: var(--primary);
+      }
+      h1 {
+        grid-column: 1 / -1;
+        padding: var(--md);
+        font: var(--project);
+        letter-spacing: 0;
+      }
+      .where,
+      .who {
+        order: 1;
+        display: flex;
+        align-items: center;
+        gap: var(--sm);
+        min-height: var(--corridor);
+        padding: 0 var(--md);
+        border-top: 1px solid var(--line);
+      }
+      .who {
+        border-left: 1px solid var(--line);
+      }
+
+      /* One entrance: the wing is drawn from left to right */
+      @media (prefers-reduced-motion: no-preference) {
+        .days {
+          animation: draw 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+        @keyframes draw {
+          from {
+            clip-path: inset(0 100% 0 0);
+          }
+          to {
+            clip-path: inset(0);
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+
+      /* Small laptops: the heading no longer fits beside the best day, so it stands above the wing */
+      @media (max-width: 1159px) {
+        :root {
+          --lift: 0px;
+        }
+        .heading {
+          position: static;
+          width: auto;
+          max-width: 440px;
+          margin-bottom: var(--md);
+        }
+        .rooms {
+          grid-template-rows: minmax(216px, auto) minmax(282px, auto);
+        }
+      }
+
+      /* The narrowest windows that still have the right column: smaller figures in the two small rooms */
+      @media (min-width: 901px) and (max-width: 1060px) {
+        .rooms > .room .figure {
+          font-size: 34px;
+        }
+        .note {
+          right: 2px;
+          left: 2px;
+        }
+        .note .mark-text {
+          padding: 0;
+        }
+      }
+
+      /* Tablets and phones: the title block comes first, navigation folds into the menu */
+      @media (max-width: 900px) {
+        :root {
+          --h: 300px;
+        }
+        body {
+          padding: var(--sm);
+        }
+        .sheet {
+          display: flex;
+          flex-direction: column;
+          min-height: calc(100vh - 2 * var(--sm));
+          padding: var(--md);
+          background-position:
+            var(--md) var(--md),
+            var(--md) var(--md),
+            0 0;
+          box-shadow:
+            inset 0 0 0 4px var(--primary),
+            inset 0 0 0 5px var(--line);
+        }
+        .brand {
+          position: sticky;
+          top: 0;
+          z-index: 3;
+          padding: 6px 6px 6px var(--md);
+        }
+        .brand .name {
+          flex: 1;
+        }
+        .bell {
+          position: static;
+        }
+        .icon-btn {
+          width: 44px;
+          height: 44px;
+        }
+        .menu {
+          display: grid;
+        }
+        .menu[aria-expanded="false"] .close,
+        .menu[aria-expanded="true"] .open {
+          display: none;
+        }
+        .drawer {
+          display: none;
+          padding: var(--md);
+          border: var(--partition) solid var(--line);
+          border-top-width: 1px;
+          border-bottom: 0;
+          background: var(--primary);
+        }
+        .drawer.shown {
+          display: block;
+        }
+        .search {
+          padding-right: var(--md);
+        }
+        .search input {
+          right: var(--md);
+        }
+        kbd {
+          display: none;
+        }
+        .plan {
+          margin-top: var(--lg);
+          scroll-margin-top: 72px;
+        }
+      }
+      @media (max-width: 700px) {
+        :root {
+          --h: 240px;
+          --corridor: 40px;
+        }
+        .rooms {
+          grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+          grid-template-rows: auto;
+        }
+        .rooms > .room {
+          grid-column: span 1;
+        }
+        .rooms > .room .figure {
+          padding: 0;
+          font-size: 34px;
+        }
+        .rooms > .room .text {
+          margin-bottom: 42px;
+          padding: var(--sm) 0 0;
+        }
+        .rooms > .room h2 {
+          padding: 0;
+        }
+        .rooms .change > span {
+          padding: 0;
+          background: none;
+        }
+        .rooms .change b {
+          padding: 0 var(--sm);
+          background: var(--face);
+        }
+        .rooms .change i {
+          display: block;
+          width: fit-content;
+          margin: 0 auto;
+          padding: 0 4px;
+          background: var(--face);
+          letter-spacing: 0.12em;
+          white-space: nowrap;
+        }
+        .plans ul {
+          grid-template-columns: 1fr 1fr;
+          grid-auto-rows: 140px;
+        }
+        .plans .room,
+        .plans .room:nth-child(n) {
+          grid-column: span 1;
+        }
+        .plans .room:last-child {
+          grid-column: span 2;
+        }
+        .plans .room:nth-child(n + 3) {
+          --gap: var(--partition);
+        }
+        .plans .room:last-child {
+          --gap: var(--wall);
+        }
+        .plans .name {
+          padding-bottom: var(--grid);
+        }
+        .plans .room::after {
+          --way: 90deg;
+          top: 32%;
+          width: var(--wall);
+          height: 36%;
+        }
+        .plans .room:nth-child(odd)::after {
+          right: auto;
+          left: calc(-1 * var(--wall));
+        }
+        .plans .room:nth-child(even)::after {
+          right: calc(-1 * var(--wall));
+          left: auto;
+        }
+        .rooms .less {
+          --at: 1 !important;
+        }
+        .bay::before {
+          left: 6px;
+          width: var(--grid);
+          height: var(--grid);
+        }
+        .bay {
+          --door: var(--grid);
+          --md: 6px;
+        }
+        .day,
+        .note .mark-text {
+          font: var(--field);
+          letter-spacing: 0.08em;
+        }
+        .day {
+          line-height: 22px;
+        }
+        .day > span {
+          padding: 0 4px;
+        }
+        .note {
+          right: 4px;
+          left: 4px;
+        }
+        .note .mark-text {
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+      <symbol id="i-building" viewBox="0 0 24 24"><path d="M12 10h.01" /><path d="M12 14h.01" /><path d="M12 6h.01" /><path d="M16 10h.01" /><path d="M16 14h.01" /><path d="M16 6h.01" /><path d="M8 10h.01" /><path d="M8 14h.01" /><path d="M8 6h.01" /><path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" /><rect x="4" y="2" width="16" height="20" rx="2" /></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol>
+      <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" /></symbol>
+      <symbol id="i-gift" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" /><rect x="3" y="7" width="18" height="4" rx="1" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="i-menu-open" viewBox="0 0 24 24"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></symbol>
+      <symbol id="i-menu-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    </svg>
+
+    <div class="sheet">
+      <aside class="side">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4l2-3 2 3 2-3 2 3 2-3 2 3v13H3zM5.5 8h7M5.5 12h4" /></svg>
+          <span class="name">EmberAI</span>
+          <button class="icon-btn bell" type="button" aria-label="Notifications"><svg class="i" aria-hidden="true"><use href="#i-bell" /></svg></button>
+          <button class="icon-btn menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">
+            <svg class="i open" aria-hidden="true"><use href="#i-menu-open" /></svg>
+            <svg class="i close" aria-hidden="true"><use href="#i-menu-close" /></svg>
+          </button>
+        </div>
+
+        <div class="drawer" id="drawer">
+          <label class="search">
+            <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
+            <input id="find" type="search" placeholder=" " autocomplete="off" aria-keyshortcuts="Meta+K Control+K" />
+            <span class="hint">Search</span>
+            <kbd aria-hidden="true">⌘K</kbd>
+          </label>
+
+          <nav aria-labelledby="nav-head">
+            <h2 id="nav-head">Navigation</h2>
+            <ul class="layers">
+              <li><a href="#overview" aria-current="page"><svg class="door" viewBox="0 0 44 52" aria-hidden="true"><path class="jamb" d="M2 0v6M2 46v6" /><path class="gap" d="M2 6v40" /><path class="arc" d="M42 46A40 40 0 0 0 2 6" /><path class="leaf" d="M2 46V6" /></svg>Overview</a></li>
+              <li><a href="#inbox"><svg class="door" viewBox="0 0 44 52" aria-hidden="true"><path class="jamb" d="M2 0v6M2 46v6" /><path class="arc" d="M42 46A40 40 0 0 0 2 6" /><path class="leaf" d="M2 46V6" /></svg>Inbox<span class="num">12</span></a></li>
+              <li><a href="#projects"><svg class="door" viewBox="0 0 44 52" aria-hidden="true"><path class="jamb" d="M2 0v6M2 46v6" /><path class="arc" d="M42 46A40 40 0 0 0 2 6" /><path class="leaf" d="M2 46V6" /></svg>Projects</a></li>
+              <li><a href="#customers"><svg class="door" viewBox="0 0 44 52" aria-hidden="true"><path class="jamb" d="M2 0v6M2 46v6" /><path class="arc" d="M42 46A40 40 0 0 0 2 6" /><path class="leaf" d="M2 46V6" /></svg>Customers</a></li>
+              <li><a href="#invoices"><svg class="door" viewBox="0 0 44 52" aria-hidden="true"><path class="jamb" d="M2 0v6M2 46v6" /><path class="arc" d="M42 46A40 40 0 0 0 2 6" /><path class="leaf" d="M2 46V6" /></svg>Invoices</a></li>
+              <li><a href="#reports"><svg class="door" viewBox="0 0 44 52" aria-hidden="true"><path class="jamb" d="M2 0v6M2 46v6" /><path class="arc" d="M42 46A40 40 0 0 0 2 6" /><path class="leaf" d="M2 46V6" /></svg>Reports</a></li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="titles">
+          <span class="where">Overview</span>
+          <span class="who"><svg class="i" aria-hidden="true"><use href="#i-user" /></svg>Damir</span>
+          <h1>This month</h1>
+        </div>
+
+        <div class="plan" id="overview">
+          <section class="revenue">
+            <div class="heading">
+              <h2>Revenue</h2>
+              <p class="figure">$124,860.40</p>
+              <!-- last month is 100 of 104.2 parts of this line -->
+              <p class="change dim" style="--at: 0.9597"><span><b>+4.2%</b> <i>vs last month</i></span></p>
+            </div>
+
+            <div role="img" aria-label="Revenue by day, Monday to Sunday. Thursday is the highest day, Saturday the lowest.">
+              <ol class="days">
+                <li style="--v: 120; --p: 0; --n: 172"><span class="bay"></span><span class="day dim"><span>Mon</span></span></li>
+                <li style="--v: 172; --p: 120; --n: 133"><span class="bay"></span><span class="day dim"><span>Tue</span></span></li>
+                <li style="--v: 133; --p: 172; --n: 225"><span class="bay"></span><span class="day dim"><span>Wed</span></span></li>
+                <li style="--v: 225; --p: 133; --n: 161" class="top"><span class="bay built"><span class="note"><span class="mark-text">Best day</span></span></span><span class="day dim"><span>Thu</span></span></li>
+                <li style="--v: 161; --p: 225; --n: 97"><span class="bay"></span><span class="day dim"><span>Fri</span></span></li>
+                <li style="--v: 97; --p: 161; --n: 143"><span class="bay"></span><span class="day dim"><span>Sat</span></span></li>
+                <li style="--v: 143; --p: 97; --n: 0"><span class="bay"></span><span class="day dim"><span>Sun</span></span></li>
+              </ol>
+            </div>
+          </section>
+
+          <div class="rooms">
+            <section class="room wide west built">
+              <div class="text">
+                <h2>Paid this month</h2>
+                <p class="figure">$48,210.00</p>
+              </div>
+              <!-- last month is 100 of 112 parts of this line -->
+              <p class="change dim" style="--at: 0.8929"><span><b>+12%</b> <i>vs last month</i></span></p>
+              <span class="mark" aria-hidden="true"><span class="mark-text">Paid</span><span class="ring"><svg class="i"><use href="#i-check" /></svg></span></span>
+            </section>
+            <section class="room wide east">
+              <div class="text">
+                <h2>Overdue</h2>
+                <p class="figure">7</p>
+              </div>
+              <!-- last month is the whole line, ten parts; three of them are gone -->
+              <p class="change dim less" style="--at: 0.7"><span><b>3 fewer</b> <i>vs last month</i></span></p>
+              <span class="ring target" aria-hidden="true"></span>
+            </section>
+
+            <section class="plans" aria-labelledby="plans-head">
+              <div class="strip"><h2 id="plans-head">Plans</h2><span>Customers</span></div>
+              <ul>
+                <li class="room west"><span class="name">Enterprise</span><span class="dim"><span>18</span></span><span class="ring" aria-hidden="true"><svg class="i"><use href="#i-building" /></svg></span></li>
+                <li class="room inner"><span class="name">Business</span><span class="dim"><span>64</span></span><span class="ring" aria-hidden="true"><svg class="i"><use href="#i-briefcase" /></svg></span></li>
+                <li class="room east"><span class="name">Pro</span><span class="dim"><span>210</span></span><span class="ring" aria-hidden="true"><svg class="i"><use href="#i-zap" /></svg></span></li>
+                <li class="room wide west last"><span class="name">Starter</span><span class="dim"><span>480</span></span><span class="ring" aria-hidden="true"><svg class="i"><use href="#i-sprout" /></svg></span></li>
+                <li class="room wide east last"><span class="name">Free</span><span class="dim"><span>1.2k</span></span><span class="ring" aria-hidden="true"><svg class="i"><use href="#i-gift" /></svg></span></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const menu = document.querySelector(".menu");
+      const drawer = document.getElementById("drawer");
+      const find = document.getElementById("find");
+
+      function showMenu(open) {
+        menu.setAttribute("aria-expanded", String(open));
+        menu.setAttribute("aria-label", open ? "Close menu" : "Menu");
+        drawer.classList.toggle("shown", open);
+      }
+
+      menu.addEventListener("click", () => showMenu(menu.getAttribute("aria-expanded") !== "true"));
+      drawer.addEventListener("click", (event) => {
+        if (event.target.closest("a")) showMenu(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          showMenu(true);
+          find.focus();
+        } else if (event.key === "Escape") {
+          find.value = "";
+          find.blur();
+          showMenu(false);
+        }
+      });
+    </script>
+  </body>
+</html>

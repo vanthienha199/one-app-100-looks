@@ -1,0 +1,1001 @@
+<!doctype html>
+<!--
+  EmberAI dashboard in the Woodblock Print look of the 100-looks skill.
+  The look file is DESIGN.md next to this page. Tokens below carry its names and values.
+
+  Adapted from examples/dashboard.html in https://github.com/heydamir/unslop
+  by Damir Sokolovsky (@heydamir), licensed CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/
+  Changed in two steps: first cleaned with the unslop skill, then restyled here
+  (colors, type, layout, drawings, motion). Words, numbers, links and buttons are the same.
+
+  What became what
+    Picture    the revenue chart. Each day is a stack of wave scales, the crest of its top scale is its
+               revenue. One scale, zero at the line above the day names. The sun rises behind the best day
+    Cartouches the page title, and the product name as the red one beside it
+    Blocks     the navigation. The pressed one is inked
+    Planks     the two figures and the five plans. Paid carries the seal, Overdue one empty square
+               for each of its 7
+    Edition    the page name and the account name, in pencil under the print
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmberAI Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+
+        /* Tokens of DESIGN.md */
+        --primary: #b83a22;
+        --on-primary: #efe6d0;
+        --paper: #efe6d0;
+        --indigo: #1f3661;
+        --muted: #3f4f74;
+        --desk: #2c2620;
+
+        --mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+        --display: 800 44px/1 var(--mincho);
+        --body: 800 20px/1.2 var(--mincho);
+        --small: 600 13px/1.35 var(--mincho);
+
+        --carved: 4px;
+        --sm: 7px;
+        --md: 16px;
+        --lg: 32px;
+        --picture: 420px;
+        --row: 76px;
+        --seal: 34px;
+        --block: 46px;
+        --strip: 34px;
+        --line: 3px solid var(--indigo);
+        --inset: calc(var(--md) + var(--sm)); /* inside the picture and around the sheet */
+        --title: 252px;
+
+        /* Corners as a knife cuts them: each about one carved corner, none of them alike */
+        --cut-1: polygon(0 var(--carved), 3px 0, calc(100% - var(--carved)) 1px, 100% var(--carved), calc(100% - 1px) calc(100% - 3px), calc(100% - var(--carved)) 100%, var(--carved) calc(100% - 1px), 1px calc(100% - var(--carved)));
+        --cut-2: polygon(1px 3px, var(--carved) 1px, calc(100% - 3px) 0, calc(100% - 1px) var(--carved), 100% calc(100% - var(--carved)), calc(100% - 3px) calc(100% - 1px), 3px 100%, 0 calc(100% - 3px));
+        --cut-3: polygon(0 3px, var(--carved) 0, calc(100% - var(--carved)) 0, 100% 3px, calc(100% - 2px) calc(100% - var(--carved)), calc(100% - var(--carved)) calc(100% - 1px), var(--carved) 100%, 2px calc(100% - var(--carved)));
+
+        /* Wood grain: noise stretched sideways, as paper lines in the ink and as ink lines on the paper */
+        --grain-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='420'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0019 .019' numOctaves='2' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 .937 0 0 0 0 .902 0 0 0 0 .816 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='1.4 .5'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .55' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .937 0 0 0 0 .902 0 0 0 0 .816 0 3.2 0 0 -1.5'/%3E%3C/filter%3E%3Crect width='900' height='420' filter='url(%23g)' opacity='.62'/%3E%3Crect width='900' height='420' filter='url(%23f)' opacity='.38'/%3E%3C/svg%3E");
+        --grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='420'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0019 .019' numOctaves='2' seed='31'/%3E%3CfeColorMatrix values='0 0 0 0 .1216 0 0 0 0 .2118 0 0 0 0 .3804 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='1.4 .5'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .55' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .1216 0 0 0 0 .2118 0 0 0 0 .3804 0 3.2 0 0 -1.5'/%3E%3C/filter%3E%3Crect width='900' height='420' filter='url(%23g)' opacity='.62'/%3E%3Crect width='900' height='420' filter='url(%23f)' opacity='.38'/%3E%3C/svg%3E");
+
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: var(--inset);
+        background: var(--desk);
+        color: var(--indigo);
+        font: var(--body);
+        -webkit-font-smoothing: antialiased;
+        -webkit-text-size-adjust: 100%;
+      }
+      h1,
+      h2,
+      p,
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        font: inherit;
+        list-style: none;
+      }
+      b {
+        font-weight: inherit;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      input {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+      }
+
+      .head,
+      .edition,
+      .days,
+      .change {
+        font: var(--small);
+        letter-spacing: 0.18em;
+      }
+      .figure {
+        font: var(--display);
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .change {
+        white-space: nowrap;
+      }
+      .change b {
+        font: var(--body);
+        letter-spacing: 0;
+      }
+
+      /* The sheet: hand made paper with an uneven edge, on the dark desk */
+      .sheet {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template:
+          "picture nav" auto
+          "picture search" auto
+          "picture figures" 1fr
+          "picture plans" auto
+          "edition edition" auto
+          / var(--picture) minmax(0, 1fr);
+        column-gap: var(--lg);
+        max-width: 1392px;
+        margin: 0 auto;
+        padding: var(--lg);
+        background-color: var(--paper);
+      }
+      .sheet::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -4px;
+        background: var(--paper);
+        filter: url(#deckle);
+      }
+      .sheet::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: var(--grain-ink) 0 0 / 1440px 1008px;
+        opacity: 0.09;
+      }
+      main,
+      .brand,
+      .drawer,
+      .revenue {
+        display: contents;
+      }
+
+      /* Cartouches: the product name in red, the title beside it */
+      .name {
+        grid-area: picture;
+        z-index: 2;
+        justify-self: start;
+        align-self: start;
+        width: var(--seal);
+        margin: var(--inset) 0 0 var(--inset);
+        padding: var(--md) 0 var(--sm);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font: var(--body);
+        line-height: var(--seal);
+        letter-spacing: 0.04em;
+        text-orientation: upright;
+        writing-mode: vertical-lr;
+        clip-path: var(--cut-2);
+      }
+      h1 {
+        position: absolute;
+        z-index: 2;
+        top: var(--inset);
+        left: calc(var(--inset) + var(--seal) + var(--sm));
+        height: var(--title);
+        padding: var(--sm) var(--sm) 0;
+        border: var(--line);
+        background-color: var(--paper);
+        font: var(--display);
+        letter-spacing: 0.04em;
+        text-orientation: upright;
+        text-transform: uppercase;
+        white-space: pre-line;
+        writing-mode: vertical-lr;
+        clip-path: var(--cut-1);
+      }
+
+      /* The picture: the revenue chart as a sea */
+      .picture {
+        grid-area: picture;
+        position: relative;
+        min-height: 838px;
+        background-color: var(--paper);
+        clip-path: var(--cut-1);
+      }
+      .picture::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        border: var(--line);
+        pointer-events: none;
+      }
+      .inscription {
+        position: absolute;
+        z-index: 2;
+        top: calc(var(--inset) + var(--title) + var(--md));
+        left: var(--inset);
+      }
+      .inscription .figure {
+        margin: var(--sm) 0;
+      }
+      .chart {
+        position: absolute;
+        inset: 0;
+        container-type: inline-size;
+      }
+      .chart::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 168px;
+        background:
+          var(--grain-paper) 0 0 / 900px 420px,
+          linear-gradient(var(--indigo), rgb(31 54 97 / 0.82) 28%, rgb(31 54 97 / 0));
+        -webkit-mask: linear-gradient(#000 60%, transparent);
+        mask: linear-gradient(#000 60%, transparent);
+      }
+      .scene {
+        position: absolute;
+        inset: 0 0 auto;
+        width: 100%;
+        height: calc(100% - var(--strip));
+      }
+      .note {
+        position: absolute;
+        bottom: calc(var(--strip) + 302.5 / 420 * 100cqw);
+        left: 50%;
+        background-color: var(--primary);
+        color: var(--on-primary);
+        white-space: nowrap;
+        transform: translateX(-50%);
+      }
+      .days {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        align-items: center;
+        height: var(--strip);
+        border-top: var(--line);
+        background-color: var(--paper);
+        text-align: center;
+        text-indent: 0.18em;
+      }
+      .days .best {
+        font-weight: 800;
+      }
+
+      /* Navigation: uneven outlined blocks */
+      .head {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: var(--sm);
+        color: var(--muted);
+      }
+      nav {
+        grid-area: nav;
+        padding-right: calc(var(--block) + var(--sm));
+      }
+      .blocks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sm);
+      }
+      .blocks li {
+        flex: 1 1 auto;
+      }
+      .blocks a,
+      .icon-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sm);
+        height: var(--block);
+        border: var(--line);
+        background-color: var(--paper);
+        transition:
+          background-color 150ms var(--ease),
+          color 150ms var(--ease);
+      }
+      .blocks a {
+        padding: 0 var(--sm) 2px;
+      }
+      .blocks li:nth-child(3n + 1) a {
+        clip-path: var(--cut-2);
+      }
+      .blocks li:nth-child(3n + 2) a {
+        clip-path: var(--cut-1);
+      }
+      .blocks li:nth-child(3n) a {
+        clip-path: var(--cut-3);
+      }
+      .blocks a[aria-current],
+      .blocks a:hover,
+      .icon-btn:hover {
+        background-color: var(--indigo);
+        color: var(--on-primary);
+      }
+      .blocks a:focus-visible,
+      .icon-btn:focus-visible {
+        clip-path: none;
+      }
+      .icon-btn {
+        flex: none;
+        width: var(--block);
+        clip-path: var(--cut-3);
+      }
+      .icon-btn svg {
+        width: 26px;
+        height: 26px;
+        fill: currentColor;
+      }
+      .brand .icon-btn {
+        grid-area: nav;
+        justify-self: end;
+        align-self: end;
+      }
+      .brand .menu {
+        display: none;
+      }
+
+      /* Search: the entry, with the red block at its end */
+      .search {
+        grid-area: search;
+        display: flex;
+        gap: var(--sm);
+        position: relative;
+        height: var(--block);
+        margin-top: var(--lg);
+      }
+      .search input {
+        flex: 1;
+        min-width: 0;
+        padding: 0 var(--md) 2px;
+        border: var(--line);
+        background-color: var(--paper);
+        appearance: none;
+        clip-path: var(--cut-1);
+      }
+      .search input:focus-visible {
+        outline-offset: 2px;
+        clip-path: none;
+      }
+      .search input::-webkit-search-cancel-button {
+        display: none;
+      }
+      .search .hint {
+        position: absolute;
+        inset: 0 auto 2px calc(var(--md) + 3px);
+        display: flex;
+        align-items: center;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .search input:not(:placeholder-shown) ~ .hint {
+        visibility: hidden;
+      }
+      kbd {
+        display: grid;
+        place-items: center;
+        min-width: 84px;
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font: var(--body);
+        clip-path: var(--cut-2);
+      }
+
+      /* Planks: inked and pale in turn. Grain is light where the words are */
+      .plank {
+        position: relative;
+        background-color: var(--indigo);
+        color: var(--on-primary);
+        clip-path: var(--cut-1);
+      }
+      .plank.pale {
+        border: var(--line);
+        background-color: var(--paper);
+        color: var(--indigo);
+        clip-path: var(--cut-3);
+      }
+      .plank::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--grain-paper) var(--at, 0 0) / 900px 420px;
+        opacity: 0.4;
+      }
+      .plank.pale::before {
+        background-image: var(--grain-ink);
+        opacity: 0.3;
+      }
+      .plank > * {
+        position: relative;
+      }
+
+      .figures {
+        grid-area: figures;
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: var(--sm);
+        margin-top: var(--lg);
+      }
+      .figures .plank {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--sm);
+        padding: var(--md) var(--inset);
+      }
+      .seal {
+        position: absolute;
+        top: 50%;
+        right: var(--lg);
+        width: calc(2 * var(--block));
+        height: calc(2 * var(--block));
+        padding: calc(var(--sm) - 1px) calc(var(--sm) + 2px) 0; /* both rows clear of the inner frame */
+        background: var(--primary);
+        color: var(--on-primary);
+        font: var(--display);
+        line-height: 38px;
+        letter-spacing: 0;
+        text-align: center;
+        text-transform: uppercase;
+        word-break: break-all;
+        filter: url(#worn);
+        transform: translateY(-50%) rotate(-4deg);
+      }
+      .seal::after {
+        content: "";
+        position: absolute;
+        inset: var(--carved);
+        border: 2px solid var(--on-primary);
+      }
+      .squares {
+        display: flex;
+        gap: var(--sm);
+      }
+      .squares i {
+        flex: 0 1 var(--seal);
+        aspect-ratio: 1;
+        border: var(--line);
+        background-color: var(--paper);
+        clip-path: var(--cut-1);
+      }
+      .squares i:nth-child(2n) {
+        clip-path: var(--cut-2);
+      }
+      .squares i:nth-child(3n) {
+        clip-path: var(--cut-3);
+      }
+
+      .plans {
+        grid-area: plans;
+        margin-top: var(--lg);
+      }
+      .plans .head {
+        padding: 0 var(--lg) 0 var(--md);
+      }
+      .rows {
+        display: grid;
+        gap: var(--sm);
+      }
+      .rows .plank {
+        --short: 0px;
+        display: flex;
+        align-items: center;
+        gap: var(--md);
+        height: var(--row);
+        margin-right: var(--short);
+        padding: 0 calc(var(--lg) - var(--short)) 2px var(--md);
+      }
+      .rows .plank.pale {
+        padding: 0 calc(var(--lg) - var(--short) - 3px) 2px calc(var(--md) - 3px);
+      }
+      .rows .plank:nth-child(2) {
+        --short: 9px;
+        --at: 0 -84px;
+      }
+      .rows .plank:nth-child(3) {
+        --short: 3px;
+        --at: 0 -168px;
+      }
+      .rows .plank:nth-child(4) {
+        --short: 14px;
+        --at: 0 -252px;
+      }
+      .rows .plank:nth-child(5) {
+        --short: 5px;
+        --at: 0 -336px;
+      }
+      .mark {
+        flex: none;
+        width: var(--seal);
+        height: var(--seal);
+        fill: currentColor;
+      }
+      .rows .num {
+        margin-left: auto;
+      }
+
+      /* Edition line: pencil under the print */
+      .edition {
+        grid-area: edition;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: var(--seal);
+        margin-top: var(--md);
+        color: var(--muted);
+      }
+      .who {
+        display: flex;
+        align-items: center;
+        gap: var(--sm);
+      }
+      .who svg {
+        width: var(--seal);
+        height: var(--seal);
+        padding: var(--sm);
+        background: var(--primary);
+        color: var(--on-primary);
+        fill: currentColor;
+        clip-path: var(--cut-1);
+      }
+
+      /* One entrance: the sun comes up out of the sea */
+      @media (prefers-reduced-motion: no-preference) {
+        .sun {
+          animation: rise 680ms var(--ease) backwards;
+        }
+        .note {
+          animation: show 160ms 440ms ease-out backwards;
+        }
+        @keyframes rise {
+          from {
+            transform: translateY(260px);
+          }
+        }
+        @keyframes show {
+          from {
+            opacity: 0;
+          }
+        }
+      }
+
+      /* Small laptops: blocks in even rows, the seal moves into the corner, then the two figures go under each other */
+      @media (max-width: 1339px) {
+        .blocks {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .figures {
+          grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr);
+        }
+        .figures .plank {
+          padding: var(--md);
+        }
+        .seal {
+          top: var(--sm);
+          right: var(--sm);
+          width: 54px;
+          height: 54px;
+          padding: var(--sm) calc(var(--sm) + 1px) 0;
+          font: var(--body);
+          line-height: 20px;
+          transform: rotate(-4deg);
+        }
+      }
+      @media (max-width: 1119px) {
+        .figures {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (min-width: 901px) and (max-width: 1023px), (max-width: 480px) {
+        .blocks {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* Tablets and phones: the navigation folds into the menu, as before. The picture is a band of 330px */
+      @media (max-width: 900px) {
+        html {
+          scroll-padding-top: 79px; /* the sticky bar and a gap */
+        }
+        body {
+          padding: 0;
+          background: var(--paper);
+        }
+        .sheet,
+        main {
+          display: block;
+        }
+        .sheet {
+          padding: 0 var(--md) var(--lg);
+        }
+        .sheet::before {
+          display: none;
+        }
+        .brand {
+          position: sticky;
+          top: 0;
+          z-index: 4;
+          display: flex;
+          align-items: center;
+          gap: var(--sm);
+          margin: 0 calc(-1 * var(--md)) var(--md);
+          padding: var(--sm) var(--md);
+          border-bottom: var(--line);
+          background-color: var(--paper);
+        }
+        .name {
+          width: auto;
+          margin: 0 auto 0 0;
+          padding: 0 var(--md);
+          writing-mode: horizontal-tb;
+        }
+        .brand .menu {
+          display: flex;
+        }
+        .menu[aria-expanded="false"] .close,
+        .menu[aria-expanded="true"] .open {
+          display: none;
+        }
+        .drawer {
+          display: none;
+          margin-bottom: var(--lg);
+        }
+        .drawer.shown {
+          display: block;
+        }
+        nav {
+          padding: 0;
+        }
+        .search {
+          margin-top: var(--md);
+        }
+        kbd {
+          display: none;
+        }
+        .picture {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr) 326px;
+          height: 330px;
+          min-height: 0;
+        }
+        h1 {
+          position: static;
+          height: 100%;
+          padding: var(--md) var(--sm) 0;
+          border: 0;
+          border-right: var(--line);
+          clip-path: none;
+        }
+        .inscription {
+          position: static;
+          align-self: center;
+          padding-left: var(--md);
+        }
+        .figure {
+          letter-spacing: 0;
+        }
+        .chart {
+          position: relative;
+          inset: auto;
+          border-left: var(--line);
+        }
+        .chart::before {
+          height: 90px;
+        }
+        .figures,
+        .plans {
+          margin-top: var(--lg);
+        }
+        .figures {
+          grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        }
+      }
+      @media (min-width: 768px) and (max-width: 900px) {
+        .note {
+          font: var(--small); /* fits inside the smaller sun */
+          letter-spacing: 0.04em;
+        }
+      }
+      @media (max-width: 767px) {
+        :root {
+          --strip: 25px;
+        }
+        .picture {
+          grid-template: auto auto / auto minmax(0, 1fr);
+          height: auto;
+        }
+        .chart {
+          grid-area: 1 / 2;
+          width: 100%;
+          min-height: 330px;
+          aspect-ratio: 420 / 400;
+          border-left: 0;
+        }
+        .inscription {
+          grid-area: 2 / 1 / 3 / 3;
+          padding: var(--md);
+          border-top: var(--line);
+        }
+        .figures {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .figures .plank {
+          padding: var(--inset) var(--md);
+        }
+      }
+      @media (max-width: 560px) {
+        .days {
+          padding-right: 3px; /* the frame */
+          letter-spacing: 0.02em;
+          text-indent: 0;
+        }
+
+        /* The sun is small here: its label stands above it in a cartouche */
+        .chart {
+          aspect-ratio: 420 / 440;
+        }
+        .note {
+          bottom: calc(var(--strip) + (292.5 + 64 + 6) / 420 * 100cqw);
+          padding: 0 var(--sm) 1px;
+          border: var(--line);
+          background-color: var(--paper);
+          color: var(--indigo);
+          font: var(--small);
+          letter-spacing: 0.04em;
+          clip-path: var(--cut-1);
+        }
+      }
+      @media (max-width: 374px) {
+        .paid .figure {
+          margin-top: var(--sm); /* clear of the seal */
+        }
+      }
+      @media (max-width: 359px) {
+        .sheet {
+          padding: 0 var(--sm) var(--lg);
+        }
+        .brand {
+          margin: 0 calc(-1 * var(--sm)) var(--md);
+          padding: var(--sm);
+        }
+        h1 {
+          padding: var(--md) var(--carved) 0;
+        }
+        .days {
+          letter-spacing: -0.01em;
+        }
+        .inscription {
+          padding-right: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <!-- One wave: concentric arcs, crest at 0 0 -->
+        <g id="scale">
+          <circle cy="30" r="30" fill="#1f3661" />
+          <circle cy="30" r="27.400" fill="#efe6d0" />
+          <circle cy="30" r="23.200" fill="#1f3661" />
+          <circle cy="30" r="19.800" fill="#efe6d0" />
+          <circle cy="30" r="15.600" fill="#1f3661" />
+          <circle cy="30" r="11.600" fill="#efe6d0" />
+          <circle cy="30" r="7" fill="#1f3661" />
+        </g>
+        <!-- Edges as a knife leaves them -->
+        <filter id="cut" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.500" xChannelSelector="R" yChannelSelector="G" />
+          <feGaussianBlur stdDeviation=".35" />
+        </filter>
+        <filter id="worn" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.090" numOctaves="2" seed="8" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" />
+          <feGaussianBlur stdDeviation=".35" />
+        </filter>
+        <filter id="deckle" x="-1%" y="-1%" width="102%" height="102%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.030" numOctaves="3" seed="2" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+          <feGaussianBlur stdDeviation=".35" />
+        </filter>
+        <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".0018 .018" numOctaves="2" seed="11" />
+          <feColorMatrix values="0 0 0 0 .1216  0 0 0 0 .2118  0 0 0 0 .3804  1 0 0 0 0" />
+          <feComponentTransfer><feFuncA type="table" tableValues="0 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 0" /></feComponentTransfer>
+          <feGaussianBlur stdDeviation="1.4 .5" />
+        </filter>
+        <filter id="grain-sun" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".0040 .040" numOctaves="2" seed="14" />
+          <feColorMatrix values="0 0 0 0 .937  0 0 0 0 .902  0 0 0 0 .816  1 0 0 0 0" />
+          <feComponentTransfer><feFuncA type="table" tableValues="0 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 0" /></feComponentTransfer>
+          <feGaussianBlur stdDeviation="1 .4" />
+        </filter>
+        <!-- No grain behind the small words in the sky and behind the words in the sun -->
+        <linearGradient id="quiet-sky" x1="0" y1="0" x2="0" y2="1"><stop offset=".475" stop-color="#fff" /><stop offset=".515" stop-color="#555" /><stop offset=".627" stop-color="#555" /><stop offset=".660" stop-color="#fff" /></linearGradient>
+        <linearGradient id="quiet-sun" x1="0" y1="0" x2="0" y2="1"><stop offset=".12" stop-color="#fff" /><stop offset=".22" stop-color="#000" /><stop offset=".44" stop-color="#000" /><stop offset=".56" stop-color="#fff" /></linearGradient>
+        <mask id="sky"><rect y="-1066" width="420" height="1066" fill="url(#quiet-sky)" /></mask>
+        <mask id="disc"><rect x="146" y="-357" width="128" height="129" fill="url(#quiet-sun)" /></mask>
+        <clipPath id="round"><circle cx="210" cy="-292.500" r="62.500" /></clipPath>
+        <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b83a22" stop-opacity="0" /><stop offset="1" stop-color="#b83a22" stop-opacity=".5" /></linearGradient>
+        <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3661" /><stop offset=".45" stop-color="#1f3661" stop-opacity=".82" /><stop offset="1" stop-color="#1f3661" stop-opacity=".12" /></linearGradient>
+      </defs>
+    </svg>
+
+    <div class="sheet">
+      <header class="brand">
+        <span class="name">EmberAI</span>
+        <button class="icon-btn" type="button" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.300 1.500h3.400v2.600c3.300.8 5.300 3.500 5.300 7V15l2.600 4.300H2.400L5 15v-3.900c0-3.500 2-6.200 5.300-7zM9 20.700h6c-.3 1.700-1.500 2.600-3 2.600s-2.700-.9-3-2.600z" /></svg>
+        </button>
+        <button class="icon-btn menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">
+          <svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 4.600 21.500 4v3.200L2.600 7.600zM2.700 10.600l18.700.300-.1 3-18.800-.1zM2.500 17l18.900-.400.200 3.100-19 .300z" /></svg>
+          <svg class="close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.600 3.500 12 9.800l6.300-6.400 2.300 2.200L14.300 12l6.400 6.300-2.300 2.300L12 14.300l-6.300 6.400-2.300-2.300L9.700 12 3.400 5.700z" /></svg>
+        </button>
+      </header>
+
+      <div class="drawer" id="drawer">
+        <nav aria-labelledby="nav-head">
+          <div class="head"><h2 id="nav-head">Navigation</h2></div>
+          <ul class="blocks">
+            <li><a href="#overview" aria-current="page">Overview</a></li>
+            <li><a href="#inbox">Inbox <span class="num">12</span></a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#customers">Customers</a></li>
+            <li><a href="#invoices">Invoices</a></li>
+            <li><a href="#reports">Reports</a></li>
+          </ul>
+        </nav>
+
+        <label class="search">
+          <input id="find" type="search" placeholder=" " autocomplete="off" aria-keyshortcuts="Meta+K Control+K" />
+          <span class="hint">Search</span>
+          <kbd aria-hidden="true">⌘K</kbd>
+        </label>
+      </div>
+
+      <main>
+        <div class="picture" id="overview">
+          <h1>This&#10;month</h1>
+
+          <section class="revenue" aria-labelledby="revenue-head">
+            <div class="inscription">
+              <h2 id="revenue-head">Revenue</h2>
+              <p class="figure">$124,860.40</p>
+              <p class="change"><b>+4.2%</b> vs last month</p>
+            </div>
+
+            <div class="chart" role="img" aria-label="Revenue by day, Monday to Sunday. Thursday is the highest day, Saturday the lowest.">
+              <!-- 420 wide. The lower edge is the base line, one unit of revenue is 1.3 high -->
+              <svg class="scene" viewBox="0 -1066 420 1066" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                <rect y="-386" width="420" height="300" fill="url(#dawn)" />
+                <g mask="url(#sky)"><rect y="-1066" width="420" height="1066" filter="url(#grain)" opacity=".22" /></g>
+                <g class="sun">
+                  <circle cx="210" cy="-292.500" r="64" fill="#b83a22" filter="url(#cut)" />
+                  <g clip-path="url(#round)"><g mask="url(#disc)"><rect x="146" y="-357" width="128" height="129" filter="url(#grain-sun)" opacity=".3" /></g></g>
+                </g>
+                <g filter="url(#cut)">
+                  <path d="M196 0C250-34 292-114 326-232L332-248 338-242 345-252 352-243 360-250 366-234C392-144 420-84 470 0Z" fill="url(#foot)" />
+                  <path d="M320-212 326-232 332-248 338-242 345-252 352-243 360-250 366-234 374-206 366-214 360-194 352-210 344-188 337-208 330-196 326-212Z" fill="#efe6d0" />
+                </g>
+                <g filter="url(#cut)">
+                <use href="#scale" x="210" y="-292.5" /><!-- Thu --><use href="#scale" x="210" y="-263.2" /><use href="#scale" x="210" y="-234" /><use href="#scale" x="90" y="-223.6" /><!-- Tue --><use href="#scale" x="270" y="-209.3" /><!-- Fri --><use href="#scale" x="210" y="-204.7" />
+                <use href="#scale" x="240" y="-192.2" /><use href="#scale" x="90" y="-191.7" /><use href="#scale" x="390" y="-185.9" /><!-- Sun --><use href="#scale" x="270" y="-179.4" /><use href="#scale" x="210" y="-175.5" /><use href="#scale" x="150" y="-172.9" /><!-- Wed -->
+                <use href="#scale" x="420" y="-170.4" /><use href="#scale" x="240" y="-162.7" /><use href="#scale" x="90" y="-159.7" /><use href="#scale" x="180" y="-159.7" /><use href="#scale" x="30" y="-156" /><!-- Mon --><use href="#scale" x="390" y="-154.9" />
+                <use href="#scale" x="270" y="-149.5" /><use href="#scale" x="210" y="-146.2" /><use href="#scale" x="150" y="-144.1" /><use href="#scale" x="60" y="-142.1" /><use href="#scale" x="0" y="-140.4" /><use href="#scale" x="420" y="-139.4" />
+                <use href="#scale" x="120" y="-136.7" /><use href="#scale" x="240" y="-133.1" /><use href="#scale" x="180" y="-130.6" /><use href="#scale" x="90" y="-127.8" /><use href="#scale" x="330" y="-126.1" /><!-- Sat --><use href="#scale" x="30" y="-124.8" />
+                <use href="#scale" x="390" y="-123.9" /><use href="#scale" x="270" y="-119.6" /><use href="#scale" x="210" y="-117" /><use href="#scale" x="150" y="-115.3" /><use href="#scale" x="60" y="-110.5" /><use href="#scale" x="360" y="-109.4" />
+                <use href="#scale" x="0" y="-109.2" /><use href="#scale" x="420" y="-108.4" /><use href="#scale" x="300" y="-107.5" /><use href="#scale" x="120" y="-106.3" /><use href="#scale" x="240" y="-103.5" /><use href="#scale" x="180" y="-101.6" />
+                <use href="#scale" x="90" y="-95.8" /><use href="#scale" x="330" y="-94.6" /><use href="#scale" x="30" y="-93.6" /><use href="#scale" x="390" y="-92.9" /><use href="#scale" x="270" y="-89.7" /><use href="#scale" x="210" y="-87.7" />
+                <use href="#scale" x="150" y="-86.4" /><use href="#scale" x="60" y="-78.9" /><use href="#scale" x="360" y="-78.1" /><use href="#scale" x="0" y="-78" /><use href="#scale" x="420" y="-77.5" /><use href="#scale" x="300" y="-76.8" />
+                <use href="#scale" x="120" y="-75.9" /><use href="#scale" x="240" y="-73.9" /><use href="#scale" x="180" y="-72.6" /><use href="#scale" x="90" y="-63.9" /><use href="#scale" x="330" y="-63" /><use href="#scale" x="30" y="-62.4" />
+                <use href="#scale" x="390" y="-62" /><use href="#scale" x="270" y="-59.8" /><use href="#scale" x="210" y="-58.5" /><use href="#scale" x="150" y="-57.6" /><use href="#scale" x="60" y="-47.4" /><use href="#scale" x="360" y="-46.9" />
+                <use href="#scale" x="0" y="-46.8" /><use href="#scale" x="420" y="-46.5" /><use href="#scale" x="300" y="-46.1" /><use href="#scale" x="120" y="-45.6" /><use href="#scale" x="240" y="-44.4" /><use href="#scale" x="180" y="-43.5" />
+                <use href="#scale" x="90" y="-31.9" /><use href="#scale" x="330" y="-31.5" /><use href="#scale" x="30" y="-31.2" /><use href="#scale" x="390" y="-31" /><use href="#scale" x="270" y="-29.9" /><use href="#scale" x="210" y="-29.2" />
+                <use href="#scale" x="150" y="-28.8" /><use href="#scale" x="60" y="-15.8" /><use href="#scale" x="360" y="-15.6" /><use href="#scale" x="0" y="-15.6" /><use href="#scale" x="420" y="-15.5" /><use href="#scale" x="300" y="-15.4" />
+                <use href="#scale" x="120" y="-15.2" /><use href="#scale" x="240" y="-14.8" /><use href="#scale" x="180" y="-14.5" />
+                </g>
+              </svg>
+              <span class="note">Best day</span>
+              <ol class="days">
+                <li>Mon</li>
+                <li>Tue</li>
+                <li>Wed</li>
+                <li class="best">Thu</li>
+                <li>Fri</li>
+                <li>Sat</li>
+                <li>Sun</li>
+              </ol>
+            </div>
+          </section>
+        </div>
+
+        <div class="figures">
+          <section class="plank paid" aria-labelledby="paid-head">
+            <h2 id="paid-head">Paid this month</h2>
+            <p class="figure">$48,210.00</p>
+            <p class="change"><b>+12%</b> vs last month</p>
+            <span class="seal" aria-hidden="true">Paid</span>
+          </section>
+          <section class="plank pale overdue" aria-labelledby="overdue-head">
+            <h2 id="overdue-head">Overdue</h2>
+            <p class="figure">7</p>
+            <span class="squares" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <p class="change"><b>3 fewer</b> vs last month</p>
+          </section>
+        </div>
+
+        <section class="plans" aria-labelledby="plans-head">
+          <div class="head"><h2 id="plans-head">Plans</h2><span>Customers</span></div>
+          <ul class="rows">
+            <li class="plank"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1l8.500 6.500h-17zM12 8.700h10v2.800H12zM11 12.700h12l5 4.300H6zM9 18.200h16v3.300H9zM8 22.700h18l6 4.800H2zM6.500 28.700H14V33H6.500zM20 28.700h7.500V33H20z" /></svg>Enterprise<span class="num">18</span></li>
+            <li class="plank pale"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><path fill-rule="evenodd" d="M1 5.500h32v23H1zM4 8.500v17h26v-17z" /><path d="M4 14h26v2H4zM5 11.300 8.500 9l3.500 2.300-3.500 2.300zM13.500 11.300 17 9l3.500 2.300-3.500 2.300zM22 11.300 25.500 9l3.500 2.300-3.500 2.300zM5 18.800l3.500-2.300 3.500 2.300-3.500 2.300zM5 23l3.500-2.200L12 23l-3.500 2.300zM13.500 23l3.500-2.200 3.500 2.200-3.500 2.300zM22 18.800l3.500-2.300 3.500 2.300-3.500 2.300zM22 23l3.500-2.200L29 23l-3.500 2.300z" /></svg>Business<span class="num">64</span></li>
+            <li class="plank"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><path d="M20.500 1 5.500 19.500H15L11 33l17.500-20h-9.700L24.500 1z" /></svg>Pro<span class="num">210</span></li>
+            <li class="plank pale"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><path d="M15.300 30V19C6.500 19 2 13 2 5.500c8 0 13.500 4 14.700 9.500C17.500 7.500 23.500 3 32 3c0 8-5 13-13.300 13.300V30H29v3H5v-3z" /></svg>Starter<span class="num">480</span></li>
+            <li class="plank"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><path fill-rule="evenodd" d="M16 12.500C9 12.500 5 10.500 5 6.500 5 3 8.500 1.500 11 3.200c2.500 1.700 5 5.300 5 9.300zm-2.400-2.300C12.800 8 11.300 6 9.900 5.300c-1-.5-2 .1-2 1.200 0 2 2.200 3.200 5.700 3.700zM18 12.500c7 0 11-2 11-6 0-3.500-3.500-5-6-3.300-2.500 1.700-5 5.300-5 9.300zm2.400-2.300C21.200 8 22.700 6 24.100 5.300c1-.5 2 .1 2 1.200 0 2-2.200 3.200-5.700 3.700zM2.500 13.700h29V19h-29zM5 20.300h10V33H5zM19 20.300h10V33H19z" /></svg>Free<span class="num">1.2k</span></li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="edition">
+        <span class="where">Overview</span>
+        <span class="who">Damir<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM2.500 22c0-5.500 4-8 9.500-8s9.500 2.500 9.500 8z" /></svg></span>
+      </footer>
+    </div>
+
+    <script>
+      const menu = document.querySelector(".menu");
+      const drawer = document.getElementById("drawer");
+      const find = document.getElementById("find");
+
+      function showMenu(open) {
+        menu.setAttribute("aria-expanded", String(open));
+        menu.setAttribute("aria-label", open ? "Close menu" : "Menu");
+        drawer.classList.toggle("shown", open);
+      }
+
+      menu.addEventListener("click", () => showMenu(menu.getAttribute("aria-expanded") !== "true"));
+      drawer.addEventListener("click", (event) => {
+        if (event.target.closest("a")) showMenu(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          showMenu(true);
+          find.focus();
+        } else if (event.key === "Escape") {
+          find.value = "";
+          find.blur();
+          showMenu(false);
+        }
+      });
+    </script>
+  </body>
+</html>

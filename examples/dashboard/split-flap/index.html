@@ -1,0 +1,862 @@
+<!doctype html>
+<!--
+  EmberAI dashboard, restyled with the "split-flap" look of the 100-looks skill
+  (https://github.com/vanthienha199/one-app-100-looks, MIT). The look file is DESIGN.md next to this page.
+
+  Starting point: the same dashboard after one run of the unslop skill. That page was adapted from
+  examples/dashboard.html in https://github.com/heydamir/unslop by Damir Sokolovsky (@heydamir),
+  licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed here: colors, type, layout, icons, navigation, figures, chart and plan list.
+  Kept: every word, number, button and link, the labels for screen readers and the keyboard use.
+
+  Icons: lucide, ISC license, https://lucide.dev
+
+  How the object is carried over
+    The board        one black housing on two steel rods in a station hall
+    Name of the board  "This month", ten large flaps
+    Departures       paid, overdue and revenue: each row led by its amount in yellow, unused flaps stay blank
+    Status flap      the word Paid on yellow flaps
+    The week         seven departures led by the day; each day turns over as many flaps as its revenue needs
+    Tabs             navigation, the page you are on is the yellow one
+    Plan list        rows with the number of customers in yellow
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmberAI Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Overpass+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+
+        /* colors, as named in DESIGN.md */
+        --primary: #ffd21f;
+        --on-primary: #111111;
+        --surface: #0a0a0c;
+        --flap: #26272c;
+        --flap-spent: #17181b;
+        --on-surface: #f3f0e6;
+        --on-surface-dim: #a8a59b;
+        --rule: #2a2b30;
+        --frame: #3b3e44;
+        --hall: #2c3036;
+        --slot: #000000;
+
+        /* typography */
+        --mono: "Overpass Mono", ui-monospace, Menlo, Consolas, monospace;
+        --enamel: "Barlow Condensed", "Arial Narrow", sans-serif;
+        --label: 600 13px/1 var(--enamel);
+        --label-track: 0.16em;
+        --button: 700 16px/44px var(--mono);
+        --button-track: 0.2em;
+        --input: 500 17px/1 var(--mono);
+        --input-track: 0.06em;
+
+        /* rounded */
+        --none: 0px;
+        --sm: 2px;
+        --housing: 4px;
+
+        /* spacing */
+        --flap-gap: 2px;
+        --line-gap: 3px;
+        --row-pad: 5px;
+        --column-gap: 18px;
+        --section: 26px;
+        --housing-pad: 30px;
+
+        --hinge: rgb(0 0 0 / 0.62);
+        --rods: 26px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: var(--rods) 20px 16px;
+        background:
+          linear-gradient(rgb(10 10 12 / 0.5), transparent 260px) no-repeat,
+          var(--hall);
+        color: var(--on-surface);
+        font: var(--label);
+        letter-spacing: var(--label-track);
+        text-transform: uppercase;
+        -webkit-font-smoothing: antialiased;
+        -webkit-text-size-adjust: 100%;
+      }
+      h1,
+      h2,
+      p,
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        font: inherit;
+        list-style: none;
+      }
+      b {
+        font-weight: inherit;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      input {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      .i {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: square;
+        stroke-linejoin: miter;
+      }
+
+      /* One flap per character. A monospace face, tracked so that every character has its own cell of --a;
+         an overlay draws the gaps between the flaps, the gap under each line and the hinge across the middle.
+         --n is the number of cells, and cells without a character stay there as blank flaps */
+      .flaps {
+        --size: 22px;
+        --line: 40px;
+        --gap: var(--flap-gap);
+        --pin: 1px;
+        --face: var(--flap);
+        --a: calc(1ch + 0.32em);
+        --p: calc((var(--a) - 1ch - var(--gap)) / 2);
+        position: relative;
+        display: block;
+        box-sizing: content-box;
+        flex: none;
+        width: calc(var(--n) * var(--a));
+        min-height: var(--line);
+        margin: 0 calc(-1 * (var(--p) + var(--gap))) 0 0;
+        padding: 0 0 0 var(--p);
+        background: var(--face);
+        color: var(--on-surface);
+        font: 700 var(--size) / var(--line) var(--mono);
+        letter-spacing: calc(var(--a) - 1ch);
+        text-transform: uppercase;
+        white-space: nowrap;
+        clip-path: inset(0 calc(var(--p) + var(--gap)) 0 0);
+      }
+      /* whole pixels per cell, so that all gaps are equally sharp */
+      @supports (width: round(1.5px, 1px)) {
+        .flaps {
+          --a: round(1ch + 0.32em, 1px);
+        }
+      }
+      .flaps::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(90deg, transparent calc(100% - var(--gap)), var(--surface) 0) 0 0 / var(--a) 100%,
+          linear-gradient(transparent calc(100% - var(--line-gap)), var(--surface) 0) 0 0 / 100% var(--line),
+          linear-gradient(
+              rgb(255 255 255 / 0.04) calc(50% - var(--line-gap) / 2 - var(--pin) / 2),
+              var(--hinge) 0 calc(50% - var(--line-gap) / 2 + var(--pin) / 2),
+              transparent 0
+            )
+            0 0 / 100% var(--line);
+      }
+      h1 > span,
+      .figure > span {
+        position: relative;
+        top: calc(0.1em - var(--line-gap) / 2);
+      }
+      .small {
+        --size: 17px;
+        --line: 32px;
+      }
+      .yellow {
+        color: var(--primary);
+      }
+      .right {
+        text-align: right;
+      }
+
+      /* The housing */
+      .board {
+        position: relative;
+        display: grid;
+        grid-template:
+          "brand info" auto
+          "title title" auto
+          "strip strip" auto
+          "rows rows" auto
+          "lower lower" auto / 1fr auto;
+        max-width: 1032px;
+        margin: 0 auto;
+        padding: var(--housing-pad);
+        border: 3px solid var(--frame);
+        border-radius: var(--housing);
+        background: var(--surface);
+        box-shadow:
+          0 0 0 1px #000,
+          0 28px 50px -18px rgb(0 0 0 / 0.7),
+          inset 0 0 0 1px var(--rule);
+      }
+      .rod {
+        position: absolute;
+        bottom: calc(100% + 4px);
+        left: 12%;
+        width: 10px;
+        height: var(--rods);
+        background: linear-gradient(90deg, var(--frame), var(--on-surface-dim) 45%, var(--frame));
+      }
+      .rod + .rod {
+        right: 12%;
+        left: auto;
+      }
+      .side,
+      .main,
+      .head {
+        display: contents;
+      }
+
+      /* Head of the board: who runs it, where you are, the clock, and the name in the largest flaps */
+      .brand {
+        grid-area: brand;
+        display: flex;
+        align-items: center;
+        gap: var(--column-gap);
+      }
+      .firm {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--flap-gap);
+      }
+      .logo {
+        display: block;
+        width: 24px;
+        height: 24px;
+        margin: 6px 8px 0;
+        fill: var(--on-surface);
+      }
+      .sign.flaps {
+        --n: 1;
+        --a: 42px;
+        --p: 0px;
+      }
+      .name {
+        --n: 7;
+      }
+      .info {
+        grid-area: info;
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 0 var(--column-gap);
+        justify-items: end;
+      }
+      .where {
+        --n: 8;
+      }
+      .who {
+        --n: 5;
+        grid-column: 1;
+      }
+      .clock {
+        grid-area: 1 / 2 / span 2;
+        width: 64px;
+        height: 64px;
+      }
+      h1.flaps {
+        --n: 10;
+        --size: 104px;
+        --line: 136px;
+        --gap: 5px;
+        --pin: 3px;
+        --hinge: var(--surface);
+        grid-area: title;
+        margin-top: 14px;
+      }
+
+      /* Desk strip: the entry slot on the left, the tabs on the right */
+      .drawer {
+        grid-area: strip;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--column-gap);
+        margin-top: 11px;
+        padding: 13px 0;
+        border: solid var(--rule);
+        border-width: 1px 0;
+      }
+      .search {
+        position: relative;
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-width: 180px;
+        height: 44px;
+        padding: 0 10px 0 14px;
+        border: 1px solid var(--frame);
+        border-radius: var(--sm);
+        background: var(--slot);
+        color: var(--on-surface-dim);
+        font: var(--input);
+        letter-spacing: var(--input-track);
+        text-transform: none;
+      }
+      .search input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        padding: 0 48px 0 13px;
+        border-radius: inherit;
+        color: var(--on-surface);
+        caret-color: var(--primary);
+        appearance: none;
+      }
+      .search input::-webkit-search-cancel-button {
+        display: none;
+      }
+      .search input:not(:placeholder-shown) ~ .hint {
+        visibility: hidden;
+      }
+      kbd.flaps {
+        --n: 2;
+        --size: 13px;
+        --line: 26px;
+        margin-left: auto;
+      }
+      .nav-head,
+      .plans-head {
+        color: var(--on-surface-dim);
+        font: var(--label);
+        letter-spacing: var(--label-track);
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        margin-top: 7px;
+      }
+      .tab,
+      .icon-btn {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 7px 0 10px;
+        border-radius: var(--sm);
+        background: var(--flap);
+        font: var(--button);
+        letter-spacing: var(--button-track);
+        transition:
+          background-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+          color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .tab::after,
+      .icon-btn::after {
+        content: "";
+        position: absolute;
+        top: calc(50% - 0.5px);
+        right: 0;
+        left: 0;
+        height: 1px;
+        background: var(--hinge);
+      }
+      .tab:hover,
+      .icon-btn:hover {
+        background: var(--frame);
+      }
+      .tab[aria-current],
+      .icon-btn:active,
+      .tab:active {
+        --hinge: rgb(0 0 0 / 0.3);
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      .tab .num {
+        color: var(--primary);
+      }
+      .tab:active .num {
+        color: var(--on-primary);
+      }
+      .icon-btn {
+        width: 44px;
+        padding: 0;
+      }
+      .menu {
+        display: none;
+      }
+
+      /* Departures: the amount leads the row, as the time does on a station board */
+      .rows {
+        grid-area: rows;
+        display: grid;
+        gap: var(--row-pad);
+        padding: var(--column-gap) 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .line {
+        display: grid;
+        grid-template-columns: auto auto 1fr;
+        grid-template-areas: "figure name status" "figure change status";
+        column-gap: var(--column-gap);
+      }
+      .figure {
+        --n: 11;
+        --size: 50px;
+        --line: 64px;
+        --gap: 3px;
+        --pin: 2px;
+        grid-area: figure;
+      }
+      .line h2 {
+        --n: 21;
+        grid-area: name;
+      }
+      .change {
+        --n: 21;
+        grid-area: change;
+        color: var(--on-surface-dim);
+      }
+      .change b {
+        color: var(--on-surface);
+      }
+      .status {
+        --n: 4;
+        --line: 64px;
+        grid-area: status;
+        justify-self: end;
+      }
+      .status.done {
+        --hinge: rgb(0 0 0 / 0.3);
+        --face: var(--primary);
+        color: var(--on-primary);
+      }
+
+      /* Revenue, its week below it, and the plans beside the week */
+      .lower {
+        grid-area: lower;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: calc(2 * var(--row-pad)) var(--section);
+        padding-top: var(--column-gap);
+      }
+      .revenue {
+        display: contents;
+      }
+      .lower .line {
+        grid-column: 1 / -1;
+      }
+
+      /* The week: every day turns over as many flaps as its revenue needs */
+      .days {
+        display: grid;
+        gap: var(--row-pad);
+      }
+      .days li,
+      .plan {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--column-gap);
+      }
+      .day {
+        --n: 3;
+      }
+      .bar {
+        flex: 1;
+        width: auto;
+      }
+      .turned {
+        display: block;
+        width: calc(var(--v) / 234 * 100%);
+        min-height: var(--line);
+        margin-left: calc(-1 * var(--p));
+        padding-left: var(--p);
+        background: var(--on-surface-dim);
+        color: var(--on-primary);
+      }
+      @supports (width: round(1.5px, 1px)) {
+        .bar {
+          flex: none;
+          width: round(down, calc(100% - 3 * var(--a) - var(--column-gap) + 2 * var(--gap)), var(--a));
+        }
+        .turned {
+          width: round(nearest, calc(var(--v) / 234 * 100%), var(--a));
+        }
+      }
+      .top .bar {
+        --hinge: rgb(0 0 0 / 0.3);
+      }
+      .top .turned {
+        background: var(--primary);
+      }
+
+      /* Plans share the line pitch of the week */
+      .plans {
+        display: grid;
+        grid-template-rows: 40px;
+        gap: var(--row-pad);
+      }
+      .plans ul {
+        display: grid;
+        gap: var(--row-pad);
+      }
+      .plans-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding-bottom: 8px;
+        color: var(--on-surface-dim);
+      }
+      .plans-row span {
+        margin-right: -0.16em;
+      }
+      .plan-name {
+        --n: 10;
+      }
+      .count {
+        --n: 4;
+      }
+
+      /* Each row tips down from its top edge. Nothing else moves */
+      @media (prefers-reduced-motion: no-preference) {
+        .line,
+        .days li,
+        .plan {
+          transform-origin: 50% 0;
+          animation: tip 120ms cubic-bezier(0.3, 0.6, 0.3, 1) backwards;
+          animation-delay: calc(var(--i) * 16ms);
+        }
+        @keyframes tip {
+          from {
+            transform: perspective(600px) rotateX(-70deg);
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+
+      /* Small laptops: narrower flaps in the head, the tabs under the entry slot */
+      @media (max-width: 1079px) {
+        h1.flaps {
+          --size: calc((100vw - 106px) / 9.5);
+          --line: calc((100vw - 106px) / 9.5 * 1.3077);
+        }
+        .figure {
+          --size: clamp(22px, calc((100vw - 570px) / 10.3), 50px);
+        }
+        .drawer {
+          flex-wrap: wrap;
+        }
+        .drawer nav,
+        .tabs li {
+          flex: 1 1 auto;
+        }
+      }
+
+      /* Tablets and phones: the name on two lines beside the clock, navigation folds into the menu */
+      @media (max-width: 900px) {
+        .board {
+          display: flex;
+          flex-direction: column;
+        }
+        .brand {
+          position: sticky;
+          top: 0;
+          z-index: 3;
+          margin: calc(-1 * var(--housing-pad)) calc(-1 * var(--housing-pad)) 0;
+          padding: 12px var(--housing-pad);
+          background: var(--surface);
+        }
+        .firm {
+          flex: 1;
+        }
+        .brand {
+          gap: 8px;
+        }
+        .menu {
+          display: flex;
+        }
+        .menu[aria-expanded="false"] .close,
+        .menu[aria-expanded="true"] .open {
+          display: none;
+        }
+        .drawer {
+          display: none;
+          margin: 0;
+        }
+        .drawer.shown {
+          display: block;
+        }
+        .drawer nav {
+          margin-top: var(--column-gap);
+        }
+        .tabs {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        kbd.flaps {
+          display: none;
+        }
+        .head {
+          display: flex;
+          flex-direction: row-reverse;
+          justify-content: space-between;
+          padding: var(--column-gap) 0;
+          border-bottom: 1px solid var(--rule);
+        }
+        h1.flaps {
+          --n: 5;
+          --size: 104px;
+          --line: 136px;
+          margin-top: 0;
+          scroll-margin-top: 80px;
+          white-space: normal;
+        }
+        .info {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+        }
+        .clock {
+          order: -1;
+          margin-bottom: 8px;
+        }
+        .line {
+          grid-template-columns: auto 1fr;
+          grid-template-areas: "figure status" "name name" "change change";
+        }
+        .figure {
+          --size: 50px;
+        }
+        .line h2,
+        .change {
+          width: round(down, calc(100% + var(--gap)), var(--a));
+        }
+        .lower {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .plan-name {
+          width: round(down, calc(100% - 4 * var(--a) - var(--column-gap) + 2 * var(--gap)), var(--a));
+        }
+        .blank {
+          display: none;
+        }
+      }
+      @media (max-width: 760px) {
+        :root {
+          --housing-pad: 11px;
+          --column-gap: 10px;
+          --section: 18px;
+        }
+        body {
+          padding: var(--rods) 8px 16px;
+        }
+        .board {
+          width: auto;
+          border-width: 2px;
+        }
+        .flaps {
+          --size: 15px;
+          --line: 30px;
+        }
+        h1.flaps {
+          --size: 50px;
+          --line: 70px;
+          --gap: 3px;
+          --pin: 2px;
+        }
+        .where,
+        .who {
+          --size: 12px;
+          --line: 24px;
+        }
+        .sign,
+        .name {
+          --size: 15px;
+          --line: 30px;
+        }
+        .sign.flaps {
+          --a: 30px;
+        }
+        .logo {
+          width: 18px;
+          height: 18px;
+          margin: 4px 5px 0;
+        }
+        .figure,
+        .status {
+          --size: 22px;
+          --line: 40px;
+          --gap: 2px;
+          --pin: 1px;
+        }
+        .rows {
+          gap: var(--column-gap);
+        }
+        .plans {
+          grid-template-rows: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <span class="rod" aria-hidden="true"></span>
+      <span class="rod" aria-hidden="true"></span>
+
+      <aside class="side">
+        <div class="brand">
+          <div class="firm">
+            <span class="sign flaps" aria-hidden="true"><svg class="logo" viewBox="0 0 18 18"><path fill-rule="evenodd" d="M3 4l2-3 2 3 2-3 2 3 2-3 2 3v13H3zM5 7v2h8V7zM5 11v2h5v-2z" /></svg></span>
+            <span class="name flaps">EmberAI</span>
+          </div>
+          <button class="icon-btn" type="button" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg></button>
+          <button class="icon-btn menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">
+            <svg class="i open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16" /></svg>
+            <svg class="i close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="drawer" id="drawer">
+          <label class="search">
+            <input id="find" type="search" placeholder=" " autocomplete="off" aria-keyshortcuts="Meta+K Control+K" />
+            <span class="hint">Search</span>
+            <kbd class="flaps" aria-hidden="true">⌘K</kbd>
+          </label>
+
+          <nav aria-labelledby="nav-head">
+            <h2 class="nav-head" id="nav-head">Navigation</h2>
+            <ul class="tabs">
+              <li><a class="tab" href="#overview" aria-current="page">Overview</a></li>
+              <li><a class="tab" href="#inbox">Inbox<span class="num">12</span></a></li>
+              <li><a class="tab" href="#projects">Projects</a></li>
+              <li><a class="tab" href="#customers">Customers</a></li>
+              <li><a class="tab" href="#invoices">Invoices</a></li>
+              <li><a class="tab" href="#reports">Reports</a></li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="head">
+          <div class="info">
+            <span class="where flaps small">Overview</span>
+            <span class="who flaps small">Damir</span>
+            <!-- an ornament, it does not tell the time -->
+            <svg class="clock" viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="32" fill="#3b3e44" />
+              <circle cx="32" cy="32" r="29" fill="#f3f0e6" />
+              <path stroke="#111111" stroke-width="2" d="M32 5v6M32 53v6M5 32h6M53 32h6M18.5 8.6l3 5.2M42.5 50.2l3 5.2M8.6 18.5l5.2 3M50.2 42.5l5.2 3M8.6 45.5l5.2-3M50.2 21.5l5.2-3M18.5 55.4l3-5.2M42.5 13.8l3-5.2" />
+              <path stroke="#111111" stroke-width="4" d="M33.7 32.9 19 25.2" />
+              <path stroke="#111111" stroke-width="3" d="M30.5 33.4 48.4 16" />
+            </svg>
+          </div>
+          <h1 class="flaps" id="overview"><span>This month</span></h1>
+        </div>
+
+        <div class="rows">
+          <section class="line" style="--i: 0">
+            <h2 class="flaps small">Paid this month</h2>
+            <p class="figure flaps yellow right"><span>$48,210.00</span></p>
+            <p class="change flaps small"><b>+12%</b> vs last month</p>
+            <span class="status flaps done" aria-hidden="true">Paid</span>
+          </section>
+          <section class="line" style="--i: 1">
+            <h2 class="flaps small">Overdue</h2>
+            <p class="figure flaps yellow right"><span>7</span></p>
+            <p class="change flaps small"><b>3 fewer</b> vs last month</p>
+            <span class="status flaps" aria-hidden="true"></span>
+          </section>
+        </div>
+
+        <div class="lower">
+          <section class="revenue">
+            <div class="line" style="--i: 2">
+              <h2 class="flaps small">Revenue</h2>
+              <p class="figure flaps yellow right"><span>$124,860.40</span></p>
+              <p class="change flaps small"><b>+4.2%</b> vs last month</p>
+              <span class="status flaps" aria-hidden="true"></span>
+            </div>
+            <div class="week" role="img" aria-label="Revenue by day, Monday to Sunday. Thursday is the highest day, Saturday the lowest.">
+              <ol class="days">
+                <li style="--v: 120; --i: 3"><span class="day flaps yellow">Mon</span><span class="bar flaps"><span class="turned"></span></span></li>
+                <li style="--v: 172; --i: 4"><span class="day flaps yellow">Tue</span><span class="bar flaps"><span class="turned"></span></span></li>
+                <li style="--v: 133; --i: 5"><span class="day flaps yellow">Wed</span><span class="bar flaps"><span class="turned"></span></span></li>
+                <li style="--v: 225; --i: 6" class="top"><span class="day flaps yellow">Thu</span><span class="bar flaps"><span class="turned">Best day</span></span></li>
+                <li style="--v: 161; --i: 7"><span class="day flaps yellow">Fri</span><span class="bar flaps"><span class="turned"></span></span></li>
+                <li style="--v: 97; --i: 8"><span class="day flaps yellow">Sat</span><span class="bar flaps"><span class="turned"></span></span></li>
+                <li style="--v: 143; --i: 9"><span class="day flaps yellow">Sun</span><span class="bar flaps"><span class="turned"></span></span></li>
+              </ol>
+            </div>
+          </section>
+
+          <section class="plans" aria-labelledby="plans-head">
+            <div class="plans-row"><h2 class="plans-head" id="plans-head">Plans</h2><span>Customers</span></div>
+            <ul>
+              <li class="plan" style="--i: 4"><span class="plan-name flaps">Enterprise</span><span class="count flaps yellow right">18</span></li>
+              <li class="plan" style="--i: 5"><span class="plan-name flaps">Business</span><span class="count flaps yellow right">64</span></li>
+              <li class="plan" style="--i: 6"><span class="plan-name flaps">Pro</span><span class="count flaps yellow right">210</span></li>
+              <li class="plan" style="--i: 7"><span class="plan-name flaps">Starter</span><span class="count flaps yellow right">480</span></li>
+              <li class="plan" style="--i: 8"><span class="plan-name flaps">Free</span><span class="count flaps yellow right">1.2k</span></li>
+              <li class="plan blank" style="--i: 9" aria-hidden="true"><span class="plan-name flaps"></span><span class="count flaps"></span></li>
+            </ul>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const menu = document.querySelector(".menu");
+      const drawer = document.getElementById("drawer");
+      const find = document.getElementById("find");
+
+      function showMenu(open) {
+        menu.setAttribute("aria-expanded", String(open));
+        menu.setAttribute("aria-label", open ? "Close menu" : "Menu");
+        drawer.classList.toggle("shown", open);
+      }
+
+      menu.addEventListener("click", () => showMenu(menu.getAttribute("aria-expanded") !== "true"));
+      drawer.addEventListener("click", (event) => {
+        if (event.target.closest("a")) showMenu(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          showMenu(true);
+          find.focus();
+        } else if (event.key === "Escape") {
+          find.value = "";
+          find.blur();
+          showMenu(false);
+        }
+      });
+    </script>
+  </body>
+</html>

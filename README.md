@@ -1,5 +1,20 @@
 # one-app-100-looks: 100 DESIGN.md looks for coding agents
 
+**Your app is clean, but does it look like every other one? Pick one of 100 looks yourself, and your coding agent restyles your app with it.**
+
+<p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/dashboard-steps.png">
+  <img src="assets/dashboard.webp" alt="One dashboard, six pages in a loop. Before: purple gradients and emoji. Step 1, cleaned with unslop: a dark page with till receipts as bars. Step 2, four looks: a woodblock print, a ferry timetable, a blueprint and a split-flap board.">
+</picture>
+</p>
+
+**Step 1 is [unslop](https://github.com/heydamir/unslop), another project by another author, Damir Sokolovsky.** If your page looks AI-made, use it first. It cleans the page up and finds one idea for it: here the seven days became till receipts.
+
+**Step 2 is this repository, and it is optional.** It is for you if you want to choose the look yourself. A look brings its own colours and fonts.
+
+<sub>One test on January 1, 2027, on unslop's own example dashboard. Coding agents (Claude Code with the Opus model) made the five new pages, one run for each page, and repaired them after a look at the pictures. Two judges, AI agents and not people, compared each look with the unslopped page. They were not told which was which, but a folder name could give it away. In all four pairs both picked the look as the page they would recognise again tomorrow. As the page to read their numbers on every day, both picked the unslopped page in three pairs and the look in one, the ferry timetable. The pages, the requests, the checks, all answers and the limits of this test are in [examples/dashboard](examples/dashboard).</sub>
+
 **100 looks for your app. Each one is a DESIGN.md that a coding agent can follow.** One small to-do app is drawn 100 ways. Every look starts from a real everyday object, such as a ferry timetable, a seed packet or a card catalogue.
 
 ![The same to-do app changes its look again and again: a ticket roll, an airmail envelope, an almanac page, a bakery box and 96 more](assets/looks.webp)
@@ -95,3 +110,5 @@ It does not check contrast on the rendered page, focus rings, reduced motion, or
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+The pages in `examples/dashboard` and the two pictures made from them, `assets/dashboard.webp` and `assets/dashboard-steps.png`, are not MIT. They come from unslop's example page by Damir Sokolovsky and are under CC BY 4.0. See [examples/dashboard/LICENSE.md](examples/dashboard/LICENSE.md).
