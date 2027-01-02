@@ -64,11 +64,12 @@ const bare = `.copy,.copy+p,iframe{display:none}.use noscript{flex:1 1 300px}`; 
 
 const hint = "Want your app to look like this? Copy the prompt and paste it into your coding agent.", pasted = "Now paste it into your coding agent, in the folder of your app.";
 // Every look is made for two widths, 390 and 1200 pixels, and it was measured that all of them hold up to 600. So the app is never drawn at a width between 600 and 1200 or below 390: it is drawn at one of these three and scaled to the frame.
+// After the press a shorter sentence stands beside the button. It keeps the height of the longer one, so that the app below does not jump.
 const script = `const $=s=>document.querySelector(s),copy=$(".copy"),hint=$(".copy+p"),more=$("details"),app=$("iframe"),box=$("main");let timer;
 const fit=()=>{const W=box.clientWidth,H=box.clientHeight,w=W<390?390:W<=600||W>=1200?W:W<900&&H>400?600:1200;
 app.style.cssText=w===W?"":"width:"+w+"px;height:"+H*w/W+"px;transform:scale("+W/w+")"};
 fit();new ResizeObserver(fit).observe(box);
-const say=(button,text,done)=>{copy.textContent=button;hint.textContent=text;copy.classList.toggle("done",done)};
+const say=(button,text,done)=>{hint.style.minHeight=done?hint.getBoundingClientRect().height+"px":"";copy.textContent=button;hint.textContent=text;copy.classList.toggle("done",done)};
 copy.onclick=async()=>{const text=$("#prompt");clearTimeout(timer);
 try{await navigator.clipboard.writeText(text.textContent)}
 catch{more.open=true;getSelection().selectAllChildren(text);if(!document.execCommand("copy"))return say("Copy the prompt","Your browser did not allow it. The prompt is marked: copy it from there.",true)}

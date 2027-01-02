@@ -1,0 +1,1465 @@
+diff --git a/DESIGN.md b/DESIGN.md
+new file mode 100644
+index 0000000..f1e2998
+--- /dev/null
++++ b/DESIGN.md
+@@ -0,0 +1,217 @@
++---
++version: alpha
++name: Jam Jar
++description: A pantry shelf of homemade jam. Each item is a glass jar with a red gingham cloth lid and a handwritten paper label, standing on wooden shelves against pale green boarding.
++colors:
++  primary: "#A51C2B"
++  on-primary: "#FFFFFF"
++  secondary: "#2A2018"
++  tertiary: "#A8743F"
++  neutral: "#DDE5D3"
++  label-paper: "#FBF6E6"
++  faded-ink: "#6A5C4E"
++  groove: "#C3CEB8"
++  shelf-edge: "#7D5229"
++  jam-strawberry: "#A3182A"
++  jam-apricot: "#D9831C"
++  jam-blackcurrant: "#4B1C50"
++  jam-gooseberry: "#6F8F1C"
++  jam-lemon: "#DCAE12"
++  label-apricot: "#874600"
++  label-gooseberry: "#48600D"
++  label-lemon: "#6B5400"
++  note-ink: "#3F4A38"
++  focus: "#123A9C"
++typography:
++  label-title:
++    fontFamily: Caveat
++    fontSize: 92px
++    fontWeight: 700
++    lineHeight: 0.82
++    letterSpacing: -0.01em
++  label-name:
++    fontFamily: Caveat
++    fontSize: 23px
++    fontWeight: 700
++    lineHeight: 0.98
++  label-detail:
++    fontFamily: Caveat
++    fontSize: 20px
++    fontWeight: 500
++    lineHeight: 1.1
++  tag-hand:
++    fontFamily: Caveat
++    fontSize: 22px
++    fontWeight: 700
++    lineHeight: 1
++  printed-caps:
++    fontFamily: Georgia
++    fontSize: 11px
++    fontWeight: 400
++    lineHeight: 1.3
++    letterSpacing: 0.16em
++  printed-number:
++    fontFamily: Georgia
++    fontSize: 12px
++    fontWeight: 400
++    lineHeight: 1
++rounded:
++  label: 3px
++  jar: 18px
++  jar-base: 24px
++  big-jar: 30px
++  tag-eye: 17px
++  full: 9999px
++spacing:
++  page-max: 1100px
++  big-jar-column: 292px
++  column-gap: 48px
++  jar-min-width: 150px
++  jar-height: 194px
++  jar-gap: 20px
++  shelf-pitch: 258px
++  label-inset: 8px
++components:
++  wall:
++    backgroundColor: "{colors.neutral}"
++  wall-groove:
++    backgroundColor: "{colors.groove}"
++    width: 1px
++  big-jar-label:
++    backgroundColor: "{colors.label-paper}"
++    textColor: "{colors.secondary}"
++    typography: "{typography.label-title}"
++    rounded: "{rounded.label}"
++  big-jar-glass:
++    rounded: "{rounded.big-jar}"
++    width: "{spacing.big-jar-column}"
++  big-jar-jam:
++    backgroundColor: "{colors.jam-strawberry}"
++  jar:
++    backgroundColor: "{colors.jam-strawberry}"
++    rounded: "{rounded.jar}"
++    height: "{spacing.jar-height}"
++  jar-apricot:
++    backgroundColor: "{colors.jam-apricot}"
++  jar-label-apricot-print:
++    backgroundColor: "{colors.label-paper}"
++    textColor: "{colors.label-apricot}"
++  jar-blackcurrant:
++    backgroundColor: "{colors.jam-blackcurrant}"
++  jar-gooseberry:
++    backgroundColor: "{colors.jam-gooseberry}"
++  jar-label-gooseberry-print:
++    backgroundColor: "{colors.label-paper}"
++    textColor: "{colors.label-gooseberry}"
++  jar-lemon:
++    backgroundColor: "{colors.jam-lemon}"
++  jar-label-lemon-print:
++    backgroundColor: "{colors.label-paper}"
++    textColor: "{colors.label-lemon}"
++  jar-label:
++    backgroundColor: "{colors.label-paper}"
++    textColor: "{colors.secondary}"
++    typography: "{typography.label-name}"
++    rounded: "{rounded.label}"
++  jar-label-done:
++    textColor: "{colors.faded-ink}"
++  jar-label-detail:
++    textColor: "{colors.secondary}"
++    typography: "{typography.label-detail}"
++  jar-label-number:
++    textColor: "{colors.primary}"
++    typography: "{typography.printed-number}"
++  printed-caps:
++    textColor: "{colors.primary}"
++    typography: "{typography.printed-caps}"
++  shelf:
++    backgroundColor: "{colors.tertiary}"
++    height: 12px
++  shelf-underside:
++    backgroundColor: "{colors.shelf-edge}"
++    height: 3px
++  string-tag:
++    backgroundColor: "{colors.label-paper}"
++    textColor: "{colors.secondary}"
++    typography: "{typography.tag-hand}"
++    rounded: "{rounded.tag-eye}"
++    height: 34px
++  string-tag-pressed:
++    backgroundColor: "{colors.primary}"
++    textColor: "{colors.on-primary}"
++  button-add:
++    backgroundColor: "{colors.primary}"
++    textColor: "{colors.on-primary}"
++    rounded: "{rounded.full}"
++    size: 50px
++  button-clear:
++    backgroundColor: "{colors.label-paper}"
++    textColor: "{colors.primary}"
++    rounded: "{rounded.tag-eye}"
++    height: 36px
++  foot-note:
++    textColor: "{colors.note-ink}"
++  focus-ring:
++    backgroundColor: "{colors.focus}"
++    width: 3px
++---
++
++## Overview
++
++This look follows a real object: jars of homemade jam with gingham cloth lids and handwritten labels, lined up on pantry shelves. The list is not a list. Every item is its own jar standing on a wooden shelf, and its text is the handwriting on the jar's paper label. A jar still to do is full of jam. A finished jar has been scraped empty and its lid sits askew. One big jar at the side carries the title on its label and fills with jam as items are finished.
++
++The mood is homely, careful and a little proud, like a shelf someone stocked themselves.
++
++## Colors
++
++- **Primary (#A51C2B):** gingham and preserve red. Lid checks, label frame lines, small printed capitals, the round Add seal, the pressed tag. White **on-primary** text.
++- **Secondary (#2A2018):** brown-black pen ink for every handwritten word.
++- **Tertiary (#A8743F):** shelf wood, with **shelf-edge (#7D5229)** for its underside.
++- **Neutral (#DDE5D3):** pale green boarded wall, with **groove (#C3CEB8)** lines every 60px.
++- **Label-paper (#FBF6E6):** cream label stock for jar labels, string tags and the blank label.
++- **Faded-ink (#6A5C4E):** finished labels and placeholder writing.
++- **Jam colours:** the category decides the flavour. Strawberry (#A3182A), apricot (#D9831C), blackcurrant (#4B1C50), gooseberry (#6F8F1C), lemon (#DCAE12). The label's frame line and printed capitals use a darker ink of the same flavour (**label-apricot**, **label-gooseberry**, **label-lemon**; strawberry and blackcurrant are dark enough already).
++- **Note-ink (#3F4A38):** the small note printed on the wall. **Focus (#123A9C):** focus ring.
++
++Glass is never a flat colour: it is a see-through pale blue-white with a bright streak down the left edge and a softer one near the right.
++
++## Typography
++
++**Caveat** is the handwriting: bold 92px for the title on the big jar, bold 23px centred for each jar's name, medium 20px for the time, bold 22px on string tags. **Georgia** is the printing on the label stock: 11px spaced capitals in red for the date and "New task", italic 12px for "No. 3", 10.5px spaced capitals for the flavour name. Handwriting is centred on labels, as people write them.
++
++## Layout
++
++Two columns on a 1100px page with a 48px gap. The left column, 292px wide, holds the big jar (392px tall, lid on top, label across the middle) and under it a blank label for adding an item. The right column is the shelving: three string tags above, then jars in a grid that fills each row with as many 150px-minimum jars as fit, 20px apart.
++
++Every jar is exactly 194px tall so that all jars in a row stand on the same board. A shelf board is drawn every 258px, directly under the jar bases, and runs the full width of the column whether or not the row is full. Lids rise 27px above each jar into the gap below the shelf above.
++
++Inside a label: number top left, delete top right, the name centred in the middle (four lines at most), then tick box, time and flavour along the bottom.
++
++Under 820px everything stacks: big jar centred, blank label, tags, then two jars per row.
++
++## Elevation & Depth
++
++Things touch the shelf, so shadows are short and directly underneath. Labels have a 1px contact shadow on the glass. The blank label and tags have a slightly longer shadow because they hang free. No floating cards.
++
++## Shapes
++
++Jars have 18px shoulders and a 24px base, with a 2px white glass edge. Lids are gingham cloth cut to a flared shape with a pinked zigzag hem and a string line across. Labels are near-square with 3px corners and a thin frame line set 3px inside the edge, and some are stuck on about one degree crooked. String tags are rounded at the eyelet end only and each hangs at its own small angle.
++
++## Components
++
++- **Jar (list item):** glass, jam of the category colour up to an 8 percent air gap, cloth lid, paper label.
++- **Jar done:** jam drops to the bottom 12 percent with two smears left on the glass, the lid tips 13 degrees and slides right, the name is struck through in pen and fades, the tick box holds a pen tick.
++- **Tick box:** 20px hand-drawn square in a 28px target on the label's lower left.
++- **Big jar (progress and title):** jam height equals the share done, from a 6 percent base to 88 percent. Its double-framed label carries date, title and count.
++- **String tags (filters):** cream tag with a punched eyelet. Pressed is solid red with white writing.
++- **Blank label (add form):** red frame, printed "New task", a dotted writing line, and a 50px round red seal as the Add button.
++- **Clear done:** a cream string tag with red writing.
++
++## Do's and Don'ts
++
++- Do make every item a separate object with its own lid and label.
++- Do keep all jars one height and put a shelf under every row.
++- Do let colour carry the category through the jam, never through badges.
++- Do keep handwriting on paper only. Nothing is written on glass or wood.
++- Don't put text over the gingham. It is cloth, not a background for words.
++- Don't turn the shelves into cards, panels or a table.
+diff --git a/package.json b/package.json
+index 741738f..cd77e23 100644
+--- a/package.json
++++ b/package.json
+@@ -9,6 +9,7 @@
+     "preview": "vite preview"
+   },
+   "dependencies": {
++    "@fontsource/caveat": "^6.0.3",
+     "react": "^19.3.1",
+     "react-dom": "^19.3.1"
+   },
+diff --git a/src/App.tsx b/src/App.tsx
+index 3633f95..e2090d7 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -31,17 +31,13 @@ export default function App() {
+   }, [])
+ 
+   return (
+-    <div className="mx-auto min-h-dvh max-w-2xl px-4 pt-6 pb-28 sm:pt-24">
+-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:top-0 sm:bottom-auto sm:border-t-0 sm:border-b dark:border-slate-800 dark:bg-slate-900/85">
+-        <ul className="mx-auto flex max-w-2xl gap-1 p-2">
++    <div className="page">
++      <nav className="tabs">
++        <ul>
+           {TABS.map((tab) => (
+-            <li key={tab.id} className="flex-1">
+-              <a
+-                href={`#/${tab.id}`}
+-                aria-current={screen === tab.id ? 'page' : undefined}
+-                className="flex flex-col items-center gap-1 rounded-xl py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 aria-[current]:bg-indigo-50 aria-[current]:text-indigo-600 sm:flex-row sm:justify-center sm:gap-2 sm:text-sm dark:text-slate-400 dark:hover:bg-slate-800 dark:aria-[current]:bg-indigo-500/15 dark:aria-[current]:text-indigo-300"
+-              >
+-                <Icon name={tab.icon} />
++            <li key={tab.id}>
++              <a href={`#/${tab.id}`} aria-current={screen === tab.id ? 'page' : undefined} className="tag">
++                <Icon name={tab.icon} className="size-4" />
+                 {tab.label}
+               </a>
+             </li>
+@@ -50,7 +46,7 @@ export default function App() {
+       </nav>
+ 
+       {store.saveFailed && (
+-        <p role="alert" className="mb-4 rounded-xl bg-rose-100 p-3 text-sm text-rose-800">
++        <p role="alert" className="paper framed alert">
+           Your browser is blocking storage, so changes will be lost when you close this tab.
+         </p>
+       )}
+diff --git a/src/components/BigJar.tsx b/src/components/BigJar.tsx
+new file mode 100644
+index 0000000..a85bffc
+--- /dev/null
++++ b/src/components/BigJar.tsx
+@@ -0,0 +1,31 @@
++import type { ReactNode } from 'react'
++
++interface Props {
++  percent: number
++  /** Names the jam level as a progress bar for screen readers. */
++  meter?: string
++  children: ReactNode
++}
++
++export function BigJar({ percent, meter, children }: Props) {
++  return (
++    <section className="big-jar strawberry">
++      <span className="lid" aria-hidden="true" />
++      <div className="big-glass">
++        <div className="glass">
++          <div
++            className="jam"
++            role={meter ? 'progressbar' : undefined}
++            aria-label={meter}
++            aria-valuenow={meter ? percent : undefined}
++            aria-valuemin={meter ? 0 : undefined}
++            aria-valuemax={meter ? 100 : undefined}
++            aria-hidden={meter ? undefined : true}
++            style={{ height: `${6 + percent * 0.82}%` }}
++          />
++        </div>
++        <div className="paper big-label">{children}</div>
++      </div>
++    </section>
++  )
++}
+diff --git a/src/components/HabitForm.tsx b/src/components/HabitForm.tsx
+index a58c634..ab73757 100644
+--- a/src/components/HabitForm.tsx
++++ b/src/components/HabitForm.tsx
+@@ -1,5 +1,5 @@
+ import { useState, type FormEvent } from 'react'
+-import { FILL } from '../lib/colors'
++import { FLAVOUR } from '../lib/colors'
+ import { orderedWeekdays, WEEKDAY_NAMES } from '../lib/date'
+ import { COLORS, type DateKey, type Habit, type WeekStart } from '../types'
+ 
+@@ -32,14 +32,14 @@ export function HabitForm({ habit, today, weekStart, onSave, onCancel }: Props)
+   }
+ 
+   return (
+-    <form onSubmit={submit} className="space-y-4 p-4">
++    <form onSubmit={submit} className="paper framed space-y-4 p-5">
+       <div className="flex gap-2">
+-        <input className="field !w-16 text-center" aria-label="Emoji" value={emoji} maxLength={8} onChange={(e) => setEmoji(e.target.value)} />
++        <input className="field !w-16 shrink-0 text-center" aria-label="Emoji" value={emoji} maxLength={8} onChange={(e) => setEmoji(e.target.value)} />
+         <input className="field" aria-label="Habit name" placeholder="Habit name" value={name} maxLength={60} autoFocus onChange={(e) => setName(e.target.value)} />
+       </div>
+ 
+       <fieldset>
+-        <legend className="mb-2 text-sm font-medium">Repeat on</legend>
++        <legend className="caps mb-2">Repeat on</legend>
+         <div className="grid grid-cols-7 gap-1">
+           {orderedWeekdays(weekStart).map((day) => (
+             <button
+@@ -47,18 +47,18 @@ export function HabitForm({ habit, today, weekStart, onSave, onCancel }: Props)
+               type="button"
+               aria-pressed={days.includes(day)}
+               onClick={() => setDays(days.includes(day) ? days.filter((d) => d !== day) : [...days, day])}
+-              className="btn bg-slate-100 !px-0 aria-pressed:bg-indigo-600 aria-pressed:text-white dark:bg-slate-800"
++              className="weekday-toggle"
+             >
+               {WEEKDAY_NAMES[day]}
+             </button>
+           ))}
+         </div>
+-        {days.length === 0 && <p className="mt-1 text-sm text-rose-600">Pick at least one day.</p>}
++        {days.length === 0 && <p className="caps mt-2">Pick at least one day.</p>}
+       </fieldset>
+ 
+       <fieldset>
+-        <legend className="mb-2 text-sm font-medium">Color</legend>
+-        <div className="flex gap-3">
++        <legend className="caps mb-2">Color</legend>
++        <div className="flex flex-wrap gap-3">
+           {COLORS.map((c) => (
+             <button
+               key={c}
+@@ -66,15 +66,15 @@ export function HabitForm({ habit, today, weekStart, onSave, onCancel }: Props)
+               aria-label={c}
+               aria-pressed={color === c}
+               onClick={() => setColor(c)}
+-              className={`size-8 cursor-pointer rounded-full ring-offset-2 ring-offset-white aria-pressed:ring-2 aria-pressed:ring-slate-500 dark:ring-offset-slate-900 ${FILL[c]}`}
++              className={`swatch ${FLAVOUR[c]}`}
+             />
+           ))}
+         </div>
+       </fieldset>
+ 
+-      <div className="flex justify-end gap-2">
+-        <button type="button" className="btn hover:bg-slate-100 dark:hover:bg-slate-800" onClick={onCancel}>Cancel</button>
+-        <button type="submit" disabled={!valid} className="btn bg-indigo-600 text-white hover:bg-indigo-500">Save habit</button>
++      <div className="flex flex-wrap justify-end gap-3">
++        <button type="button" className="tag" onClick={onCancel}>Cancel</button>
++        <button type="submit" disabled={!valid} className="seal">Save habit</button>
+       </div>
+     </form>
+   )
+diff --git a/src/components/Header.tsx b/src/components/Header.tsx
+index 407a194..cfe4d05 100644
+--- a/src/components/Header.tsx
++++ b/src/components/Header.tsx
+@@ -1,8 +1,8 @@
+ export function Header({ eyebrow, title }: { eyebrow: string; title: string }) {
+   return (
+-    <header className="mb-6">
+-      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{eyebrow}</p>
+-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
++    <header>
++      <p className="caps">{eyebrow}</p>
++      <h1 className={title.length > 5 ? 'title title-long' : 'title'}>{title}</h1>
+     </header>
+   )
+ }
+diff --git a/src/index.css b/src/index.css
+index 37f1496..ce5b2c2 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,31 +1,419 @@
++/* Jam Jar look, from DESIGN.md */
+ @import 'tailwindcss';
+ 
+-@custom-variant dark (&:where(.dark, .dark *));
+-
+ :root {
+   color-scheme: light;
++  --red: #a51c2b;
++  --ink: #2a2018;
++  --wood: #a8743f;
++  --wood-edge: #7d5229;
++  --wall: #dde5d3;
++  --groove: #c3ceb8;
++  --paper: #fbf6e6;
++  --faded: #6a5c4e;
++  --focus: #123a9c;
++  --hand: 'Caveat', cursive;
++  --print: Georgia, serif;
+ }
+ 
++/* A dim pantry for the dark theme: the wall and wood darken, the paper stays cream. */
+ :root.dark {
+   color-scheme: dark;
++  --wall: #232a20;
++  --groove: #323b2d;
++  --wood: #71502e;
++  --wood-edge: #48301a;
+ }
+ 
+ body {
+-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
++  background: var(--wall) repeating-linear-gradient(90deg, transparent 0 59px, var(--groove) 59px 60px) fixed;
++  color: var(--ink);
++  font-family: var(--print);
++  -webkit-font-smoothing: antialiased;
+ }
+ 
+-@utility card {
+-  @apply rounded-2xl border border-slate-200/70 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+-}
++@layer components {
++  .strawberry { --jam: #a3182a; --print-ink: #a3182a; }
++  .apricot { --jam: #d9831c; --print-ink: #874600; }
++  .blackcurrant { --jam: #4b1c50; --print-ink: #4b1c50; }
++  .gooseberry { --jam: #6f8f1c; --print-ink: #48600d; }
++  .lemon { --jam: #dcae12; --print-ink: #6b5400; }
++  /* Not in DESIGN.md: a sixth flavour, because the app has six colours. */
++  .blueberry { --jam: #2c3a7c; --print-ink: #2c3a7c; }
+ 
+-@utility btn {
+-  @apply cursor-pointer rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+-}
++  /* Layout */
++  .page {
++    max-width: 1132px;
++    margin-inline: auto;
++    padding: 20px 16px calc(112px + env(safe-area-inset-bottom));
++  }
++  .columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
++  .side { width: 100%; max-width: 292px; justify-self: center; }
++  .shelving { min-width: 0; }
++
++  /* Paper */
++  .paper {
++    color-scheme: light;
++    background: var(--paper);
++    color: var(--ink);
++    border-radius: 3px;
++    box-shadow: 0 1px 2px rgb(42 32 24 / 0.35);
++  }
++  .framed {
++    outline: 1px solid var(--red);
++    outline-offset: -4px;
++    box-shadow: 0 3px 5px rgb(42 32 24 / 0.25);
++  }
++
++  /* Type */
++  .caps {
++    font: 11px/1.3 var(--print);
++    letter-spacing: 0.16em;
++    text-transform: uppercase;
++    color: var(--red);
++  }
++  .title {
++    font: 700 92px/0.82 var(--hand);
++    letter-spacing: -0.01em;
++    margin-block: 10px 8px;
++  }
++  .title-long { font-size: 66px; }
++  .hand { font: 500 22px/1.1 var(--hand); }
++  .count { font-size: 26px; font-weight: 700; }
++  .percent { font: italic 16px/1.4 var(--print); color: var(--red); }
++  .number { font: italic 12px/1 var(--print); color: var(--print-ink); }
++  .detail { font: 500 20px/1 var(--hand); }
++  .note { font: italic 13px/1.5 var(--print); color: #3f4a38; margin-bottom: 16px; }
++
++  /* Gingham lid: flared cloth, pinked hem, a string tied round it */
++  .lid {
++    position: absolute;
++    z-index: 2;
++    top: -27px;
++    left: 50%;
++    width: 72%;
++    height: 42px;
++    translate: -50% 0;
++    pointer-events: none;
++    transition: rotate 0.25s, translate 0.25s;
++    filter: drop-shadow(0 1px 1px rgb(42 32 24 / 0.35));
++  }
++  .lid::before {
++    content: '';
++    position: absolute;
++    inset: 0;
++    background:
++      repeating-linear-gradient(0deg, rgb(165 28 43 / 0.55) 0 6px, transparent 6px 12px),
++      repeating-linear-gradient(90deg, rgb(165 28 43 / 0.55) 0 6px, transparent 6px 12px),
++      #fff;
++    clip-path: polygon(9% 0, 91% 0, 95% 55%, 100% 86%, 95% 100%, 90% 88%, 85% 100%, 80% 88%, 75% 100%, 70% 88%, 65% 100%, 60% 88%, 55% 100%, 50% 88%, 45% 100%, 40% 88%, 35% 100%, 30% 88%, 25% 100%, 20% 88%, 15% 100%, 10% 88%, 5% 100%, 0 86%, 5% 55%);
++  }
++  .lid::after {
++    content: '';
++    position: absolute;
++    left: 4%;
++    right: 4%;
++    top: 58%;
++    height: 2px;
++    background: #7d5229;
++  }
++
++  /* Glass and jam */
++  .glass {
++    position: absolute;
++    inset: 0;
++    overflow: hidden;
++    border: 2px solid rgb(255 255 255 / 0.9);
++    border-radius: 18px 18px 24px 24px;
++    background: rgb(236 246 250 / 0.6);
++    box-shadow: 0 3px 3px -1px rgb(42 32 24 / 0.35);
++  }
++  .glass::after {
++    content: '';
++    position: absolute;
++    inset: 0;
++    background: linear-gradient(90deg, transparent 2%, rgb(255 255 255 / 0.65) 3% 6%, transparent 8% 91%, rgb(255 255 255 / 0.35) 92% 95%, transparent 96%);
++    pointer-events: none;
++  }
++  .jam {
++    position: absolute;
++    inset-inline: 0;
++    bottom: 0;
++    height: 92%;
++    background: var(--jam);
++    transition: height 0.5s;
++  }
++
++  /* Jars on shelves */
++  .shelves {
++    display: grid;
++    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
++    column-gap: 20px;
++    row-gap: 22px;
++    /* Room at the sides so the clip never cuts a focus ring or a tipped lid. */
++    margin-inline: -6px;
++    padding: 0 6px 16px;
++    overflow-x: clip;
++  }
++  .shelves.wide { grid-template-columns: minmax(0, 1fr); }
++  .shelf {
++    position: relative;
++    display: flex;
++    flex-direction: column;
++    justify-content: flex-end;
++    min-width: 0;
++    padding-top: 30px;
++  }
++  /* The board runs far past each side and is clipped by the list, so it spans the whole row. */
++  .shelf::after {
++    content: '';
++    position: absolute;
++    top: 100%;
++    left: -100vmax;
++    right: -100vmax;
++    height: 12px;
++    background: var(--wood);
++    box-shadow: 0 3px 0 var(--wood-edge);
++  }
++  .shelf.full { grid-column: 1 / -1; padding-block: 4px 8px; }
++  .jar {
++    position: relative;
++    display: flex;
++    flex: 1;
++    flex-direction: column;
++    width: 100%;
++    min-height: 194px;
++    padding: 24px 8px 16px;
++    text-align: center;
++    border-radius: 18px 18px 24px 24px;
++  }
++  button.jar { cursor: pointer; }
++  button.jar:hover .lid { translate: -50% -3px; }
++  button.jar:active .jar-label { translate: 0 1px; }
++  .jar-label {
++    position: relative;
++    display: flex;
++    flex: 1;
++    flex-direction: column;
++    align-items: center;
++    gap: 4px;
++    min-width: 0;
++    padding: 8px 6px;
++  }
++  .jar-label::before {
++    content: '';
++    position: absolute;
++    inset: 3px;
++    border: 1px solid var(--print-ink);
++    pointer-events: none;
++  }
++  .shelf:nth-child(3n + 2) .jar-label { rotate: 1deg; }
++  .wide .shelf .jar-label { rotate: none; }
++  .emoji { align-self: flex-start; padding-left: 2px; font-size: 16px; line-height: 1; }
++  .name {
++    display: block;
++    width: 100%;
++    margin-block: auto;
++    font: 700 23px/0.98 var(--hand);
++    overflow-wrap: anywhere;
++  }
++  .name-long { font-size: 19px; }
++  .name-xlong { font-size: 17px; }
++  .jar-foot { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; }
++  .jar-foot .detail { min-width: 0; font-size: 18px; text-align: left; }
++  .tick {
++    display: grid;
++    flex: none;
++    place-items: center;
++    width: 20px;
++    height: 20px;
++    margin: 4px;
++    border: 2px solid var(--ink);
++    border-radius: 3px 5px 2px 6px;
++    color: transparent;
++  }
++  .schedule { padding-inline: 2px; }
++  .jar-actions { position: relative; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 12px; }
++
++  /* A finished jar is scraped empty, with its lid askew */
++  button.jar[aria-pressed='true'] .jam { height: 12%; }
++  button.jar[aria-pressed='true'] .glass::before {
++    content: '';
++    position: absolute;
++    inset: 0;
++    background:
++      radial-gradient(ellipse 2px 24px at 6px 46%, var(--jam) 90%, transparent),
++      radial-gradient(ellipse 2px 15px at calc(100% - 6px) 66%, var(--jam) 90%, transparent);
++    opacity: 0.55;
++  }
++  button.jar[aria-pressed='true'] .lid { rotate: 13deg; translate: calc(-50% + 12px) 0; }
++  button.jar[aria-pressed='true'] .name { color: var(--faded); text-decoration: line-through var(--ink) 2px; }
++  button.jar[aria-pressed='true'] .detail { color: var(--faded); }
++  button.jar[aria-pressed='true'] .tick { color: var(--ink); }
++
++  /* Big jar */
++  .big-jar { position: relative; padding-top: 34px; text-align: center; }
++  .big-jar > .lid { top: 4px; width: 74%; height: 50px; }
++  .big-glass {
++    position: relative;
++    display: flex;
++    flex-direction: column;
++    justify-content: center;
++    min-height: 392px;
++    padding: 48px 16px 40px;
++  }
++  .big-glass > .glass { border-radius: 30px; }
++  .big-label {
++    position: relative;
++    padding: 20px 10px 16px;
++    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--red), inset 0 0 0 6px var(--paper), inset 0 0 0 7px var(--red), 0 1px 2px rgb(42 32 24 / 0.35);
++  }
++
++  /* String tags */
++  .tag {
++    position: relative;
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    gap: 6px;
++    min-height: 34px;
++    padding: 4px 12px 4px 26px;
++    border-radius: 17px 3px 3px 17px;
++    background: var(--paper);
++    color: var(--ink);
++    font: 700 22px/1 var(--hand);
++    box-shadow: 0 3px 5px rgb(42 32 24 / 0.3);
++    cursor: pointer;
++    rotate: -1.2deg;
++  }
++  .tag::before {
++    content: '';
++    position: absolute;
++    left: 9px;
++    top: calc(50% - 4px);
++    width: 8px;
++    height: 8px;
++    border-radius: 50%;
++    background: var(--wall);
++    box-shadow: 0 0 0 2px var(--wood);
++  }
++  li:nth-child(even) > .tag, .tag:nth-child(even) { rotate: 1.4deg; }
++  .tag:disabled { opacity: 0.5; cursor: not-allowed; }
++  .tag[aria-current] { background: var(--red); color: #fff; }
++  .tag.danger { color: var(--red); }
++
++  .tabs {
++    position: fixed;
++    z-index: 10;
++    inset-inline: 0;
++    bottom: 0;
++    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
++    background: var(--wall);
++    border-top: 12px solid var(--wood);
++    box-shadow: 0 -3px 0 var(--wood-edge);
++  }
++  .tabs ul { display: flex; justify-content: center; gap: 12px; }
++  .tabs li { flex: 1; max-width: 150px; }
++  .tabs .tag { width: 100%; }
++
++  .week-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
++
++  /* Week */
++  .wide .jar { min-height: 0; }
++  .wide .lid { width: 160px; }
++  .wide .jar-label { gap: 10px; padding: 12px 10px; }
++  .week-head { display: flex; align-items: center; gap: 8px; width: 100%; padding-inline: 4px; text-align: left; }
++  .week-head .name { flex: 1; min-width: 0; font-size: 26px; }
++  .week-days { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
++  .weekday { font: 500 18px/1 var(--hand); color: var(--faded); }
++  .weekday.is-today { font-weight: 700; color: var(--red); text-decoration: underline 2px; }
++  .day {
++    width: 100%;
++    max-width: 44px;
++    aspect-ratio: 1;
++    border: 2px solid var(--ink);
++    border-radius: 6px 9px 5px 10px;
++    font: 13px/1 var(--print);
++    cursor: pointer;
++  }
++  .day:disabled { cursor: default; }
++  .day.future { border: 2px dashed #a89a86; color: var(--faded); }
++  .day.off { border-color: transparent; color: #857563; }
++  .day[aria-pressed='true'] { border: 2px solid var(--print-ink); background: var(--print-ink); color: #fff; }
++
++  /* Blank labels, settings and form */
++  .heading {
++    display: table;
++    margin-bottom: 12px;
++    padding: 4px 16px 6px;
++    font: 700 26px/1 var(--hand);
++  }
++  .title-card { padding: 22px 12px 18px; text-align: center; }
++  .empty { padding: 32px 20px; text-align: center; }
++  .alert { max-width: 520px; margin: 0 auto 16px; padding: 14px 18px; font-size: 14px; color: var(--red); }
++  .add { flex: 1; min-height: 194px; padding: 16px; font: 700 26px/1.1 var(--hand); color: var(--red); cursor: pointer; }
++  .link { font: 700 20px/1.2 var(--hand); color: var(--ink); text-decoration: underline; cursor: pointer; }
++  .link.danger, .empty .link { color: var(--red); }
++  .empty .link { display: inline-block; }
++  .pref { font: 700 22px/1.1 var(--hand); }
++  .field {
++    width: 100%;
++    min-width: 0;
++    padding: 4px 6px;
++    border: 0;
++    border-bottom: 2px dotted var(--faded);
++    border-radius: 0;
++    background: transparent;
++    font: 700 22px/1.2 var(--hand);
++  }
++  .field::placeholder { color: var(--faded); }
++  .weekday-toggle {
++    min-width: 0;
++    padding-block: 6px;
++    border: 1px solid var(--faded);
++    border-radius: 6px 9px 5px 10px;
++    font: 700 19px/1 var(--hand);
++    cursor: pointer;
++  }
++  .weekday-toggle[aria-pressed='true'] { border-color: var(--red); background: var(--red); color: #fff; }
++  .swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; background: var(--jam); box-shadow: 0 0 0 1px var(--faded); cursor: pointer; }
++  .swatch[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--ink); }
++  .seal {
++    min-height: 50px;
++    padding: 6px 20px;
++    border-radius: 9999px;
++    background: var(--red);
++    color: #fff;
++    font: 700 22px/1 var(--hand);
++    cursor: pointer;
++  }
++  .seal:disabled { opacity: 0.5; cursor: not-allowed; }
+ 
+-@utility field {
+-  @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950;
++  @media (min-width: 820px) {
++    .page { padding: 0 16px 48px; }
++    /* Tags hang above the shelving, to the right of the big jar, and stay in view. */
++    .tabs {
++      position: sticky;
++      top: 0;
++      bottom: auto;
++      margin: 0 -6px 0 334px;
++      padding: 22px 6px 16px;
++      border: 0;
++      box-shadow: none;
++      background: var(--wall) repeating-linear-gradient(90deg, transparent 0 59px, var(--groove) 59px 60px) fixed;
++    }
++    .tabs ul { justify-content: flex-start; }
++    .tabs li { flex: 0 0 130px; }
++    main { margin-top: -50px; }
++    .alert { margin: 0 0 66px 340px; }
++    .columns { grid-template-columns: 292px minmax(0, 1fr); gap: 48px; align-items: start; }
++    .shelving { padding-top: 66px; }
++  }
+ }
+ 
+-:focus-visible {
+-  @apply outline-2 outline-offset-2 outline-indigo-500;
++:focus-visible,
++.focus-ring:focus-within {
++  outline: 3px solid var(--focus);
++  outline-offset: 2px;
+ }
++:root.dark .tabs :focus-visible { outline-color: #a9c0ff; }
+diff --git a/src/lib/colors.ts b/src/lib/colors.ts
+index 3f81c79..805112a 100644
+--- a/src/lib/colors.ts
++++ b/src/lib/colors.ts
+@@ -1,20 +1,11 @@
+ import type { Color } from '../types'
+ 
+-// Full class names, so Tailwind can find them at build time.
+-export const FILL: Record<Color, string> = {
+-  indigo: 'bg-indigo-500 border-indigo-500',
+-  emerald: 'bg-emerald-500 border-emerald-500',
+-  amber: 'bg-amber-500 border-amber-500',
+-  rose: 'bg-rose-500 border-rose-500',
+-  sky: 'bg-sky-500 border-sky-500',
+-  violet: 'bg-violet-500 border-violet-500',
+-}
+-
+-export const TINT: Record<Color, string> = {
+-  indigo: 'bg-indigo-100 dark:bg-indigo-500/20',
+-  emerald: 'bg-emerald-100 dark:bg-emerald-500/20',
+-  amber: 'bg-amber-100 dark:bg-amber-500/20',
+-  rose: 'bg-rose-100 dark:bg-rose-500/20',
+-  sky: 'bg-sky-100 dark:bg-sky-500/20',
+-  violet: 'bg-violet-100 dark:bg-violet-500/20',
++// The habit's colour decides the jam flavour (defined in index.css).
++export const FLAVOUR: Record<Color, string> = {
++  indigo: 'blueberry',
++  emerald: 'gooseberry',
++  amber: 'apricot',
++  rose: 'strawberry',
++  sky: 'lemon',
++  violet: 'blackcurrant',
+ }
+diff --git a/src/lib/label.ts b/src/lib/label.ts
+new file mode 100644
+index 0000000..7652c95
+--- /dev/null
++++ b/src/lib/label.ts
+@@ -0,0 +1,3 @@
++/** Longer names are written smaller so the whole name fits on a jar label. */
++export const nameClass = (name: string) =>
++  name.length > 40 ? 'name name-xlong' : name.length > 22 ? 'name name-long' : 'name'
+diff --git a/src/main.tsx b/src/main.tsx
+index fab1219..e8adf9c 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -1,6 +1,8 @@
+ import { StrictMode } from 'react'
+ import { createRoot } from 'react-dom/client'
+ import App from './App'
++import '@fontsource/caveat/500.css'
++import '@fontsource/caveat/700.css'
+ import './index.css'
+ 
+ createRoot(document.getElementById('root')!).render(
+diff --git a/src/screens/Settings.tsx b/src/screens/Settings.tsx
+index 1928c95..564b062 100644
+--- a/src/screens/Settings.tsx
++++ b/src/screens/Settings.tsx
+@@ -1,14 +1,13 @@
+ import { useState, type ChangeEvent } from 'react'
+ import { HabitForm } from '../components/HabitForm'
+ import { Header } from '../components/Header'
+-import { TINT } from '../lib/colors'
++import { FLAVOUR } from '../lib/colors'
+ import { orderedWeekdays, WEEKDAY_NAMES } from '../lib/date'
++import { nameClass } from '../lib/label'
+ import { parseData, sampleData } from '../lib/storage'
+ import type { DateKey, Habit, Theme } from '../types'
+ import type { Store } from '../useStore'
+ 
+-const secondary = 'btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700'
+-
+ const scheduleLabel = (habit: Habit, order: number[]) =>
+   habit.days.length === 7
+     ? 'Every day'
+@@ -57,115 +56,125 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+   }
+ 
+   return (
+-    <>
+-      <Header eyebrow="Make it yours" title="Settings" />
++    <div className="columns">
++      <div className="side">
++        <div className="paper framed title-card">
++          <Header eyebrow="Make it yours" title="Settings" />
++        </div>
++      </div>
+ 
+-      <section className="mb-6">
+-        <h2 className="mb-2 font-semibold">Habits</h2>
+-        <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+-          {data.habits.map((habit) => (
+-            <li key={habit.id}>
+-              {editing === habit.id ? (
+-                form(habit)
+-              ) : (
+-                <div className="flex items-center gap-3 p-3">
+-                  <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-xl text-xl ${TINT[habit.color]}`}>
+-                    {habit.emoji}
+-                  </span>
+-                  <div className="min-w-0 flex-1">
+-                    <p className="truncate font-medium">{habit.name}</p>
+-                    <p className="text-sm text-slate-500 dark:text-slate-400">{scheduleLabel(habit, order)}</p>
++      <div className="shelving">
++        <section className="mb-10">
++          <h2 className="paper heading">Habits</h2>
++          <ul className="shelves">
++            {data.habits.map((habit) => (
++              <li key={habit.id} className={editing === habit.id ? 'shelf full' : 'shelf'}>
++                {editing === habit.id ? (
++                  form(habit)
++                ) : (
++                  <div className={`jar ${FLAVOUR[habit.color]}`}>
++                    <span className="lid" aria-hidden="true" />
++                    <span className="glass" aria-hidden="true">
++                      <span className="jam" />
++                    </span>
++                    <div className="paper jar-label">
++                      <span aria-hidden="true" className="emoji">{habit.emoji}</span>
++                      <p className={nameClass(habit.name)}>{habit.name}</p>
++                      <p className="detail">{scheduleLabel(habit, order)}</p>
++                      <div className="jar-actions">
++                        <button type="button" className="link" aria-label={`Edit ${habit.name}`} onClick={() => setEditing(habit.id)}>
++                          Edit
++                        </button>
++                        <button
++                          type="button"
++                          className="link danger"
++                          aria-label={`Delete ${habit.name}`}
++                          onClick={() => {
++                            if (window.confirm(`Delete "${habit.name}" and its history?`)) deleteHabit(habit.id)
++                          }}
++                        >
++                          Delete
++                        </button>
++                      </div>
++                    </div>
+                   </div>
+-                  <button type="button" className="btn !px-2 text-indigo-600 dark:text-indigo-300" aria-label={`Edit ${habit.name}`} onClick={() => setEditing(habit.id)}>
+-                    Edit
+-                  </button>
+-                  <button
+-                    type="button"
+-                    className="btn !px-2 text-rose-600 dark:text-rose-400"
+-                    aria-label={`Delete ${habit.name}`}
+-                    onClick={() => {
+-                      if (window.confirm(`Delete "${habit.name}" and its history?`)) deleteHabit(habit.id)
+-                    }}
+-                  >
+-                    Delete
+-                  </button>
+-                </div>
++                )}
++              </li>
++            ))}
++            <li className={editing === 'new' ? 'shelf full' : 'shelf'}>
++              {editing === 'new' ? (
++                form()
++              ) : (
++                <button type="button" className="paper framed add" onClick={() => setEditing('new')}>
++                  + Add habit
++                </button>
+               )}
+             </li>
+-          ))}
+-          <li>
+-            {editing === 'new' ? (
+-              form()
+-            ) : (
+-              <button type="button" className="btn w-full !py-3 text-indigo-600 dark:text-indigo-300" onClick={() => setEditing('new')}>
+-                + Add habit
+-              </button>
+-            )}
+-          </li>
+-        </ul>
+-      </section>
+-
+-      <section className="mb-6">
+-        <h2 className="mb-2 font-semibold">Preferences</h2>
+-        <div className="card space-y-4 p-4">
+-          <label className="flex items-center justify-between gap-4 text-sm font-medium">
+-            Theme
+-            <select className="field !w-40" value={data.theme} onChange={(e) => update({ theme: e.target.value as Theme })}>
+-              <option value="system">System</option>
+-              <option value="light">Light</option>
+-              <option value="dark">Dark</option>
+-            </select>
+-          </label>
+-          <label className="flex items-center justify-between gap-4 text-sm font-medium">
+-            Week starts on
+-            <select className="field !w-40" value={data.weekStart} onChange={(e) => update({ weekStart: e.target.value === '0' ? 0 : 1 })}>
+-              <option value={1}>Monday</option>
+-              <option value={0}>Sunday</option>
+-            </select>
+-          </label>
+-        </div>
+-      </section>
++          </ul>
++        </section>
+ 
+-      <section>
+-        <h2 className="mb-2 font-semibold">Your data</h2>
+-        <div className="card p-4">
+-          <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+-            Everything is saved in this browser only. Export a backup to keep a copy or move it.
+-          </p>
+-          <div className="flex flex-wrap gap-2">
+-            <button type="button" className={secondary} onClick={exportData}>Export</button>
+-            <label className={`${secondary} focus-within:outline-2 focus-within:outline-indigo-500`}>
+-              Import
+-              <input type="file" accept="application/json,.json" className="sr-only" onChange={importData} />
++        <section className="mb-8">
++          <h2 className="paper heading">Preferences</h2>
++          <div className="paper framed space-y-4 p-5">
++            <label className="pref flex items-center justify-between gap-4">
++              Theme
++              <select className="field !w-36 shrink-0" value={data.theme} onChange={(e) => update({ theme: e.target.value as Theme })}>
++                <option value="system">System</option>
++                <option value="light">Light</option>
++                <option value="dark">Dark</option>
++              </select>
++            </label>
++            <label className="pref flex items-center justify-between gap-4">
++              Week starts on
++              <select className="field !w-36 shrink-0" value={data.weekStart} onChange={(e) => update({ weekStart: e.target.value === '0' ? 0 : 1 })}>
++                <option value={1}>Monday</option>
++                <option value={0}>Sunday</option>
++              </select>
+             </label>
+-            <button
+-              type="button"
+-              className={secondary}
+-              onClick={() => {
+-                if (!window.confirm('Replace everything with the sample habits?')) return
+-                replace({ ...sampleData(), theme: data.theme, weekStart: data.weekStart })
+-                setEditing(null)
+-                setMessage('Sample data restored.')
+-              }}
+-            >
+-              Restore samples
+-            </button>
+-            <button
+-              type="button"
+-              className="btn text-rose-600 dark:text-rose-400"
+-              onClick={() => {
+-                if (!window.confirm('Delete all habits and history? This cannot be undone.')) return
+-                update({ habits: [], done: {} })
+-                setEditing(null)
+-                setMessage('All habits deleted.')
+-              }}
+-            >
+-              Clear all
+-            </button>
+           </div>
+-          <p role="status" className="mt-3 text-sm empty:mt-0">{message}</p>
+-        </div>
+-      </section>
+-    </>
++        </section>
++
++        <section>
++          <h2 className="paper heading">Your data</h2>
++          <div className="paper framed p-5">
++            <p className="note">
++              Everything is saved in this browser only. Export a backup to keep a copy or move it.
++            </p>
++            <div className="flex flex-wrap gap-3">
++              <button type="button" className="tag" onClick={exportData}>Export</button>
++              <label className="tag focus-ring">
++                Import
++                <input type="file" accept="application/json,.json" className="sr-only" onChange={importData} />
++              </label>
++              <button
++                type="button"
++                className="tag"
++                onClick={() => {
++                  if (!window.confirm('Replace everything with the sample habits?')) return
++                  replace({ ...sampleData(), theme: data.theme, weekStart: data.weekStart })
++                  setEditing(null)
++                  setMessage('Sample data restored.')
++                }}
++              >
++                Restore samples
++              </button>
++              <button
++                type="button"
++                className="tag danger"
++                onClick={() => {
++                  if (!window.confirm('Delete all habits and history? This cannot be undone.')) return
++                  update({ habits: [], done: {} })
++                  setEditing(null)
++                  setMessage('All habits deleted.')
++                }}
++              >
++                Clear all
++              </button>
++            </div>
++            <p role="status" className="mt-3 text-sm empty:mt-0">{message}</p>
++          </div>
++        </section>
++      </div>
++    </div>
+   )
+ }
+diff --git a/src/screens/Today.tsx b/src/screens/Today.tsx
+index dada384..a998b58 100644
+--- a/src/screens/Today.tsx
++++ b/src/screens/Today.tsx
+@@ -1,8 +1,10 @@
++import { BigJar } from '../components/BigJar'
+ import { Header } from '../components/Header'
+ import { Icon } from '../components/Icon'
+-import { FILL, TINT } from '../lib/colors'
++import { FLAVOUR } from '../lib/colors'
+ import { format } from '../lib/date'
+ import { isDone, isScheduled, streak } from '../lib/habits'
++import { nameClass } from '../lib/label'
+ import type { DateKey } from '../types'
+ import type { Store } from '../useStore'
+ 
+@@ -13,83 +15,70 @@ export default function Today({ store, today }: { store: Store; today: DateKey }
+   const percent = habits.length ? Math.round((done / habits.length) * 100) : 0
+ 
+   return (
+-    <>
+-      <Header
+-        eyebrow={format(today, { weekday: 'long', month: 'long', day: 'numeric' })}
+-        title="Today"
+-      />
++    <div className="columns">
++      <div className="side">
++        <BigJar percent={percent} meter={habits.length ? "Today's progress" : undefined}>
++          <Header
++            eyebrow={format(today, { weekday: 'long', month: 'long', day: 'numeric' })}
++            title="Today"
++          />
++          {habits.length > 0 && (
++            <>
++              <p className="hand">{done === habits.length ? 'All done. Nice work!' : 'Keep going'}</p>
++              <p className="hand count">
++                {done} of {habits.length} complete
++              </p>
++              <p className="percent">{percent}%</p>
++            </>
++          )}
++        </BigJar>
++      </div>
+ 
+-      {habits.length === 0 ? (
+-        <div className="card p-8 text-center">
+-          <p className="text-4xl">🌤️</p>
+-          <p className="mt-3 font-semibold">{data.habits.length ? 'Nothing scheduled today' : 'No habits yet'}</p>
+-          <a href="#/settings" className="mt-1 inline-block text-sm text-indigo-600 dark:text-indigo-300">
+-            Manage your habits
+-          </a>
+-        </div>
+-      ) : (
+-        <>
+-          <section className="mb-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 p-5 text-white shadow-lg shadow-indigo-500/20">
+-            <div className="flex items-end justify-between">
+-              <div>
+-                <p className="text-sm text-indigo-100">
+-                  {done === habits.length ? 'All done. Nice work!' : 'Keep going'}
+-                </p>
+-                <p className="text-2xl font-semibold">
+-                  {done} of {habits.length} complete
+-                </p>
+-              </div>
+-              <p className="text-4xl font-bold tabular-nums">{percent}%</p>
+-            </div>
+-            <div
+-              role="progressbar"
+-              aria-label="Today's progress"
+-              aria-valuenow={percent}
+-              aria-valuemin={0}
+-              aria-valuemax={100}
+-              className="mt-4 h-2 overflow-hidden rounded-full bg-white/25"
+-            >
+-              <div className="h-full rounded-full bg-white transition-all duration-500" style={{ width: `${percent}%` }} />
+-            </div>
+-          </section>
+-
+-          <ul className="space-y-3">
++      <div className="shelving">
++        {habits.length === 0 ? (
++          <div className="paper framed empty">
++            <p className="text-4xl">🌤️</p>
++            <p className="hand count">{data.habits.length ? 'Nothing scheduled today' : 'No habits yet'}</p>
++            <a href="#/settings" className="link">
++              Manage your habits
++            </a>
++          </div>
++        ) : (
++          <ul className="shelves">
+             {habits.map((habit) => {
+               const checked = isDone(data, habit.id, today)
+               const days = streak(data, habit, today)
+               return (
+-                <li key={habit.id}>
++                <li key={habit.id} className="shelf">
+                   <button
+                     type="button"
+                     aria-pressed={checked}
+                     onClick={() => toggle(habit.id, today)}
+-                    className="card flex w-full cursor-pointer items-center gap-4 p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md"
++                    className={`jar ${FLAVOUR[habit.color]}`}
+                   >
+-                    <span aria-hidden="true" className={`grid size-12 shrink-0 place-items-center rounded-xl text-2xl ${TINT[habit.color]}`}>
+-                      {habit.emoji}
++                    <span className="lid" aria-hidden="true" />
++                    <span className="glass" aria-hidden="true">
++                      <span className="jam" />
+                     </span>
+-                    <span className="min-w-0 flex-1">
+-                      <span className={`block truncate font-semibold ${checked ? 'text-slate-400 line-through dark:text-slate-500' : ''}`}>
+-                        {habit.name}
+-                      </span>
+-                      <span className="block text-sm text-slate-500 dark:text-slate-400">
+-                        {days > 0 ? `🔥 ${days}-day streak` : 'Start a streak today'}
++                    <span className="paper jar-label">
++                      <span aria-hidden="true" className="emoji">{habit.emoji}</span>
++                      <span className={nameClass(habit.name)}>{habit.name}</span>
++                      <span className="jar-foot">
++                        <span className="tick" aria-hidden="true">
++                          <Icon name="check" className="size-4" />
++                        </span>
++                        <span className="detail">
++                          {days > 0 ? `🔥 ${days}-day streak` : 'Start a streak today'}
++                        </span>
+                       </span>
+                     </span>
+-                    <span
+-                      className={`grid size-8 shrink-0 place-items-center rounded-full border-2 transition ${
+-                        checked ? `${FILL[habit.color]} text-white` : 'border-slate-300 text-transparent dark:border-slate-600'
+-                      }`}
+-                    >
+-                      <Icon name="check" />
+-                    </span>
+                   </button>
+                 </li>
+               )
+             })}
+           </ul>
+-        </>
+-      )}
+-    </>
++        )}
++      </div>
++    </div>
+   )
+ }
+diff --git a/src/screens/Week.tsx b/src/screens/Week.tsx
+index 49dc0a7..645c4d2 100644
+--- a/src/screens/Week.tsx
++++ b/src/screens/Week.tsx
+@@ -1,7 +1,8 @@
+ import { useState } from 'react'
++import { BigJar } from '../components/BigJar'
+ import { Header } from '../components/Header'
+ import { Icon } from '../components/Icon'
+-import { FILL } from '../lib/colors'
++import { FLAVOUR } from '../lib/colors'
+ import { addDays, format, weekOf } from '../lib/date'
+ import { isDone, isScheduled, progress } from '../lib/habits'
+ import type { DateKey } from '../types'
+@@ -16,86 +17,90 @@ export default function Week({ store, today }: { store: Store; today: DateKey })
+   const past = days.filter((d) => d <= today)
+   const total = progress(data, data.habits, past)
+ 
+-  const nav = 'btn card grid place-items-center !p-2'
+-
+   return (
+-    <>
+-      <Header
+-        eyebrow={`${short(days[0])} – ${short(days[6])}`}
+-        title={offset === 0 ? 'This week' : offset === -1 ? 'Last week' : `${-offset} weeks ago`}
+-      />
++    <div className="columns">
++      <div className="side">
++        <BigJar percent={total.percent}>
++          <Header
++            eyebrow={`${short(days[0])} – ${short(days[6])}`}
++            title={offset === 0 ? 'This week' : offset === -1 ? 'Last week' : `${-offset} weeks ago`}
++          />
++          <p className="hand">
++            <span className="percent">{total.percent}%</span> completed
++          </p>
++        </BigJar>
+ 
+-      <div className="mb-4 flex items-center gap-2">
+-        <button type="button" className={nav} aria-label="Previous week" onClick={() => setOffset(offset - 1)}>
+-          <Icon name="left" />
+-        </button>
+-        <button type="button" className={nav} aria-label="Next week" disabled={offset >= 0} onClick={() => setOffset(offset + 1)}>
+-          <Icon name="right" />
+-        </button>
+-        {offset !== 0 && (
+-          <button type="button" className="btn text-indigo-600 dark:text-indigo-300" onClick={() => setOffset(0)}>
+-            This week
++        <div className="week-nav">
++          <button type="button" className="tag" aria-label="Previous week" onClick={() => setOffset(offset - 1)}>
++            <Icon name="left" />
+           </button>
+-        )}
+-        <p className="ml-auto text-sm text-slate-500 dark:text-slate-400">
+-          <span className="text-lg font-bold text-slate-900 dark:text-white">{total.percent}%</span> completed
+-        </p>
++          <button type="button" className="tag" aria-label="Next week" disabled={offset >= 0} onClick={() => setOffset(offset + 1)}>
++            <Icon name="right" />
++          </button>
++          {offset !== 0 && (
++            <button type="button" className="tag" onClick={() => setOffset(0)}>
++              This week
++            </button>
++          )}
++        </div>
+       </div>
+ 
+-      {data.habits.length === 0 ? (
+-        <p className="card p-8 text-center">
+-          No habits yet. <a href="#/settings" className="text-indigo-600 dark:text-indigo-300">Add one</a>
+-        </p>
+-      ) : (
+-        <ul className="space-y-3">
+-          {data.habits.map((habit) => {
+-            const stats = progress(data, [habit], past)
+-            return (
+-              <li key={habit.id} className="card p-4">
+-                <div className="mb-3 flex items-center gap-2">
+-                  <span aria-hidden="true">{habit.emoji}</span>
+-                  <h2 className="min-w-0 flex-1 truncate font-semibold">{habit.name}</h2>
+-                  <span className="text-sm text-slate-500 tabular-nums dark:text-slate-400">
+-                    {stats.done}/{stats.total}
+-                  </span>
+-                </div>
+-                <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
+-                  {days.map((day) => {
+-                    const checked = isDone(data, habit.id, day)
+-                    const off = !isScheduled(habit, day)
+-                    const future = day > today
+-                    return (
+-                      <div key={day} className="flex flex-col items-center gap-1">
+-                        <span className={`text-xs ${day === today ? 'font-bold text-indigo-600 dark:text-indigo-300' : 'text-slate-400'}`}>
+-                          {format(day, { weekday: 'short' })}
++      <div className="shelving">
++        {data.habits.length === 0 ? (
++          <p className="paper framed empty hand">
++            No habits yet. <a href="#/settings" className="link">Add one</a>
++          </p>
++        ) : (
++          <ul className="shelves wide">
++            {data.habits.map((habit) => {
++              const stats = progress(data, [habit], past)
++              return (
++                <li key={habit.id} className="shelf">
++                  <div className={`jar ${FLAVOUR[habit.color]}`}>
++                    <span className="lid" aria-hidden="true" />
++                    <span className="glass" aria-hidden="true">
++                      <span className="jam" />
++                    </span>
++                    <div className="paper jar-label">
++                      <div className="week-head">
++                        <span aria-hidden="true">{habit.emoji}</span>
++                        <h2 className="name">{habit.name}</h2>
++                        <span className="number">
++                          {stats.done}/{stats.total}
+                         </span>
+-                        <button
+-                          type="button"
+-                          aria-pressed={checked}
+-                          aria-label={`${habit.name}, ${format(day, { weekday: 'long', month: 'long', day: 'numeric' })}${off ? ', not scheduled' : ''}`}
+-                          disabled={future || (off && !checked)}
+-                          onClick={() => toggle(habit.id, day)}
+-                          className={`aspect-square w-full max-w-11 cursor-pointer rounded-xl border-2 text-sm font-medium tabular-nums transition disabled:cursor-default ${
+-                            checked
+-                              ? `${FILL[habit.color]} text-white`
+-                              : off
+-                                ? 'border-transparent text-slate-300 dark:text-slate-700'
+-                                : future
+-                                  ? 'border-dashed border-slate-200 text-slate-400 dark:border-slate-700'
+-                                  : 'border-slate-200 text-slate-500 hover:border-slate-400 dark:border-slate-700 dark:text-slate-400'
+-                          }`}
+-                        >
+-                          {format(day, { day: 'numeric' })}
+-                        </button>
+                       </div>
+-                    )
+-                  })}
+-                </div>
+-              </li>
+-            )
+-          })}
+-        </ul>
+-      )}
+-    </>
++                      <div className="week-days">
++                        {days.map((day) => {
++                          const checked = isDone(data, habit.id, day)
++                          const off = !isScheduled(habit, day)
++                          const future = day > today
++                          return (
++                            <div key={day} className="flex flex-col items-center gap-1">
++                              <span className={day === today ? 'weekday is-today' : 'weekday'}>
++                                {format(day, { weekday: 'short' })}
++                              </span>
++                              <button
++                                type="button"
++                                aria-pressed={checked}
++                                aria-label={`${habit.name}, ${format(day, { weekday: 'long', month: 'long', day: 'numeric' })}${off ? ', not scheduled' : ''}`}
++                                disabled={future || (off && !checked)}
++                                onClick={() => toggle(habit.id, day)}
++                                className={`day ${off ? 'off' : future ? 'future' : ''}`}
++                              >
++                                {format(day, { day: 'numeric' })}
++                              </button>
++                            </div>
++                          )
++                        })}
++                      </div>
++                    </div>
++                  </div>
++                </li>
++              )
++            })}
++          </ul>
++        )}
++      </div>
++    </div>
+   )
+ }

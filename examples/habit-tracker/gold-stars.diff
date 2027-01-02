@@ -1,0 +1,1010 @@
+diff --git a/DESIGN.md b/DESIGN.md
+new file mode 100644
+index 0000000..6921e28
+--- /dev/null
++++ b/DESIGN.md
+@@ -0,0 +1,136 @@
++---
++version: alpha
++name: Gold Stars
++description: A child's reward chart taped to the wall. Jobs are ruled rows with one star square each, and every finished job earns a gold star sticker.
++colors:
++  primary: "#1d2a5c"
++  surface: "#fffdf4"
++  wall: "#e8ecea"
++  red: "#b42a20"
++  blue: "#2456b8"
++  green: "#1d6f5c"
++  sun: "#ffd34d"
++  stripe: "#eef3fc"
++  muted: "#4f587d"
++typography:
++  display:
++    fontFamily: Chewy
++    fontSize: 92px
++    fontWeight: 400
++    lineHeight: 0.95
++  heading:
++    fontFamily: Chewy
++    fontSize: 22px
++    fontWeight: 400
++    lineHeight: 1
++  job:
++    fontFamily: Andika
++    fontSize: 21px
++    fontWeight: 700
++    lineHeight: 1.2
++  small:
++    fontFamily: Andika
++    fontSize: 13px
++    fontWeight: 400
++    lineHeight: 1.3
++rounded:
++  sm: 8px
++  tab: 14px
++  full: 9999px
++spacing:
++  xs: 4px
++  sm: 8px
++  md: 16px
++  lg: 36px
++  row: 76px
++  star: 92px
++components:
++  chart:
++    backgroundColor: "{colors.surface}"
++    textColor: "{colors.primary}"
++    typography: "{typography.job}"
++    padding: 36px
++  wall:
++    backgroundColor: "{colors.wall}"
++    textColor: "{colors.primary}"
++  column-head:
++    backgroundColor: "{colors.sun}"
++    textColor: "{colors.primary}"
++    typography: "{typography.heading}"
++  row:
++    backgroundColor: "{colors.surface}"
++    textColor: "{colors.primary}"
++    typography: "{typography.job}"
++    height: 76px
++  row-even:
++    backgroundColor: "{colors.stripe}"
++    textColor: "{colors.primary}"
++  row-done:
++    backgroundColor: "{colors.surface}"
++    textColor: "{colors.muted}"
++  number-red:
++    backgroundColor: "{colors.red}"
++    textColor: "{colors.surface}"
++    rounded: "{rounded.full}"
++    size: 34px
++  number-blue:
++    backgroundColor: "{colors.blue}"
++    textColor: "{colors.surface}"
++    rounded: "{rounded.full}"
++  add-button:
++    backgroundColor: "{colors.green}"
++    textColor: "{colors.surface}"
++    typography: "{typography.heading}"
++    rounded: "{rounded.full}"
++    height: 48px
++  tab:
++    backgroundColor: "{colors.surface}"
++    textColor: "{colors.primary}"
++    typography: "{typography.heading}"
++    rounded: "{rounded.tab}"
++  tab-pressed:
++    backgroundColor: "{colors.primary}"
++    textColor: "{colors.surface}"
++  footnote:
++    backgroundColor: "{colors.surface}"
++    textColor: "{colors.muted}"
++    typography: "{typography.small}"
++  title:
++    backgroundColor: "{colors.surface}"
++    textColor: "{colors.red}"
++    typography: "{typography.display}"
++---
++
++## Overview
++
++This look follows a reward chart for a child: a sheet of card taped to a wall, a ruled table of jobs, and a column where stickers go. It is large, plain and cheerful. A finished job is not ticked, it is rewarded.
++
++## Colors
++
++Felt pen colours on off white card: navy for rules and text, red, blue and green taken in turn for the number dots, yellow for the column header, and a pale blue stripe on every second row. Muted is for the category word and done jobs.
++
++## Typography
++
++**Chewy** for the title, headings, times and buttons, as if written with a fat marker. **Andika**, a face made for early readers, for the job names.
++
++## Layout
++
++Title with the count in a hand drawn circle, then a line of empty star outlines, one per job, then a write-in line, folder tabs and the chart. The chart has two columns: the job and a 92px star square. The star square is the largest target in the row. On a phone the square narrows to 74px and the time moves under the name.
++
++## Shapes
++
++Ruled table with 3px outer rules, round number dots, two strips of paper tape at the top corners, dashed star outlines where stickers will go.
++
++## Components
++
++- **Star square (checkbox):** a dashed outline that becomes a gold sticker with a white edge, turned a little differently in each row.
++- **Progress:** the row of stars at the top fills from the left as jobs are done.
++- **Done job:** muted and crossed through in red.
++- **Tabs (filters):** folder tabs sitting on the table; the pressed tab is solid navy.
++
++## Do's and Don'ts
++
++- Do give the sticker its own ruled column.
++- Do rotate stickers so they look placed by hand.
++- Don't replace the star with a tick.
++- Don't add soft shadows to rows.
+diff --git a/package.json b/package.json
+index 741738f..089d6f0 100644
+--- a/package.json
++++ b/package.json
+@@ -9,6 +9,8 @@
+     "preview": "vite preview"
+   },
+   "dependencies": {
++    "@fontsource/andika": "^6.0.3",
++    "@fontsource/chewy": "^6.0.0",
+     "react": "^19.3.1",
+     "react-dom": "^19.3.1"
+   },
+diff --git a/public/favicon.svg b/public/favicon.svg
+index dc6dc94..35a1776 100644
+--- a/public/favicon.svg
++++ b/public/favicon.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#4f46e5"/><path d="M9 17l5 5 9-11" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 4L64.7 31.8L95.7 37.2L73.8 59.7L78.2 90.8L50 77L21.8 90.8L26.2 59.7L4.3 37.2L35.3 31.8Z" fill="#ffc526" stroke="#1d2a5c" stroke-width="5" stroke-linejoin="round"/></svg>
+diff --git a/src/App.tsx b/src/App.tsx
+index 3633f95..735bf13 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -31,15 +31,15 @@ export default function App() {
+   }, [])
+ 
+   return (
+-    <div className="mx-auto min-h-dvh max-w-2xl px-4 pt-6 pb-28 sm:pt-24">
+-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:top-0 sm:bottom-auto sm:border-t-0 sm:border-b dark:border-slate-800 dark:bg-slate-900/85">
+-        <ul className="mx-auto flex max-w-2xl gap-1 p-2">
++    <div className="mx-auto min-h-dvh max-w-2xl px-2 pt-4 pb-28 sm:px-4 sm:pt-24 sm:pb-10">
++      <nav className="fixed inset-x-0 bottom-0 z-10 border-t-[3px] border-ink bg-wall pb-[env(safe-area-inset-bottom)] sm:top-0 sm:bottom-auto sm:border-t-0 sm:border-b-[3px]">
++        <ul className="mx-auto flex max-w-2xl gap-1.5 px-3 pb-2 sm:pt-3 sm:pb-0">
+           {TABS.map((tab) => (
+             <li key={tab.id} className="flex-1">
+               <a
+                 href={`#/${tab.id}`}
+                 aria-current={screen === tab.id ? 'page' : undefined}
+-                className="flex flex-col items-center gap-1 rounded-xl py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 aria-[current]:bg-indigo-50 aria-[current]:text-indigo-600 sm:flex-row sm:justify-center sm:gap-2 sm:text-sm dark:text-slate-400 dark:hover:bg-slate-800 dark:aria-[current]:bg-indigo-500/15 dark:aria-[current]:text-indigo-300"
++                className="flex flex-col items-center gap-0.5 rounded-b-[14px] border-2 border-t-0 border-ink bg-card py-1.5 font-marker text-lg leading-6 hover:bg-stripe aria-[current]:bg-ink aria-[current]:text-card sm:flex-row sm:justify-center sm:gap-2 sm:rounded-t-[14px] sm:rounded-b-none sm:border-t-2 sm:border-b-0 sm:py-2 sm:text-[22px]"
+               >
+                 <Icon name={tab.icon} />
+                 {tab.label}
+@@ -49,17 +49,19 @@ export default function App() {
+         </ul>
+       </nav>
+ 
+-      {store.saveFailed && (
+-        <p role="alert" className="mb-4 rounded-xl bg-rose-100 p-3 text-sm text-rose-800">
+-          Your browser is blocking storage, so changes will be lost when you close this tab.
+-        </p>
+-      )}
++      <div className="sheet">
++        {store.saveFailed && (
++          <p role="alert" className="mb-4 border-2 border-red p-3 text-sm text-red">
++            Your browser is blocking storage, so changes will be lost when you close this tab.
++          </p>
++        )}
+ 
+-      <main>
+-        {screen === 'today' && <Today store={store} today={today} />}
+-        {screen === 'week' && <Week store={store} today={today} />}
+-        {screen === 'settings' && <Settings store={store} today={today} />}
+-      </main>
++        <main>
++          {screen === 'today' && <Today store={store} today={today} />}
++          {screen === 'week' && <Week store={store} today={today} />}
++          {screen === 'settings' && <Settings store={store} today={today} />}
++        </main>
++      </div>
+     </div>
+   )
+ }
+diff --git a/src/components/HabitForm.tsx b/src/components/HabitForm.tsx
+index a58c634..b9ad341 100644
+--- a/src/components/HabitForm.tsx
++++ b/src/components/HabitForm.tsx
+@@ -1,5 +1,5 @@
+ import { useState, type FormEvent } from 'react'
+-import { FILL } from '../lib/colors'
++import { PEN } from '../lib/colors'
+ import { orderedWeekdays, WEEKDAY_NAMES } from '../lib/date'
+ import { COLORS, type DateKey, type Habit, type WeekStart } from '../types'
+ 
+@@ -32,33 +32,33 @@ export function HabitForm({ habit, today, weekStart, onSave, onCancel }: Props)
+   }
+ 
+   return (
+-    <form onSubmit={submit} className="space-y-4 p-4">
++    <form onSubmit={submit} className="space-y-4 p-2 sm:p-4">
+       <div className="flex gap-2">
+         <input className="field !w-16 text-center" aria-label="Emoji" value={emoji} maxLength={8} onChange={(e) => setEmoji(e.target.value)} />
+         <input className="field" aria-label="Habit name" placeholder="Habit name" value={name} maxLength={60} autoFocus onChange={(e) => setName(e.target.value)} />
+       </div>
+ 
+       <fieldset>
+-        <legend className="mb-2 text-sm font-medium">Repeat on</legend>
+-        <div className="grid grid-cols-7 gap-1">
++        <legend className="mb-2 font-bold">Repeat on</legend>
++        <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
+           {orderedWeekdays(weekStart).map((day) => (
+             <button
+               key={day}
+               type="button"
+               aria-pressed={days.includes(day)}
+               onClick={() => setDays(days.includes(day) ? days.filter((d) => d !== day) : [...days, day])}
+-              className="btn bg-slate-100 !px-0 aria-pressed:bg-indigo-600 aria-pressed:text-white dark:bg-slate-800"
++              className="btn border-2 border-ink !px-0 aria-pressed:bg-ink aria-pressed:text-card"
+             >
+               {WEEKDAY_NAMES[day]}
+             </button>
+           ))}
+         </div>
+-        {days.length === 0 && <p className="mt-1 text-sm text-rose-600">Pick at least one day.</p>}
++        {days.length === 0 && <p className="mt-1 text-sm text-red">Pick at least one day.</p>}
+       </fieldset>
+ 
+       <fieldset>
+-        <legend className="mb-2 text-sm font-medium">Color</legend>
+-        <div className="flex gap-3">
++        <legend className="mb-2 font-bold">Color</legend>
++        <div className="flex flex-wrap gap-3">
+           {COLORS.map((c) => (
+             <button
+               key={c}
+@@ -66,15 +66,15 @@ export function HabitForm({ habit, today, weekStart, onSave, onCancel }: Props)
+               aria-label={c}
+               aria-pressed={color === c}
+               onClick={() => setColor(c)}
+-              className={`size-8 cursor-pointer rounded-full ring-offset-2 ring-offset-white aria-pressed:ring-2 aria-pressed:ring-slate-500 dark:ring-offset-slate-900 ${FILL[c]}`}
++              className={`size-8 cursor-pointer rounded-full bg-(--pen) ring-offset-2 ring-offset-card aria-pressed:ring-3 aria-pressed:ring-ink ${PEN[c]}`}
+             />
+           ))}
+         </div>
+       </fieldset>
+ 
+       <div className="flex justify-end gap-2">
+-        <button type="button" className="btn hover:bg-slate-100 dark:hover:bg-slate-800" onClick={onCancel}>Cancel</button>
+-        <button type="submit" disabled={!valid} className="btn bg-indigo-600 text-white hover:bg-indigo-500">Save habit</button>
++        <button type="button" className="btn btn-line" onClick={onCancel}>Cancel</button>
++        <button type="submit" disabled={!valid} className="btn btn-solid">Save habit</button>
+       </div>
+     </form>
+   )
+diff --git a/src/components/Header.tsx b/src/components/Header.tsx
+index 407a194..eaaee7e 100644
+--- a/src/components/Header.tsx
++++ b/src/components/Header.tsx
+@@ -1,8 +1,13 @@
+-export function Header({ eyebrow, title }: { eyebrow: string; title: string }) {
++import type { ReactNode } from 'react'
++
++export function Header({ eyebrow, title, aside }: { eyebrow: string; title: string; aside?: ReactNode }) {
+   return (
+-    <header className="mb-6">
+-      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{eyebrow}</p>
+-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
++    <header className="mb-5">
++      <p className="text-sm text-muted">{eyebrow}</p>
++      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
++        <h1 className="font-marker text-[clamp(3.25rem,16vw,5.75rem)] leading-[0.95] text-red">{title}</h1>
++        {aside}
++      </div>
+     </header>
+   )
+ }
+diff --git a/src/components/Star.tsx b/src/components/Star.tsx
+new file mode 100644
+index 0000000..2ad4cd7
+--- /dev/null
++++ b/src/components/Star.tsx
+@@ -0,0 +1,15 @@
++const STAR =
++  'M50 4L64.7 31.8L95.7 37.2L73.8 59.7L78.2 90.8L50 77L21.8 90.8L26.2 59.7L4.3 37.2L35.3 31.8Z'
++
++// Plumper points, leaving room for a date in the middle.
++const PLUMP =
++  'M50 2L69.4 27.3L99.4 37.9L81.4 64.2L80.6 96.1L50 87L19.4 96.1L18.6 64.2L0.6 37.9L30.6 27.3Z'
++
++/** A dashed outline where a sticker will go, or the gold sticker itself. */
++export function Star({ gold, plump, className }: { gold: boolean; plump?: boolean; className: string }) {
++  return (
++    <svg viewBox="-2 -2 104 104" aria-hidden="true" className={`overflow-visible ${gold ? 'star-gold' : 'star-empty'} ${className}`}>
++      <path d={plump ? PLUMP : STAR} />
++    </svg>
++  )
++}
+diff --git a/src/index.css b/src/index.css
+index 37f1496..c28f113 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,31 +1,252 @@
++/* Gold Stars: a reward chart taped to the wall. See DESIGN.md. */
++@import '@fontsource/chewy/400.css';
++@import '@fontsource/andika/400.css';
++@import '@fontsource/andika/700.css';
+ @import 'tailwindcss';
+ 
+-@custom-variant dark (&:where(.dark, .dark *));
++@theme {
++  --font-sans: 'Andika', ui-sans-serif, system-ui, sans-serif;
++  --font-marker: 'Chewy', 'Andika', cursive;
++}
++
++@theme inline {
++  --color-ink: var(--ink);
++  --color-card: var(--card);
++  --color-wall: var(--wall);
++  --color-stripe: var(--stripe);
++  --color-muted: var(--muted);
++  --color-red: var(--red);
++  --color-blue: var(--blue);
++}
+ 
+ :root {
+   color-scheme: light;
++  --ink: #1d2a5c;
++  --card: #fffdf4;
++  --wall: #e8ecea;
++  --stripe: #eef3fc;
++  --muted: #4f587d;
++  --red: #b42a20;
++  --blue: #2456b8;
++  --green: #1d6f5c;
++  --sun: #ffd34d;
++  --sun-ink: #1d2a5c;
++  --gold: #ffc526;
++  --tape: rgb(214 196 140 / 0.55);
+ }
+ 
++/* The same chart by lamplight. DESIGN.md only gives the daytime colours. */
+ :root.dark {
+   color-scheme: dark;
++  --ink: #fffdf4;
++  --card: #1f2747;
++  --wall: #12172a;
++  --stripe: #28325a;
++  --muted: #bcc3e0;
++  --red: #ff9388;
++  --blue: #98b7ff;
++  --tape: rgb(214 196 140 / 0.35);
+ }
+ 
+-body {
+-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
++@layer base {
++  body {
++    @apply bg-wall text-ink antialiased;
++  }
++
++  :focus-visible {
++    outline: 3px solid var(--blue);
++    outline-offset: 2px;
++  }
+ }
+ 
+-@utility card {
+-  @apply rounded-2xl border border-slate-200/70 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
++@layer components {
++  /* The sheet of card, with paper tape on its top corners. */
++  .sheet {
++    position: relative;
++    background: var(--card);
++    padding: 36px 12px 24px;
++    box-shadow: 0 3px 14px rgb(29 42 92 / 0.18);
++  }
++  .sheet::before,
++  .sheet::after {
++    content: '';
++    position: absolute;
++    top: -8px;
++    width: 76px;
++    height: 24px;
++    background: var(--tape);
++  }
++  .sheet::before {
++    left: -8px;
++    transform: rotate(-38deg) translate(-4px, 6px);
++  }
++  .sheet::after {
++    right: -8px;
++    transform: rotate(38deg) translate(4px, 6px);
++  }
++  @media (width >= 40rem) {
++    .sheet {
++      padding: 36px;
++    }
++  }
++
++  /* Ruled table: 3px outer rules, lighter rules inside, striped even rows. */
++  .chart {
++    border: 3px solid var(--ink);
++    background: var(--card);
++  }
++  .chart-rows > li + li {
++    border-top: 2px solid var(--ink);
++  }
++  .chart-rows > li:nth-child(even) {
++    background: var(--stripe);
++  }
++  .chart-head {
++    border-bottom: 3px solid var(--ink);
++    background: var(--sun);
++    color: var(--sun-ink);
++    font-family: var(--font-marker);
++    font-size: 22px;
++    line-height: 1.15;
++    padding: 10px 12px;
++  }
++
++  /* Round dot holding each habit's emoji, ringed in its felt pen colour. */
++  .dot {
++    display: grid;
++    flex-shrink: 0;
++    place-items: center;
++    width: 38px;
++    height: 38px;
++    border: 4px solid var(--pen);
++    border-radius: 9999px;
++    background: #fffdf4;
++    color: #1d2a5c;
++    font-size: 18px;
++    line-height: 1;
++  }
++
++  /* The star square: its own ruled column. */
++  .star-square {
++    display: grid;
++    flex-shrink: 0;
++    place-items: center;
++    align-self: stretch;
++    width: 74px;
++    border-left: 3px solid var(--ink);
++  }
++  @media (width >= 40rem) {
++    .star-square {
++      width: 92px;
++    }
++  }
++
++  .star-empty {
++    fill: none;
++    stroke: var(--muted);
++    stroke-width: 4;
++    stroke-dasharray: 9 7;
++    stroke-linejoin: round;
++  }
++  .star-gold {
++    fill: var(--gold);
++    stroke: #fff;
++    stroke-width: 7;
++    stroke-linejoin: round;
++    filter: drop-shadow(0 0 1px rgb(29 42 92 / 0.7)) drop-shadow(0 1px 1px rgb(29 42 92 / 0.35));
++  }
++
++  /* Stickers placed by hand. */
++  .chart-rows > li:nth-child(5n + 1) .star-gold,
++  .stars > :nth-child(5n + 1) {
++    rotate: -11deg;
++  }
++  .chart-rows > li:nth-child(5n + 2) .star-gold,
++  .stars > :nth-child(5n + 2) {
++    rotate: 8deg;
++  }
++  .chart-rows > li:nth-child(5n + 3) .star-gold,
++  .stars > :nth-child(5n + 3) {
++    rotate: -4deg;
++  }
++  .chart-rows > li:nth-child(5n + 4) .star-gold,
++  .stars > :nth-child(5n + 4) {
++    rotate: 13deg;
++  }
++  .chart-rows > li:nth-child(5n) .star-gold,
++  .stars > :nth-child(5n) {
++    rotate: -7deg;
++  }
++
++  /* On the week grid each day gets its own small tilt, and a thinner edge. */
++  .day .star-gold {
++    stroke-width: 5;
++  }
++  .chart-rows > li .day:nth-child(odd) .star-gold {
++    rotate: -6deg;
++  }
++  .chart-rows > li .day:nth-child(even) .star-gold {
++    rotate: 7deg;
++  }
++
++  .job {
++    font-size: 19px;
++    font-weight: 700;
++    line-height: 1.2;
++    overflow-wrap: anywhere;
++  }
++  @media (width >= 40rem) {
++    .job {
++      font-size: 21px;
++    }
++  }
++  .job-done {
++    color: var(--muted);
++    text-decoration: line-through;
++    text-decoration-color: var(--red);
++    text-decoration-thickness: 3px;
++  }
++
++  /* A count circled by hand. */
++  .circled {
++    display: grid;
++    flex-shrink: 0;
++    place-items: center;
++    min-width: 5.5rem;
++    aspect-ratio: 1.15;
++    border: 3px solid var(--red);
++    border-radius: 48% 52% 45% 55% / 55% 46% 54% 45%;
++    rotate: -5deg;
++    color: var(--red);
++    font-family: var(--font-marker);
++    font-size: 2.25rem;
++    line-height: 1;
++  }
++
++  .heading {
++    font-family: var(--font-marker);
++    font-size: 1.625rem;
++    line-height: 1.1;
++    margin-bottom: 0.5rem;
++  }
+ }
+ 
+ @utility btn {
+-  @apply cursor-pointer rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
++  @apply cursor-pointer rounded-full px-4 py-2 font-marker text-lg leading-6 transition disabled:cursor-not-allowed disabled:opacity-40;
+ }
+ 
+-@utility field {
+-  @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950;
++@utility btn-line {
++  border: 2px solid var(--ink);
++  background: var(--card);
++  @apply not-disabled:hover:bg-stripe;
++}
++
++@utility btn-solid {
++  border: 2px solid var(--green);
++  background: var(--green);
++  color: #fffdf4;
+ }
+ 
+-:focus-visible {
+-  @apply outline-2 outline-offset-2 outline-indigo-500;
++@utility field {
++  @apply w-full rounded-lg border-2 border-ink bg-card px-3 py-2 text-base text-ink placeholder:text-muted;
+ }
+diff --git a/src/lib/colors.ts b/src/lib/colors.ts
+index 3f81c79..c5def67 100644
+--- a/src/lib/colors.ts
++++ b/src/lib/colors.ts
+@@ -1,20 +1,11 @@
+ import type { Color } from '../types'
+ 
+-// Full class names, so Tailwind can find them at build time.
+-export const FILL: Record<Color, string> = {
+-  indigo: 'bg-indigo-500 border-indigo-500',
+-  emerald: 'bg-emerald-500 border-emerald-500',
+-  amber: 'bg-amber-500 border-amber-500',
+-  rose: 'bg-rose-500 border-rose-500',
+-  sky: 'bg-sky-500 border-sky-500',
+-  violet: 'bg-violet-500 border-violet-500',
+-}
+-
+-export const TINT: Record<Color, string> = {
+-  indigo: 'bg-indigo-100 dark:bg-indigo-500/20',
+-  emerald: 'bg-emerald-100 dark:bg-emerald-500/20',
+-  amber: 'bg-amber-100 dark:bg-amber-500/20',
+-  rose: 'bg-rose-100 dark:bg-rose-500/20',
+-  sky: 'bg-sky-100 dark:bg-sky-500/20',
+-  violet: 'bg-violet-100 dark:bg-violet-500/20',
++// Felt pen shades of the six habit colours. Full class names, so Tailwind can find them at build time.
++export const PEN: Record<Color, string> = {
++  indigo: '[--pen:#3b3f99]',
++  emerald: '[--pen:#1d6f5c]',
++  amber: '[--pen:#e08a00]',
++  rose: '[--pen:#b42a20]',
++  sky: '[--pen:#2f8fd8]',
++  violet: '[--pen:#7b3fa8]',
+ }
+diff --git a/src/screens/Settings.tsx b/src/screens/Settings.tsx
+index 1928c95..553095f 100644
+--- a/src/screens/Settings.tsx
++++ b/src/screens/Settings.tsx
+@@ -1,13 +1,13 @@
+ import { useState, type ChangeEvent } from 'react'
+ import { HabitForm } from '../components/HabitForm'
+ import { Header } from '../components/Header'
+-import { TINT } from '../lib/colors'
++import { PEN } from '../lib/colors'
+ import { orderedWeekdays, WEEKDAY_NAMES } from '../lib/date'
+ import { parseData, sampleData } from '../lib/storage'
+ import type { DateKey, Habit, Theme } from '../types'
+ import type { Store } from '../useStore'
+ 
+-const secondary = 'btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700'
++const secondary = 'btn btn-line'
+ 
+ const scheduleLabel = (habit: Habit, order: number[]) =>
+   habit.days.length === 7
+@@ -61,27 +61,27 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+       <Header eyebrow="Make it yours" title="Settings" />
+ 
+       <section className="mb-6">
+-        <h2 className="mb-2 font-semibold">Habits</h2>
+-        <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
++        <h2 className="heading">Habits</h2>
++        <ul className="chart chart-rows">
+           {data.habits.map((habit) => (
+             <li key={habit.id}>
+               {editing === habit.id ? (
+                 form(habit)
+               ) : (
+-                <div className="flex items-center gap-3 p-3">
+-                  <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-xl text-xl ${TINT[habit.color]}`}>
++                <div className="flex items-center gap-2 px-2 py-3 sm:gap-3 sm:px-3">
++                  <span aria-hidden="true" className={`dot ${PEN[habit.color]}`}>
+                     {habit.emoji}
+                   </span>
+                   <div className="min-w-0 flex-1">
+-                    <p className="truncate font-medium">{habit.name}</p>
+-                    <p className="text-sm text-slate-500 dark:text-slate-400">{scheduleLabel(habit, order)}</p>
++                    <p className="job">{habit.name}</p>
++                    <p className="text-[13px] text-muted">{scheduleLabel(habit, order)}</p>
+                   </div>
+-                  <button type="button" className="btn !px-2 text-indigo-600 dark:text-indigo-300" aria-label={`Edit ${habit.name}`} onClick={() => setEditing(habit.id)}>
++                  <button type="button" className="btn !px-1.5 text-blue underline" aria-label={`Edit ${habit.name}`} onClick={() => setEditing(habit.id)}>
+                     Edit
+                   </button>
+                   <button
+                     type="button"
+-                    className="btn !px-2 text-rose-600 dark:text-rose-400"
++                    className="btn !px-1.5 text-red underline"
+                     aria-label={`Delete ${habit.name}`}
+                     onClick={() => {
+                       if (window.confirm(`Delete "${habit.name}" and its history?`)) deleteHabit(habit.id)
+@@ -93,11 +93,11 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+               )}
+             </li>
+           ))}
+-          <li>
++          <li className="p-2">
+             {editing === 'new' ? (
+               form()
+             ) : (
+-              <button type="button" className="btn w-full !py-3 text-indigo-600 dark:text-indigo-300" onClick={() => setEditing('new')}>
++              <button type="button" className="btn btn-solid min-h-12 w-full !text-[22px]" onClick={() => setEditing('new')}>
+                 + Add habit
+               </button>
+             )}
+@@ -106,19 +106,19 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+       </section>
+ 
+       <section className="mb-6">
+-        <h2 className="mb-2 font-semibold">Preferences</h2>
+-        <div className="card space-y-4 p-4">
+-          <label className="flex items-center justify-between gap-4 text-sm font-medium">
++        <h2 className="heading">Preferences</h2>
++        <div className="chart space-y-4 p-3 sm:p-4">
++          <label className="flex items-center justify-between gap-4 font-bold">
+             Theme
+-            <select className="field !w-40" value={data.theme} onChange={(e) => update({ theme: e.target.value as Theme })}>
++            <select className="field !w-36" value={data.theme} onChange={(e) => update({ theme: e.target.value as Theme })}>
+               <option value="system">System</option>
+               <option value="light">Light</option>
+               <option value="dark">Dark</option>
+             </select>
+           </label>
+-          <label className="flex items-center justify-between gap-4 text-sm font-medium">
++          <label className="flex items-center justify-between gap-4 font-bold">
+             Week starts on
+-            <select className="field !w-40" value={data.weekStart} onChange={(e) => update({ weekStart: e.target.value === '0' ? 0 : 1 })}>
++            <select className="field !w-36" value={data.weekStart} onChange={(e) => update({ weekStart: e.target.value === '0' ? 0 : 1 })}>
+               <option value={1}>Monday</option>
+               <option value={0}>Sunday</option>
+             </select>
+@@ -127,14 +127,14 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+       </section>
+ 
+       <section>
+-        <h2 className="mb-2 font-semibold">Your data</h2>
+-        <div className="card p-4">
+-          <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
++        <h2 className="heading">Your data</h2>
++        <div className="chart p-3 sm:p-4">
++          <p className="mb-3 text-sm text-muted">
+             Everything is saved in this browser only. Export a backup to keep a copy or move it.
+           </p>
+           <div className="flex flex-wrap gap-2">
+             <button type="button" className={secondary} onClick={exportData}>Export</button>
+-            <label className={`${secondary} focus-within:outline-2 focus-within:outline-indigo-500`}>
++            <label className={`${secondary} focus-within:outline-3 focus-within:outline-blue`}>
+               Import
+               <input type="file" accept="application/json,.json" className="sr-only" onChange={importData} />
+             </label>
+@@ -152,7 +152,7 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+             </button>
+             <button
+               type="button"
+-              className="btn text-rose-600 dark:text-rose-400"
++              className="btn text-red underline"
+               onClick={() => {
+                 if (!window.confirm('Delete all habits and history? This cannot be undone.')) return
+                 update({ habits: [], done: {} })
+diff --git a/src/screens/Today.tsx b/src/screens/Today.tsx
+index dada384..da2bbdb 100644
+--- a/src/screens/Today.tsx
++++ b/src/screens/Today.tsx
+@@ -1,6 +1,6 @@
+ import { Header } from '../components/Header'
+-import { Icon } from '../components/Icon'
+-import { FILL, TINT } from '../lib/colors'
++import { Star } from '../components/Star'
++import { PEN } from '../lib/colors'
+ import { format } from '../lib/date'
+ import { isDone, isScheduled, streak } from '../lib/habits'
+ import type { DateKey } from '../types'
+@@ -17,77 +17,72 @@ export default function Today({ store, today }: { store: Store; today: DateKey }
+       <Header
+         eyebrow={format(today, { weekday: 'long', month: 'long', day: 'numeric' })}
+         title="Today"
++        aside={habits.length > 0 && <p className="circled tabular-nums">{percent}%</p>}
+       />
+ 
+       {habits.length === 0 ? (
+-        <div className="card p-8 text-center">
++        <div className="chart p-8 text-center">
+           <p className="text-4xl">🌤️</p>
+-          <p className="mt-3 font-semibold">{data.habits.length ? 'Nothing scheduled today' : 'No habits yet'}</p>
+-          <a href="#/settings" className="mt-1 inline-block text-sm text-indigo-600 dark:text-indigo-300">
++          <p className="job mt-3">{data.habits.length ? 'Nothing scheduled today' : 'No habits yet'}</p>
++          <a href="#/settings" className="mt-1 inline-block text-blue underline">
+             Manage your habits
+           </a>
+         </div>
+       ) : (
+         <>
+-          <section className="mb-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 p-5 text-white shadow-lg shadow-indigo-500/20">
+-            <div className="flex items-end justify-between">
+-              <div>
+-                <p className="text-sm text-indigo-100">
+-                  {done === habits.length ? 'All done. Nice work!' : 'Keep going'}
+-                </p>
+-                <p className="text-2xl font-semibold">
+-                  {done} of {habits.length} complete
+-                </p>
+-              </div>
+-              <p className="text-4xl font-bold tabular-nums">{percent}%</p>
+-            </div>
+-            <div
+-              role="progressbar"
+-              aria-label="Today's progress"
+-              aria-valuenow={percent}
+-              aria-valuemin={0}
+-              aria-valuemax={100}
+-              className="mt-4 h-2 overflow-hidden rounded-full bg-white/25"
+-            >
+-              <div className="h-full rounded-full bg-white transition-all duration-500" style={{ width: `${percent}%` }} />
++          <div
++            role="progressbar"
++            aria-label="Today's progress"
++            aria-valuenow={percent}
++            aria-valuemin={0}
++            aria-valuemax={100}
++            className="stars mb-5 flex flex-wrap gap-2"
++          >
++            {habits.map((habit, i) => (
++              <Star key={habit.id} gold={i < done} className="size-11" />
++            ))}
++          </div>
++
++          <div className="chart">
++            <div className="chart-head flex flex-wrap items-baseline justify-between gap-x-4">
++              <p>{done === habits.length ? 'All done. Nice work!' : 'Keep going'}</p>
++              <p>
++                {done} of {habits.length} complete
++              </p>
+             </div>
+-          </section>
+ 
+-          <ul className="space-y-3">
+-            {habits.map((habit) => {
+-              const checked = isDone(data, habit.id, today)
+-              const days = streak(data, habit, today)
+-              return (
+-                <li key={habit.id}>
+-                  <button
+-                    type="button"
+-                    aria-pressed={checked}
+-                    onClick={() => toggle(habit.id, today)}
+-                    className="card flex w-full cursor-pointer items-center gap-4 p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md"
+-                  >
+-                    <span aria-hidden="true" className={`grid size-12 shrink-0 place-items-center rounded-xl text-2xl ${TINT[habit.color]}`}>
+-                      {habit.emoji}
+-                    </span>
+-                    <span className="min-w-0 flex-1">
+-                      <span className={`block truncate font-semibold ${checked ? 'text-slate-400 line-through dark:text-slate-500' : ''}`}>
+-                        {habit.name}
++            <ul className="chart-rows">
++              {habits.map((habit) => {
++                const checked = isDone(data, habit.id, today)
++                const days = streak(data, habit, today)
++                return (
++                  <li key={habit.id}>
++                    <button
++                      type="button"
++                      aria-pressed={checked}
++                      onClick={() => toggle(habit.id, today)}
++                      className="flex min-h-[76px] w-full cursor-pointer items-stretch text-left focus-visible:-outline-offset-4"
++                    >
++                      <span className="flex min-w-0 flex-1 items-center gap-3 px-2.5 py-3 sm:px-4">
++                        <span aria-hidden="true" className={`dot ${PEN[habit.color]}`}>
++                          {habit.emoji}
++                        </span>
++                        <span className="min-w-0 flex-1">
++                          <span className={`job block ${checked ? 'job-done' : ''}`}>{habit.name}</span>
++                          <span className="block text-[13px] text-muted">
++                            {days > 0 ? `🔥 ${days}-day streak` : 'Start a streak today'}
++                          </span>
++                        </span>
+                       </span>
+-                      <span className="block text-sm text-slate-500 dark:text-slate-400">
+-                        {days > 0 ? `🔥 ${days}-day streak` : 'Start a streak today'}
++                      <span className="star-square">
++                        <Star gold={checked} className="size-14 sm:size-16" />
+                       </span>
+-                    </span>
+-                    <span
+-                      className={`grid size-8 shrink-0 place-items-center rounded-full border-2 transition ${
+-                        checked ? `${FILL[habit.color]} text-white` : 'border-slate-300 text-transparent dark:border-slate-600'
+-                      }`}
+-                    >
+-                      <Icon name="check" />
+-                    </span>
+-                  </button>
+-                </li>
+-              )
+-            })}
+-          </ul>
++                    </button>
++                  </li>
++                )
++              })}
++            </ul>
++          </div>
+         </>
+       )}
+     </>
+diff --git a/src/screens/Week.tsx b/src/screens/Week.tsx
+index 49dc0a7..e86a25e 100644
+--- a/src/screens/Week.tsx
++++ b/src/screens/Week.tsx
+@@ -1,7 +1,8 @@
+ import { useState } from 'react'
+ import { Header } from '../components/Header'
+ import { Icon } from '../components/Icon'
+-import { FILL } from '../lib/colors'
++import { Star } from '../components/Star'
++import { PEN } from '../lib/colors'
+ import { addDays, format, weekOf } from '../lib/date'
+ import { isDone, isScheduled, progress } from '../lib/habits'
+ import type { DateKey } from '../types'
+@@ -16,7 +17,7 @@ export default function Week({ store, today }: { store: Store; today: DateKey })
+   const past = days.filter((d) => d <= today)
+   const total = progress(data, data.habits, past)
+ 
+-  const nav = 'btn card grid place-items-center !p-2'
++  const nav = 'btn btn-line grid place-items-center !p-2'
+ 
+   return (
+     <>
+@@ -25,7 +26,7 @@ export default function Week({ store, today }: { store: Store; today: DateKey })
+         title={offset === 0 ? 'This week' : offset === -1 ? 'Last week' : `${-offset} weeks ago`}
+       />
+ 
+-      <div className="mb-4 flex items-center gap-2">
++      <div className="mb-5 flex flex-wrap items-center gap-2">
+         <button type="button" className={nav} aria-label="Previous week" onClick={() => setOffset(offset - 1)}>
+           <Icon name="left" />
+         </button>
+@@ -33,40 +34,40 @@ export default function Week({ store, today }: { store: Store; today: DateKey })
+           <Icon name="right" />
+         </button>
+         {offset !== 0 && (
+-          <button type="button" className="btn text-indigo-600 dark:text-indigo-300" onClick={() => setOffset(0)}>
++          <button type="button" className="btn btn-line" onClick={() => setOffset(0)}>
+             This week
+           </button>
+         )}
+-        <p className="ml-auto text-sm text-slate-500 dark:text-slate-400">
+-          <span className="text-lg font-bold text-slate-900 dark:text-white">{total.percent}%</span> completed
++        <p className="ml-auto flex items-center gap-2 text-sm text-muted">
++          <span className="circled !min-w-[4.5rem] !text-2xl tabular-nums">{total.percent}%</span> completed
+         </p>
+       </div>
+ 
+       {data.habits.length === 0 ? (
+-        <p className="card p-8 text-center">
+-          No habits yet. <a href="#/settings" className="text-indigo-600 dark:text-indigo-300">Add one</a>
++        <p className="chart p-8 text-center">
++          No habits yet. <a href="#/settings" className="text-blue underline">Add one</a>
+         </p>
+       ) : (
+-        <ul className="space-y-3">
++        <ul className="chart chart-rows">
+           {data.habits.map((habit) => {
+             const stats = progress(data, [habit], past)
+             return (
+-              <li key={habit.id} className="card p-4">
+-                <div className="mb-3 flex items-center gap-2">
+-                  <span aria-hidden="true">{habit.emoji}</span>
+-                  <h2 className="min-w-0 flex-1 truncate font-semibold">{habit.name}</h2>
+-                  <span className="text-sm text-slate-500 tabular-nums dark:text-slate-400">
++              <li key={habit.id} className="px-0.5 py-3 sm:px-4">
++                <div className="mb-2 flex items-center gap-2 px-1.5">
++                  <span aria-hidden="true" className={`dot ${PEN[habit.color]}`}>{habit.emoji}</span>
++                  <h2 className="job min-w-0 flex-1">{habit.name}</h2>
++                  <span className="font-marker text-[22px] tabular-nums">
+                     {stats.done}/{stats.total}
+                   </span>
+                 </div>
+-                <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
++                <div className="grid grid-cols-7 gap-0.5 sm:gap-3">
+                   {days.map((day) => {
+                     const checked = isDone(data, habit.id, day)
+                     const off = !isScheduled(habit, day)
+                     const future = day > today
+                     return (
+-                      <div key={day} className="flex flex-col items-center gap-1">
+-                        <span className={`text-xs ${day === today ? 'font-bold text-indigo-600 dark:text-indigo-300' : 'text-slate-400'}`}>
++                      <div key={day} className="day flex flex-col items-center gap-1">
++                        <span className={`rounded-full px-1.5 text-[13px] ${day === today ? 'bg-ink font-bold text-card' : 'text-muted'}`}>
+                           {format(day, { weekday: 'short' })}
+                         </span>
+                         <button
+@@ -75,17 +76,18 @@ export default function Week({ store, today }: { store: Store; today: DateKey })
+                           aria-label={`${habit.name}, ${format(day, { weekday: 'long', month: 'long', day: 'numeric' })}${off ? ', not scheduled' : ''}`}
+                           disabled={future || (off && !checked)}
+                           onClick={() => toggle(habit.id, day)}
+-                          className={`aspect-square w-full max-w-11 cursor-pointer rounded-xl border-2 text-sm font-medium tabular-nums transition disabled:cursor-default ${
++                          className={`relative grid aspect-square w-full max-w-12 cursor-pointer place-items-center rounded-lg font-marker text-lg tabular-nums disabled:cursor-default ${
+                             checked
+-                              ? `${FILL[habit.color]} text-white`
++                              ? 'text-[#1d2a5c]'
+                               : off
+-                                ? 'border-transparent text-slate-300 dark:text-slate-700'
++                                ? 'text-muted'
+                                 : future
+-                                  ? 'border-dashed border-slate-200 text-slate-400 dark:border-slate-700'
+-                                  : 'border-slate-200 text-slate-500 hover:border-slate-400 dark:border-slate-700 dark:text-slate-400'
++                                  ? 'border-2 border-dashed border-muted text-muted'
++                                  : 'border-2 border-ink hover:bg-ink/10'
+                           }`}
+                         >
+-                          {format(day, { day: 'numeric' })}
++                          {checked && <Star gold plump className="absolute -inset-[4%] size-[108%]" />}
++                          <span className={`relative pt-0.5 ${checked ? 'text-base' : ''}`}>{format(day, { day: 'numeric' })}</span>
+                         </button>
+                       </div>
+                     )

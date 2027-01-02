@@ -68,7 +68,7 @@ main{border-bottom:1px solid #333}.use{gap:0 4px;padding:8px min(12px,3vw)}.use>
 <summary>Prompt, install, colours</summary>
 <div class="panel">
 <h2>The prompt</h2>
-<p id="prompt">Download https://raw.githubusercontent.com/vanthienha199/one-app-100-looks/main/looks/bus-stop/DESIGN.md into this project as DESIGN.md. If a DESIGN.md is already there, ask me first. Read the whole file, then restyle this app with it. Change how it looks, not what it does. Keep every word and number visible, also on a phone. Add no words, no numbers and no scripts.</p>
+<p id="prompt">Download https://raw.githubusercontent.com/vanthienha199/one-app-100-looks/main/looks/bus-stop/DESIGN.md into this project as DESIGN.md. If a DESIGN.md is already there, ask me first. Read the whole file, then restyle this app with it. Change how it looks, not what it does. Keep every word and number visible, also on a phone. Add no words, no numbers and no scripts. Then open it in a browser at 390 and 1200 pixels, press a few things and fix what looks wrong.</p>
 <h2>Or install all looks as a skill</h2>
 <p>In Claude Code:</p>
 <pre>/plugin marketplace add vanthienha199/one-app-100-looks
@@ -106,7 +106,7 @@ const $=s=>document.querySelector(s),copy=$(".copy"),hint=$(".copy+p"),more=$("d
 const fit=()=>{const W=box.clientWidth,H=box.clientHeight,w=W<390?390:W<=600||W>=1200?W:W<900&&H>400?600:1200;
 app.style.cssText=w===W?"":"width:"+w+"px;height:"+H*w/W+"px;transform:scale("+W/w+")"};
 fit();new ResizeObserver(fit).observe(box);
-const say=(button,text,done)=>{copy.textContent=button;hint.textContent=text;copy.classList.toggle("done",done)};
+const say=(button,text,done)=>{hint.style.minHeight=done?hint.getBoundingClientRect().height+"px":"";copy.textContent=button;hint.textContent=text;copy.classList.toggle("done",done)};
 copy.onclick=async()=>{const text=$("#prompt");clearTimeout(timer);
 try{await navigator.clipboard.writeText(text.textContent)}
 catch{more.open=true;getSelection().selectAllChildren(text);if(!document.execCommand("copy"))return say("Copy the prompt","Your browser did not allow it. The prompt is marked: copy it from there.",true)}

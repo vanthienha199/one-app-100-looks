@@ -48,9 +48,16 @@ https://raw.githubusercontent.com/vanthienha199/one-app-100-looks/main/looks/<na
 into this project as DESIGN.md. If a DESIGN.md is already there, ask me first.
 Read the whole file, then restyle this app with it. Change how it looks, not what it does.
 Keep every word and number visible, also on a phone. Add no words, no numbers and no scripts.
+Then open it in a browser at 390 and 1200 pixels, press a few things and fix what looks wrong.
 ```
 
-On January 1, 2027 this text was tried five times in Claude Code, on three pages. In all five results every word was kept, none was added, the script was unchanged, and nothing scrolled sideways on a phone. Two of them had a small fault: in one the heading "Ticket" broke inside the word, and in the other a line of writing touched a dark bar. The prompt has no check step, so look at the result yourself, also on a phone.
+On January 1, 2027 this text was tried five times in Claude Code, on three pages and without its last line. In all five results every word was kept, none was added, the script was unchanged, and nothing scrolled sideways on a phone. Two of them had a small fault: in one the heading "Ticket" broke inside the word, and in the other a line of writing touched a dark bar. That is why the last line came in.
+
+The button on a look's page copies a shorter prompt with the same last line. **If your agent asks whether it may start a browser, say yes.** In 13 runs with the prompt of the button, five agents could look at their page, and none of those five pages has such a fault. The other eight could not start a browser, and two of their pages had one that anybody would see. Look at the result yourself too, also on a phone.
+
+[![The same React app four times: as it was built, as jam jars, as a station departure board and as a chart with gold stars](examples/habit-tracker/habit-tracker.jpg)](examples/habit-tracker)
+
+The picture shows that React app before and after three of these runs. You can [use all four versions and read what changed](examples/habit-tracker).
 
 ## Install it as a skill
 

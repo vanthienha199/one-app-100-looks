@@ -1,0 +1,1077 @@
+diff --git a/DESIGN.md b/DESIGN.md
+new file mode 100644
+index 0000000..f4107c7
+--- /dev/null
++++ b/DESIGN.md
+@@ -0,0 +1,188 @@
++---
++version: alpha
++name: Split-flap
++description: A railway station split-flap departure board. Every character sits on its own hinged flap, rows are departures led by their time, and a finished row gets a yellow flap.
++colors:
++  primary: "#FFD21F"
++  on-primary: "#111111"
++  surface: "#0A0A0C"
++  flap: "#26272C"
++  flap-spent: "#17181B"
++  on-surface: "#F3F0E6"
++  on-surface-dim: "#A8A59B"
++  rule: "#2A2B30"
++  frame: "#3B3E44"
++  hall: "#2C3036"
++typography:
++  display:
++    fontFamily: Overpass Mono
++    fontSize: 104px
++    fontWeight: 700
++    lineHeight: 136px
++    letterSpacing: 0.32em
++  flap-row:
++    fontFamily: Overpass Mono
++    fontSize: 22px
++    fontWeight: 700
++    lineHeight: 40px
++    letterSpacing: 0.32em
++  flap-small:
++    fontFamily: Overpass Mono
++    fontSize: 17px
++    fontWeight: 700
++    lineHeight: 32px
++    letterSpacing: 0.32em
++  button:
++    fontFamily: Overpass Mono
++    fontSize: 16px
++    fontWeight: 700
++    lineHeight: 44px
++    letterSpacing: 0.2em
++  input:
++    fontFamily: Overpass Mono
++    fontSize: 17px
++    fontWeight: 500
++    lineHeight: 1
++    letterSpacing: 0.06em
++  label:
++    fontFamily: Barlow Condensed
++    fontSize: 13px
++    fontWeight: 600
++    lineHeight: 1
++    letterSpacing: 0.16em
++rounded:
++  none: 0px
++  sm: 2px
++  housing: 4px
++spacing:
++  flap-gap: 2px
++  line-gap: 3px
++  row-pad: 5px
++  column-gap: 18px
++  section: 26px
++  housing-pad: 30px
++  board-max: 1080px
++components:
++  housing:
++    backgroundColor: "{colors.surface}"
++    textColor: "{colors.on-surface}"
++    rounded: "{rounded.housing}"
++    padding: "{spacing.housing-pad}"
++  flap-cell:
++    backgroundColor: "{colors.flap}"
++    textColor: "{colors.on-surface}"
++    typography: "{typography.flap-row}"
++    rounded: "{rounded.none}"
++  flap-cell-time:
++    backgroundColor: "{colors.flap}"
++    textColor: "{colors.primary}"
++    typography: "{typography.flap-row}"
++  flap-cell-done:
++    backgroundColor: "{colors.flap-spent}"
++    textColor: "{colors.on-surface-dim}"
++  title-flap:
++    backgroundColor: "{colors.flap}"
++    textColor: "{colors.on-surface}"
++    typography: "{typography.display}"
++  date-flap:
++    backgroundColor: "{colors.flap}"
++    textColor: "{colors.on-surface}"
++    typography: "{typography.flap-small}"
++  status-flap-done:
++    backgroundColor: "{colors.primary}"
++    textColor: "{colors.on-primary}"
++    width: 60px
++    height: 37px
++  button-primary:
++    backgroundColor: "{colors.primary}"
++    textColor: "{colors.on-primary}"
++    typography: "{typography.button}"
++    rounded: "{rounded.sm}"
++    height: 44px
++  filter-tab:
++    backgroundColor: "{colors.flap}"
++    textColor: "{colors.on-surface}"
++    typography: "{typography.button}"
++    height: 44px
++  filter-tab-pressed:
++    backgroundColor: "{colors.primary}"
++    textColor: "{colors.on-primary}"
++  input-slot:
++    backgroundColor: "#000000"
++    textColor: "{colors.on-surface}"
++    typography: "{typography.input}"
++    rounded: "{rounded.sm}"
++    height: 44px
++  field-label:
++    backgroundColor: "{colors.surface}"
++    textColor: "{colors.on-surface-dim}"
++    typography: "{typography.label}"
++  hall-wall:
++    backgroundColor: "{colors.hall}"
++    textColor: "{colors.on-surface}"
++  frame-edge:
++    backgroundColor: "{colors.frame}"
++    textColor: "{colors.on-surface}"
++  divider:
++    backgroundColor: "{colors.rule}"
++    height: 1px
++---
++
++# Split-flap
++
++## Overview
++
++This look follows a real object: the split-flap departure board that hangs in a railway station hall. The whole app is one black housing hung from two steel rods. Nothing is typeset as running text. Every character sits alone on its own small flap, each flap has a hinge line across its middle, and empty positions still show a blank flap. The mood is public, exact and a little mechanical: white letters, one signal yellow, no decoration apart from a station clock.
++
++The board's own logic sets the order. The time comes first in every row because a traveller scans the time column. The name of the board is the largest thing on it. A finished row does not get crossed out: its flaps go grey and its status flap turns yellow with a tick.
++
++## Colors
++
++- **Signal yellow (#FFD21F)** is the only accent. It marks the time column, the numbers in the count, the pressed filter, the Add button, the filled part of the meter and the status flap of a finished row. Text on yellow is near black (#111111).
++- **Board black (#0A0A0C)** is the housing. It shows through the 2px gaps between flaps.
++- **Flap grey (#26272C)** is the face of every flap. A finished row drops to the darker **spent flap (#17181B)**.
++- **Flap white (#F3F0E6)** is the lettering, slightly warm like old painted flaps. Finished rows and small labels use **dim (#A8A59B)**, which still passes 4.5 to 1 on the flap.
++- **Rule (#2A2B30)** and **frame (#3B3E44)** draw the hairlines and the housing edge. The **hall (#2C3036)** is the wall behind the board.
++
++## Typography
++
++One monospace family, Overpass Mono, carries everything on the flaps: bold, upper case, tracked out by 0.32em so that each character lands in the middle of its own cell. The monospace advance is what makes the cells line up, so never swap it for a proportional face. The title runs at 104px on 136px flaps (50px on a phone), rows at 22px on 40px flaps (15px on 30px on a phone), the date line and count at 17px. Barlow Condensed at 13px, upper case and tracked, is used only for the small enamel labels around the board ("New task", "Tasks", the footer note).
++
++## Layout
++
++The housing is at most 1080px wide with 30px of padding and sits on the hall wall with two rods above it. The head of the board is one row: the title in five big flaps on the left, the date line and the count stacked on the right, a round station clock in the corner. Under it runs the meter. Then a desk strip: the entry slot on the left half, three filter tabs pushed to the right.
++
++Each task is one board row on a six-column grid: time (5 cells), text (all remaining whole cells, the width is rounded down to a whole number of cells), number (2 cells, right aligned), tag (6 cells), status flap (60px), delete (36px). Columns are 18px apart, rows 5px. Blank cells are always drawn, so every column is a solid block of flaps. Below 760px the time, number, tag and status move to a first line and the text takes a full line of flaps under it.
++
++## Elevation & Depth
++
++The board is flat. Depth comes only from the housing: a 3px frame, a 1px inner line and one long soft shadow on the wall. Flaps have no shadow. The hinge is a 1px dark line across the middle of each cell, with the upper half 4% lighter than the lower half.
++
++## Shapes
++
++Everything is rectangular. Flaps have square corners; buttons and the input have a 2px radius, the housing 4px. The only circles are the station clock and the small ring inside an open status flap.
++
++## Components
++
++- **Flap text**: a block with a monospace face and a tiled background. One tile is one character advance wide (1ch plus the letter spacing) and paints the flap colour up to a 2px gap. A second layer cuts a 3px gap under each line, and an overlay draws the hinge line. Pad fixed columns to a set number of cells.
++- **Title**: "TO DO" as five large flaps, the space is a blank flap.
++- **Count**: "5 OPEN OF 7" in small flaps with the two numbers in yellow.
++- **Meter**: a row of blank flaps, one per task, as wide as the board. Finished tasks fill from the left in yellow.
++- **Station clock**: a white face with twelve ticks and two black hands, drawn in CSS. It is an ornament and does not tell the time.
++- **Entry slot**: a black inset field with a hairline border, mono text and a yellow caret. The Add button is a yellow flap.
++- **Filter tabs**: three flaps side by side. The pressed one is yellow with black text.
++- **Status flap (checkbox)**: a blank flap with a small grey ring when open, a yellow flap with a black tick when done. The real checkbox lies over it at opacity 0.
++- **Delete**: a 36px outlined square with a multiplication sign, yellow on hover.
++- **Focus**: a 3px white outline, 3px away from the control.
++- **Motion**: when the list is redrawn each row tips down from its top edge in 120ms, 16ms apart. Nothing else moves. All motion stops under reduced motion.
++
++## Do's and Don'ts
++
++- Do put every character on its own cell and keep blank cells visible.
++- Do lead each row with the time in yellow.
++- Do keep yellow for the time, counts, the active state and the done flap only.
++- Do mark done by greying the row and turning its status flap yellow.
++- Don't strike text through, the hinge line already crosses every flap.
++- Don't use a proportional font on flaps or let text run between cells.
++- Don't round the flaps or add shadows, gradients or glow to them.
++- Don't add a second accent colour.
+diff --git a/package.json b/package.json
+index 741738f..0bb9d78 100644
+--- a/package.json
++++ b/package.json
+@@ -9,6 +9,8 @@
+     "preview": "vite preview"
+   },
+   "dependencies": {
++    "@fontsource/barlow-condensed": "^6.0.3",
++    "@fontsource/overpass-mono": "^6.0.2",
+     "react": "^19.3.1",
+     "react-dom": "^19.3.1"
+   },
+diff --git a/src/App.tsx b/src/App.tsx
+index 3633f95..02d67d2 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -31,16 +31,12 @@ export default function App() {
+   }, [])
+ 
+   return (
+-    <div className="mx-auto min-h-dvh max-w-2xl px-4 pt-6 pb-28 sm:pt-24">
+-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:top-0 sm:bottom-auto sm:border-t-0 sm:border-b dark:border-slate-800 dark:bg-slate-900/85">
+-        <ul className="mx-auto flex max-w-2xl gap-1 p-2">
++    <div className="stage">
++      <nav className="tabs">
++        <ul className="mx-auto flex max-w-2xl gap-[2px] p-2">
+           {TABS.map((tab) => (
+             <li key={tab.id} className="flex-1">
+-              <a
+-                href={`#/${tab.id}`}
+-                aria-current={screen === tab.id ? 'page' : undefined}
+-                className="flex flex-col items-center gap-1 rounded-xl py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 aria-[current]:bg-indigo-50 aria-[current]:text-indigo-600 sm:flex-row sm:justify-center sm:gap-2 sm:text-sm dark:text-slate-400 dark:hover:bg-slate-800 dark:aria-[current]:bg-indigo-500/15 dark:aria-[current]:text-indigo-300"
+-              >
++              <a href={`#/${tab.id}`} aria-current={screen === tab.id ? 'page' : undefined} className="tab">
+                 <Icon name={tab.icon} />
+                 {tab.label}
+               </a>
+@@ -49,17 +45,19 @@ export default function App() {
+         </ul>
+       </nav>
+ 
+-      {store.saveFailed && (
+-        <p role="alert" className="mb-4 rounded-xl bg-rose-100 p-3 text-sm text-rose-800">
+-          Your browser is blocking storage, so changes will be lost when you close this tab.
+-        </p>
+-      )}
+-
+-      <main>
+-        {screen === 'today' && <Today store={store} today={today} />}
+-        {screen === 'week' && <Week store={store} today={today} />}
+-        {screen === 'settings' && <Settings store={store} today={today} />}
+-      </main>
++      <div className="housing">
++        {store.saveFailed && (
++          <p role="alert" className="label mb-4">
++            Your browser is blocking storage, so changes will be lost when you close this tab.
++          </p>
++        )}
++
++        <main>
++          {screen === 'today' && <Today store={store} today={today} />}
++          {screen === 'week' && <Week store={store} today={today} />}
++          {screen === 'settings' && <Settings store={store} today={today} />}
++        </main>
++      </div>
+     </div>
+   )
+ }
+diff --git a/src/components/HabitForm.tsx b/src/components/HabitForm.tsx
+index a58c634..55f635f 100644
+--- a/src/components/HabitForm.tsx
++++ b/src/components/HabitForm.tsx
+@@ -32,14 +32,14 @@ export function HabitForm({ habit, today, weekStart, onSave, onCancel }: Props)
+   }
+ 
+   return (
+-    <form onSubmit={submit} className="space-y-4 p-4">
++    <form onSubmit={submit} className="space-y-4 py-2">
+       <div className="flex gap-2">
+-        <input className="field !w-16 text-center" aria-label="Emoji" value={emoji} maxLength={8} onChange={(e) => setEmoji(e.target.value)} />
+-        <input className="field" aria-label="Habit name" placeholder="Habit name" value={name} maxLength={60} autoFocus onChange={(e) => setName(e.target.value)} />
++        <input className="slot !w-16 text-center" aria-label="Emoji" value={emoji} maxLength={8} onChange={(e) => setEmoji(e.target.value)} />
++        <input className="slot"aria-label="Habit name" placeholder="Habit name" value={name} maxLength={60} autoFocus onChange={(e) => setName(e.target.value)} />
+       </div>
+ 
+       <fieldset>
+-        <legend className="mb-2 text-sm font-medium">Repeat on</legend>
++        <legend className="label mb-2">Repeat on</legend>
+         <div className="grid grid-cols-7 gap-1">
+           {orderedWeekdays(weekStart).map((day) => (
+             <button
+@@ -47,17 +47,17 @@ export function HabitForm({ habit, today, weekStart, onSave, onCancel }: Props)
+               type="button"
+               aria-pressed={days.includes(day)}
+               onClick={() => setDays(days.includes(day) ? days.filter((d) => d !== day) : [...days, day])}
+-              className="btn bg-slate-100 !px-0 aria-pressed:bg-indigo-600 aria-pressed:text-white dark:bg-slate-800"
++              className="key !px-0 !text-xs !tracking-widest"
+             >
+               {WEEKDAY_NAMES[day]}
+             </button>
+           ))}
+         </div>
+-        {days.length === 0 && <p className="mt-1 text-sm text-rose-600">Pick at least one day.</p>}
++        {days.length === 0 && <p className="label mt-2 !text-[var(--yellow)]">Pick at least one day.</p>}
+       </fieldset>
+ 
+       <fieldset>
+-        <legend className="mb-2 text-sm font-medium">Color</legend>
++        <legend className="label mb-2">Color</legend>
+         <div className="flex gap-3">
+           {COLORS.map((c) => (
+             <button
+@@ -66,15 +66,15 @@ export function HabitForm({ habit, today, weekStart, onSave, onCancel }: Props)
+               aria-label={c}
+               aria-pressed={color === c}
+               onClick={() => setColor(c)}
+-              className={`size-8 cursor-pointer rounded-full ring-offset-2 ring-offset-white aria-pressed:ring-2 aria-pressed:ring-slate-500 dark:ring-offset-slate-900 ${FILL[c]}`}
++              className={`swatch ${FILL[c]}`}
+             />
+           ))}
+         </div>
+       </fieldset>
+ 
+       <div className="flex justify-end gap-2">
+-        <button type="button" className="btn hover:bg-slate-100 dark:hover:bg-slate-800" onClick={onCancel}>Cancel</button>
+-        <button type="submit" disabled={!valid} className="btn bg-indigo-600 text-white hover:bg-indigo-500">Save habit</button>
++        <button type="button" className="key key-outline" onClick={onCancel}>Cancel</button>
++        <button type="submit" disabled={!valid} className="key key-primary">Save habit</button>
+       </div>
+     </form>
+   )
+diff --git a/src/components/Header.tsx b/src/components/Header.tsx
+index 407a194..34a2d04 100644
+--- a/src/components/Header.tsx
++++ b/src/components/Header.tsx
+@@ -1,8 +1,8 @@
+ export function Header({ eyebrow, title }: { eyebrow: string; title: string }) {
+   return (
+-    <header className="mb-6">
+-      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{eyebrow}</p>
+-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
++    <header className="board-head">
++      <p className="flap board-date">{eyebrow}</p>
++      <h1 className="flap board-title">{title}</h1>
+     </header>
+   )
+ }
+diff --git a/src/index.css b/src/index.css
+index 37f1496..f78c2b7 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,31 +1,351 @@
++@import '@fontsource/overpass-mono/latin-500.css';
++@import '@fontsource/overpass-mono/latin-700.css';
++@import '@fontsource/barlow-condensed/latin-600.css';
+ @import 'tailwindcss';
+ 
+ @custom-variant dark (&:where(.dark, .dark *));
+ 
++/* Split-flap departure board, see DESIGN.md. The board is always black;
++   the light/dark theme changes the station wall behind it. */
+ :root {
+-  color-scheme: light;
++  color-scheme: dark;
++  --yellow: #ffd21f;
++  --ink: #111111;
++  --board: #0a0a0c;
++  --flap: #26272c;
++  --spent: #17181b;
++  --white: #f3f0e6;
++  --dim: #a8a59b;
++  --rule: #2a2b30;
++  --frame: #3b3e44;
++  --wall: #b9bdc3;
++  --mono: 'Overpass Mono', ui-monospace, monospace;
++  --label: 'Barlow Condensed', 'Arial Narrow', sans-serif;
++  --hinge: linear-gradient(
++    rgb(255 255 255 / 0.04) calc(50% - 0.5px),
++    rgb(0 0 0 / 0.5) 0 calc(50% + 0.5px),
++    transparent 0
++  );
+ }
+ 
+ :root.dark {
+-  color-scheme: dark;
++  --wall: #2c3036;
+ }
+ 
+ body {
+-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
++  background: var(--wall);
++  color: var(--white);
++  font-family: var(--mono);
++  -webkit-font-smoothing: antialiased;
++}
++
++:focus-visible {
++  outline: 3px solid #fff;
++  outline-offset: 3px;
+ }
+ 
+-@utility card {
+-  @apply rounded-2xl border border-slate-200/70 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
++/* ---------- housing ---------- */
++.stage {
++  max-width: 1080px;
++  margin: 0 auto;
++  min-height: 100dvh;
++  padding: 10px 8px calc(104px + env(safe-area-inset-bottom));
+ }
+ 
+-@utility btn {
+-  @apply cursor-pointer rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
++.housing {
++  position: relative;
++  background: var(--board);
++  border: 3px solid var(--frame);
++  border-radius: 4px;
++  box-shadow: inset 0 0 0 1px var(--rule), 0 24px 40px rgb(0 0 0 / 0.35);
++  padding: 18px 10px;
+ }
+ 
+-@utility field {
+-  @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950;
++/* ---------- flap text: one tile per character ---------- */
++.flap {
++  --face: var(--flap);
++  --fs: 15px;
++  --h: 30px;
++  --cell: calc(1ch + 0.32em);
++  position: relative;
++  display: block;
++  box-sizing: content-box;
++  width: round(down, calc(100% - 0.16em), var(--cell));
++  padding-left: 0.16em;
++  clip-path: inset(0 0.16em 0 0);
++  font: 700 var(--fs) / var(--h) var(--mono);
++  letter-spacing: 0.32em;
++  text-transform: uppercase;
++  overflow-wrap: anywhere;
++  color: var(--white);
++  background:
++    linear-gradient(transparent calc(100% - 3px), var(--board) 0) 0 0 / 100% var(--h),
++    linear-gradient(90deg, var(--face) calc(100% - 2px), var(--board) 0) 0 0 / var(--cell) 100%;
+ }
+ 
+-:focus-visible {
+-  @apply outline-2 outline-offset-2 outline-indigo-500;
++/* hinge line across the middle of every line of flaps */
++.flap::after {
++  content: '';
++  position: absolute;
++  inset: 0;
++  pointer-events: none;
++  background: linear-gradient(
++      transparent calc((var(--h) - 3px) / 2 - 0.5px),
++      rgb(0 0 0 / 0.5) 0 calc((var(--h) - 3px) / 2 + 0.5px),
++      transparent 0
++    )
++    0 0 / 100% var(--h);
++}
++
++.flap-small { --fs: 12px; --h: 24px; }
++.flap-dim { color: var(--dim); }
++.flap-spent { --face: var(--spent); color: var(--dim); }
++.yellow { color: var(--yellow); }
++
++/* an emoji takes two whole cells */
++.glyph-pair {
++  display: inline-block;
++  width: calc(2ch + 0.32em);
++  margin-right: 0.32em;
++  letter-spacing: 0;
++  text-align: center;
++}
++
++.label {
++  font-family: var(--label);
++  font-size: 13px;
++  font-weight: 600;
++  line-height: 1.35;
++  letter-spacing: 0.16em;
++  text-transform: uppercase;
++  color: var(--dim);
++}
++
++/* ---------- head of the board ---------- */
++.board-head {
++  container-type: inline-size;
++  display: grid;
++  gap: 8px 18px;
++  align-items: center;
++  margin-bottom: 14px;
++}
++
++.board-title.flap { --fs: min(50px, 11.5cqw); --h: 1.4em; grid-row: 1; }
++.board-date.flap { --fs: 12px; --h: 24px; }
++
++/* ---------- buttons and inputs ---------- */
++.key {
++  display: inline-flex;
++  min-height: 44px;
++  align-items: center;
++  justify-content: center;
++  gap: 6px;
++  padding: 4px 12px;
++  border: 0;
++  border-radius: 2px;
++  background: var(--hinge), var(--flap);
++  color: var(--white);
++  font: 700 14px / 1.3 var(--mono);
++  letter-spacing: 0.2em;
++  text-transform: uppercase;
++  text-align: center;
++  cursor: pointer;
++}
++.key:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--yellow); }
++.key:disabled { cursor: not-allowed; background: var(--spent); color: #6d6b65; }
++.key-primary,
++.key[aria-pressed='true'] { background: var(--hinge), var(--yellow); color: var(--ink); }
++.key-primary:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #fff; }
++.key-outline { background: transparent; box-shadow: inset 0 0 0 1px var(--frame); }
++.key-outline:hover:not(:disabled) { background: var(--yellow); color: var(--ink); }
++
++.link {
++  color: var(--yellow);
++  text-decoration: underline;
++  text-underline-offset: 4px;
++}
++
++.slot {
++  width: 100%;
++  min-width: 0;
++  height: 44px;
++  padding: 0 10px;
++  background: #000;
++  border: 1px solid var(--frame);
++  border-radius: 2px;
++  color: var(--white);
++  caret-color: var(--yellow);
++  font: 500 16px var(--mono);
++  letter-spacing: 0.06em;
++}
++
++.tabs {
++  position: fixed;
++  inset-inline: 0;
++  bottom: 0;
++  z-index: 10;
++  background: var(--board);
++  border-top: 3px solid var(--frame);
++  padding-bottom: env(safe-area-inset-bottom);
++}
++.tab {
++  display: flex;
++  min-height: 52px;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  gap: 2px;
++  border-radius: 2px;
++  background: var(--hinge), var(--flap);
++  font: 700 11px / 1.3 var(--mono);
++  letter-spacing: 0.2em;
++  text-transform: uppercase;
++}
++.tab:hover { box-shadow: inset 0 0 0 1px var(--yellow); }
++.tab[aria-current] { background: var(--hinge), var(--yellow); color: var(--ink); }
++
++/* ---------- rows ---------- */
++.rows > li {
++  padding: 8px 0;
++  border-top: 1px solid var(--rule);
++  transform-origin: top;
++  animation: tip 120ms ease-out backwards;
++}
++.rows > li:nth-child(2) { animation-delay: 16ms; }
++.rows > li:nth-child(3) { animation-delay: 32ms; }
++.rows > li:nth-child(4) { animation-delay: 48ms; }
++.rows > li:nth-child(5) { animation-delay: 64ms; }
++.rows > li:nth-child(n + 6) { animation-delay: 80ms; }
++
++@keyframes tip {
++  from { transform: perspective(600px) rotateX(-80deg); }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .rows > li { animation: none; }
++}
++
++/* emoji on its own flap, with the habit's color as a stripe */
++.badge {
++  display: grid;
++  width: 40px;
++  height: 37px;
++  flex: none;
++  place-items: center;
++  background: var(--hinge), var(--flap);
++  border-bottom-width: 3px;
++  border-bottom-style: solid;
++  font-size: 18px;
++}
++
++.row {
++  display: grid;
++  width: 100%;
++  grid-template-columns: 40px minmax(0, 1fr) 60px;
++  grid-template-areas: 'badge . status' 'text text text';
++  gap: 5px 10px;
++  align-items: center;
++  text-align: left;
++  cursor: pointer;
++}
++.row > .badge { grid-area: badge; }
++.row-text { grid-area: text; min-width: 0; }
++
++.status {
++  grid-area: status;
++  display: grid;
++  width: 60px;
++  height: 37px;
++  place-items: center;
++  background: var(--hinge), var(--flap);
++}
++.status::before {
++  content: '';
++  width: 12px;
++  height: 12px;
++  border: 2px solid var(--dim);
++  border-radius: 50%;
++}
++.status > svg { display: none; }
++.row[aria-pressed='true'] .status { background: var(--yellow); color: var(--ink); }
++.row[aria-pressed='true'] .status::before { display: none; }
++.row[aria-pressed='true'] .status > svg { display: block; }
++.row:hover .status { box-shadow: inset 0 0 0 1px var(--yellow); }
++
++/* one blank flap per habit scheduled today */
++.meter {
++  height: 22px;
++  margin-top: 10px;
++  background: var(--flap);
++  mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--n)) 100%;
++}
++.meter > div { height: 100%; background: var(--yellow); transition: width 120ms; }
++
++.day {
++  width: 100%;
++  height: 44px;
++  background: var(--hinge), var(--flap);
++  color: var(--white);
++  font: 700 15px var(--mono);
++  cursor: pointer;
++}
++.day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--yellow); }
++.day:disabled { cursor: default; }
++.day[data-state='done'] { background: var(--hinge), var(--yellow); color: var(--ink); }
++.day[data-state='open'] { box-shadow: inset 0 0 0 1px var(--dim); }
++.day[data-state='future'] { background: var(--hinge), var(--spent); color: var(--dim); }
++.day[data-state='off'] { background: transparent; color: #807d75; }
++
++.swatch { width: 32px; height: 32px; border-radius: 2px; cursor: pointer; }
++.swatch[aria-pressed='true'] { outline: 2px solid #fff; outline-offset: 2px; }
++
++.panel { border-block: 1px solid var(--rule); }
++
++/* ---------- wider screens ---------- */
++@media (min-width: 640px) {
++  .stage { padding: 104px 16px 40px; }
++  .housing { padding: 30px; }
++  /* the two rods the board hangs from */
++  .housing::before,
++  .housing::after {
++    content: '';
++    position: absolute;
++    bottom: calc(100% + 3px);
++    width: 6px;
++    height: 34px;
++    background: var(--frame);
++  }
++  .housing::before { left: 12%; }
++  .housing::after { right: 12%; }
++  .tabs { top: 0; bottom: auto; border-top: 0; border-bottom: 3px solid var(--frame); padding-bottom: 0; }
++  .tab { min-height: 44px; flex-direction: row; gap: 8px; font-size: 16px; }
++}
++
++@media (min-width: 760px) {
++  .board-title.flap { --fs: min(104px, 11cqw); --h: 1.31em; }
++  .board-date.flap { --fs: 17px; --h: 32px; }
++  .flap { --fs: 22px; --h: 40px; }
++  .flap-small { --fs: 17px; --h: 32px; }
++  .row { grid-template-areas: 'badge text status'; column-gap: 18px; }
++}
++
++/* head of the board in one line: title, date, clock */
++@media (min-width: 1000px) {
++  .board-head { grid-template-columns: minmax(0, 1fr) 18rem 64px; }
++  .board-title.flap { --fs: 6.6cqw; grid-column: 1; }
++  .board-date.flap { grid-column: 2; grid-row: 1; }
++  /* station clock: an ornament, it does not tell the time */
++  .board-head::after {
++    content: '';
++    grid-column: 3;
++    grid-row: 1;
++    width: 64px;
++    height: 64px;
++    border-radius: 50%;
++    background:
++      linear-gradient(var(--ink), var(--ink)) 31px 11px / 3px 23px no-repeat,
++      linear-gradient(var(--ink), var(--ink)) 31px 31px / 17px 3px no-repeat,
++      radial-gradient(closest-side, var(--white) 78%, transparent 79%),
++      repeating-conic-gradient(from -2deg, var(--ink) 0 4deg, var(--white) 0 30deg);
++  }
+ }
+diff --git a/src/lib/colors.ts b/src/lib/colors.ts
+index 3f81c79..eb551cd 100644
+--- a/src/lib/colors.ts
++++ b/src/lib/colors.ts
+@@ -10,11 +10,12 @@ export const FILL: Record<Color, string> = {
+   violet: 'bg-violet-500 border-violet-500',
+ }
+ 
+-export const TINT: Record<Color, string> = {
+-  indigo: 'bg-indigo-100 dark:bg-indigo-500/20',
+-  emerald: 'bg-emerald-100 dark:bg-emerald-500/20',
+-  amber: 'bg-amber-100 dark:bg-amber-500/20',
+-  rose: 'bg-rose-100 dark:bg-rose-500/20',
+-  sky: 'bg-sky-100 dark:bg-sky-500/20',
+-  violet: 'bg-violet-100 dark:bg-violet-500/20',
++/** The habit's color, as the stripe under its emoji. */
++export const STRIPE: Record<Color, string> = {
++  indigo: 'border-indigo-500',
++  emerald: 'border-emerald-500',
++  amber: 'border-amber-500',
++  rose: 'border-rose-500',
++  sky: 'border-sky-500',
++  violet: 'border-violet-500',
+ }
+diff --git a/src/screens/Settings.tsx b/src/screens/Settings.tsx
+index 1928c95..faafe6c 100644
+--- a/src/screens/Settings.tsx
++++ b/src/screens/Settings.tsx
+@@ -1,13 +1,13 @@
+ import { useState, type ChangeEvent } from 'react'
+ import { HabitForm } from '../components/HabitForm'
+ import { Header } from '../components/Header'
+-import { TINT } from '../lib/colors'
++import { STRIPE } from '../lib/colors'
+ import { orderedWeekdays, WEEKDAY_NAMES } from '../lib/date'
+ import { parseData, sampleData } from '../lib/storage'
+ import type { DateKey, Habit, Theme } from '../types'
+ import type { Store } from '../useStore'
+ 
+-const secondary = 'btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700'
++const secondary = 'key'
+ 
+ const scheduleLabel = (habit: Habit, order: number[]) =>
+   habit.days.length === 7
+@@ -61,27 +61,27 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+       <Header eyebrow="Make it yours" title="Settings" />
+ 
+       <section className="mb-6">
+-        <h2 className="mb-2 font-semibold">Habits</h2>
+-        <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
++        <h2 className="label mb-2">Habits</h2>
++        <ul className="rows">
+           {data.habits.map((habit) => (
+             <li key={habit.id}>
+               {editing === habit.id ? (
+                 form(habit)
+               ) : (
+-                <div className="flex items-center gap-3 p-3">
+-                  <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-xl text-xl ${TINT[habit.color]}`}>
++                <div className="flex flex-wrap items-start gap-2">
++                  <span aria-hidden="true" className={`badge ${STRIPE[habit.color]}`}>
+                     {habit.emoji}
+                   </span>
+-                  <div className="min-w-0 flex-1">
+-                    <p className="truncate font-medium">{habit.name}</p>
+-                    <p className="text-sm text-slate-500 dark:text-slate-400">{scheduleLabel(habit, order)}</p>
++                  <div className="min-w-[calc(100%-48px)] flex-1 sm:min-w-0">
++                    <p className="flap">{habit.name}</p>
++                    <p className="flap flap-small flap-dim">{scheduleLabel(habit, order)}</p>
+                   </div>
+-                  <button type="button" className="btn !px-2 text-indigo-600 dark:text-indigo-300" aria-label={`Edit ${habit.name}`} onClick={() => setEditing(habit.id)}>
++                  <button type="button" className="key key-outline ml-auto"aria-label={`Edit ${habit.name}`} onClick={() => setEditing(habit.id)}>
+                     Edit
+                   </button>
+                   <button
+                     type="button"
+-                    className="btn !px-2 text-rose-600 dark:text-rose-400"
++                    className="key key-outline"
+                     aria-label={`Delete ${habit.name}`}
+                     onClick={() => {
+                       if (window.confirm(`Delete "${habit.name}" and its history?`)) deleteHabit(habit.id)
+@@ -97,7 +97,7 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+             {editing === 'new' ? (
+               form()
+             ) : (
+-              <button type="button" className="btn w-full !py-3 text-indigo-600 dark:text-indigo-300" onClick={() => setEditing('new')}>
++              <button type="button" className="key key-primary w-full" onClick={() => setEditing('new')}>
+                 + Add habit
+               </button>
+             )}
+@@ -106,19 +106,19 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+       </section>
+ 
+       <section className="mb-6">
+-        <h2 className="mb-2 font-semibold">Preferences</h2>
+-        <div className="card space-y-4 p-4">
+-          <label className="flex items-center justify-between gap-4 text-sm font-medium">
++        <h2 className="label mb-2">Preferences</h2>
++        <div className="panel space-y-3 py-3">
++          <label className="label flex flex-wrap items-center justify-between gap-2">
+             Theme
+-            <select className="field !w-40" value={data.theme} onChange={(e) => update({ theme: e.target.value as Theme })}>
++            <select className="slot !w-44" value={data.theme} onChange={(e) => update({ theme: e.target.value as Theme })}>
+               <option value="system">System</option>
+               <option value="light">Light</option>
+               <option value="dark">Dark</option>
+             </select>
+           </label>
+-          <label className="flex items-center justify-between gap-4 text-sm font-medium">
++          <label className="label flex flex-wrap items-center justify-between gap-2">
+             Week starts on
+-            <select className="field !w-40" value={data.weekStart} onChange={(e) => update({ weekStart: e.target.value === '0' ? 0 : 1 })}>
++            <select className="slot !w-44" value={data.weekStart} onChange={(e) => update({ weekStart: e.target.value === '0' ? 0 : 1 })}>
+               <option value={1}>Monday</option>
+               <option value={0}>Sunday</option>
+             </select>
+@@ -127,14 +127,14 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+       </section>
+ 
+       <section>
+-        <h2 className="mb-2 font-semibold">Your data</h2>
+-        <div className="card p-4">
+-          <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
++        <h2 className="label mb-2">Your data</h2>
++        <div className="panel py-3">
++          <p className="label mb-3">
+             Everything is saved in this browser only. Export a backup to keep a copy or move it.
+           </p>
+           <div className="flex flex-wrap gap-2">
+             <button type="button" className={secondary} onClick={exportData}>Export</button>
+-            <label className={`${secondary} focus-within:outline-2 focus-within:outline-indigo-500`}>
++            <label className={`${secondary} focus-within:outline-3 focus-within:outline-white`}>
+               Import
+               <input type="file" accept="application/json,.json" className="sr-only" onChange={importData} />
+             </label>
+@@ -152,7 +152,7 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+             </button>
+             <button
+               type="button"
+-              className="btn text-rose-600 dark:text-rose-400"
++              className="key key-outline"
+               onClick={() => {
+                 if (!window.confirm('Delete all habits and history? This cannot be undone.')) return
+                 update({ habits: [], done: {} })
+@@ -163,7 +163,7 @@ export default function Settings({ store, today }: { store: Store; today: DateKe
+               Clear all
+             </button>
+           </div>
+-          <p role="status" className="mt-3 text-sm empty:mt-0">{message}</p>
++          <p role="status" className="label mt-3 !text-[var(--yellow)] empty:mt-0">{message}</p>
+         </div>
+       </section>
+     </>
+diff --git a/src/screens/Today.tsx b/src/screens/Today.tsx
+index dada384..d0744aa 100644
+--- a/src/screens/Today.tsx
++++ b/src/screens/Today.tsx
+@@ -1,6 +1,7 @@
++import type { CSSProperties } from 'react'
+ import { Header } from '../components/Header'
+ import { Icon } from '../components/Icon'
+-import { FILL, TINT } from '../lib/colors'
++import { STRIPE } from '../lib/colors'
+ import { format } from '../lib/date'
+ import { isDone, isScheduled, streak } from '../lib/habits'
+ import type { DateKey } from '../types'
+@@ -20,26 +21,26 @@ export default function Today({ store, today }: { store: Store; today: DateKey }
+       />
+ 
+       {habits.length === 0 ? (
+-        <div className="card p-8 text-center">
++        <div className="panel py-8 text-center">
+           <p className="text-4xl">🌤️</p>
+-          <p className="mt-3 font-semibold">{data.habits.length ? 'Nothing scheduled today' : 'No habits yet'}</p>
+-          <a href="#/settings" className="mt-1 inline-block text-sm text-indigo-600 dark:text-indigo-300">
++          <p className="flap mx-auto mt-3">{data.habits.length ? 'Nothing scheduled today' : 'No habits yet'}</p>
++          <a href="#/settings" className="link mt-4 inline-block">
+             Manage your habits
+           </a>
+         </div>
+       ) : (
+         <>
+-          <section className="mb-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 p-5 text-white shadow-lg shadow-indigo-500/20">
+-            <div className="flex items-end justify-between">
+-              <div>
+-                <p className="text-sm text-indigo-100">
++          <section className="mb-4">
++            <div className="flex flex-wrap items-end gap-3">
++              <div className="min-w-[60%] flex-1">
++                <p className="label mb-1">
+                   {done === habits.length ? 'All done. Nice work!' : 'Keep going'}
+                 </p>
+-                <p className="text-2xl font-semibold">
+-                  {done} of {habits.length} complete
++                <p className="flap">
++                  <span className="yellow">{done}</span> of <span className="yellow">{habits.length}</span> complete
+                 </p>
+               </div>
+-              <p className="text-4xl font-bold tabular-nums">{percent}%</p>
++              <p className="flap yellow !w-auto">{percent}%</p>
+             </div>
+             <div
+               role="progressbar"
+@@ -47,40 +48,37 @@ export default function Today({ store, today }: { store: Store; today: DateKey }
+               aria-valuenow={percent}
+               aria-valuemin={0}
+               aria-valuemax={100}
+-              className="mt-4 h-2 overflow-hidden rounded-full bg-white/25"
++              className="meter"
++              style={{ '--n': habits.length } as CSSProperties}
+             >
+-              <div className="h-full rounded-full bg-white transition-all duration-500" style={{ width: `${percent}%` }} />
++              <div style={{ width: `${percent}%` }} />
+             </div>
+           </section>
+ 
+-          <ul className="space-y-3">
++          <ul className="rows">
+             {habits.map((habit) => {
+               const checked = isDone(data, habit.id, today)
+               const days = streak(data, habit, today)
+               return (
+                 <li key={habit.id}>
+-                  <button
+-                    type="button"
+-                    aria-pressed={checked}
+-                    onClick={() => toggle(habit.id, today)}
+-                    className="card flex w-full cursor-pointer items-center gap-4 p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md"
+-                  >
+-                    <span aria-hidden="true" className={`grid size-12 shrink-0 place-items-center rounded-xl text-2xl ${TINT[habit.color]}`}>
++                  <button type="button" aria-pressed={checked} onClick={() => toggle(habit.id, today)} className="row">
++                    <span aria-hidden="true" className={`badge ${STRIPE[habit.color]}`}>
+                       {habit.emoji}
+                     </span>
+-                    <span className="min-w-0 flex-1">
+-                      <span className={`block truncate font-semibold ${checked ? 'text-slate-400 line-through dark:text-slate-500' : ''}`}>
+-                        {habit.name}
+-                      </span>
+-                      <span className="block text-sm text-slate-500 dark:text-slate-400">
+-                        {days > 0 ? `🔥 ${days}-day streak` : 'Start a streak today'}
++                    <span className="row-text">
++                      <span className={`flap ${checked ? 'flap-spent' : ''}`}>{habit.name}</span>
++                      <span className={`flap flap-small flap-dim ${checked ? 'flap-spent' : ''}`}>
++                        {days > 0 ? (
++                          <>
++                            <span className="glyph-pair">🔥 </span>
++                            {days}-day streak
++                          </>
++                        ) : (
++                          'Start a streak today'
++                        )}
+                       </span>
+                     </span>
+-                    <span
+-                      className={`grid size-8 shrink-0 place-items-center rounded-full border-2 transition ${
+-                        checked ? `${FILL[habit.color]} text-white` : 'border-slate-300 text-transparent dark:border-slate-600'
+-                      }`}
+-                    >
++                    <span className="status">
+                       <Icon name="check" />
+                     </span>
+                   </button>
+diff --git a/src/screens/Week.tsx b/src/screens/Week.tsx
+index 49dc0a7..d611367 100644
+--- a/src/screens/Week.tsx
++++ b/src/screens/Week.tsx
+@@ -1,7 +1,7 @@
+ import { useState } from 'react'
+ import { Header } from '../components/Header'
+ import { Icon } from '../components/Icon'
+-import { FILL } from '../lib/colors'
++import { STRIPE } from '../lib/colors'
+ import { addDays, format, weekOf } from '../lib/date'
+ import { isDone, isScheduled, progress } from '../lib/habits'
+ import type { DateKey } from '../types'
+@@ -16,7 +16,7 @@ export default function Week({ store, today }: { store: Store; today: DateKey })
+   const past = days.filter((d) => d <= today)
+   const total = progress(data, data.habits, past)
+ 
+-  const nav = 'btn card grid place-items-center !p-2'
++  const nav = 'key !w-11 !px-0'
+ 
+   return (
+     <>
+@@ -25,7 +25,7 @@ export default function Week({ store, today }: { store: Store; today: DateKey })
+         title={offset === 0 ? 'This week' : offset === -1 ? 'Last week' : `${-offset} weeks ago`}
+       />
+ 
+-      <div className="mb-4 flex items-center gap-2">
++      <div className="mb-4 flex flex-wrap items-center gap-2">
+         <button type="button" className={nav} aria-label="Previous week" onClick={() => setOffset(offset - 1)}>
+           <Icon name="left" />
+         </button>
+@@ -33,40 +33,42 @@ export default function Week({ store, today }: { store: Store; today: DateKey })
+           <Icon name="right" />
+         </button>
+         {offset !== 0 && (
+-          <button type="button" className="btn text-indigo-600 dark:text-indigo-300" onClick={() => setOffset(0)}>
++          <button type="button" className="key key-outline" onClick={() => setOffset(0)}>
+             This week
+           </button>
+         )}
+-        <p className="ml-auto text-sm text-slate-500 dark:text-slate-400">
+-          <span className="text-lg font-bold text-slate-900 dark:text-white">{total.percent}%</span> completed
++        <p className="label ml-auto flex items-center gap-2">
++          <span className="flap yellow !w-auto">{total.percent}%</span> completed
+         </p>
+       </div>
+ 
+       {data.habits.length === 0 ? (
+-        <p className="card p-8 text-center">
+-          No habits yet. <a href="#/settings" className="text-indigo-600 dark:text-indigo-300">Add one</a>
++        <p className="label panel py-8 text-center">
++          No habits yet. <a href="#/settings" className="link">Add one</a>
+         </p>
+       ) : (
+-        <ul className="space-y-3">
++        <ul className="rows">
+           {data.habits.map((habit) => {
+             const stats = progress(data, [habit], past)
+             return (
+-              <li key={habit.id} className="card p-4">
+-                <div className="mb-3 flex items-center gap-2">
+-                  <span aria-hidden="true">{habit.emoji}</span>
+-                  <h2 className="min-w-0 flex-1 truncate font-semibold">{habit.name}</h2>
+-                  <span className="text-sm text-slate-500 tabular-nums dark:text-slate-400">
++              <li key={habit.id}>
++                <div className="mb-2 flex items-start gap-2">
++                  <span aria-hidden="true" className={`badge ${STRIPE[habit.color]}`}>{habit.emoji}</span>
++                  <h2 className="min-w-0 flex-1">
++                    <span className="flap">{habit.name}</span>
++                  </h2>
++                  <span className="flap yellow !w-auto shrink-0">
+                     {stats.done}/{stats.total}
+                   </span>
+                 </div>
+-                <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
++                <div className="grid grid-cols-7 gap-[2px] sm:gap-2">
+                   {days.map((day) => {
+                     const checked = isDone(data, habit.id, day)
+                     const off = !isScheduled(habit, day)
+                     const future = day > today
+                     return (
+-                      <div key={day} className="flex flex-col items-center gap-1">
+-                        <span className={`text-xs ${day === today ? 'font-bold text-indigo-600 dark:text-indigo-300' : 'text-slate-400'}`}>
++                      <div key={day} className="flex min-w-0 flex-col items-center gap-1">
++                        <span className={`label ${day === today ? '!text-[var(--yellow)]' : ''}`}>
+                           {format(day, { weekday: 'short' })}
+                         </span>
+                         <button
+@@ -75,15 +77,8 @@ export default function Week({ store, today }: { store: Store; today: DateKey })
+                           aria-label={`${habit.name}, ${format(day, { weekday: 'long', month: 'long', day: 'numeric' })}${off ? ', not scheduled' : ''}`}
+                           disabled={future || (off && !checked)}
+                           onClick={() => toggle(habit.id, day)}
+-                          className={`aspect-square w-full max-w-11 cursor-pointer rounded-xl border-2 text-sm font-medium tabular-nums transition disabled:cursor-default ${
+-                            checked
+-                              ? `${FILL[habit.color]} text-white`
+-                              : off
+-                                ? 'border-transparent text-slate-300 dark:text-slate-700'
+-                                : future
+-                                  ? 'border-dashed border-slate-200 text-slate-400 dark:border-slate-700'
+-                                  : 'border-slate-200 text-slate-500 hover:border-slate-400 dark:border-slate-700 dark:text-slate-400'
+-                          }`}
++                          className="day"
++                          data-state={checked ? 'done' : off ? 'off' : future ? 'future' : 'open'}
+                         >
+                           {format(day, { day: 'numeric' })}
+                         </button>

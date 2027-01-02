@@ -52,11 +52,18 @@ https://raw.githubusercontent.com/vanthienha199/one-app-100-looks/main/looks/<na
 into this project as DESIGN.md. If a DESIGN.md is already there, ask me first.
 Read the whole file, then restyle this app with it. Change how it looks, not what it does.
 Keep every word and number visible, also on a phone. Add no words, no numbers and no scripts.
+Then open it in a browser at 390 and 1200 pixels, press a few things and fix what looks wrong.
 ```
 
-这段英文的意思是：先读一份外观清单，挑出最适合这个应用的三个，每个用一行介绍，并附上它的页面地址；在我选定之前什么都不要改。然后把选定外观的 DESIGN.md 下载到项目里，如果已经有一份，先问我。通读整个文件，再照着它重做应用的样式。只改外观，不改功能；每一个文字和数字都要看得见，在手机上也一样；不添加文字、数字或脚本。想让它用中文回答，可以在末尾加一句“请用中文回答。”
+这段英文的意思是：先读一份外观清单，挑出最适合这个应用的三个，每个用一行介绍，并附上它的页面地址；在我选定之前什么都不要改。然后把选定外观的 DESIGN.md 下载到项目里，如果已经有一份，先问我。通读整个文件，再照着它重做应用的样式。只改外观，不改功能；每一个文字和数字都要看得见，在手机上也一样；不添加文字、数字或脚本。最后在浏览器里用 390 和 1200 像素的宽度打开它，按几个地方，把看起来不对的修好。想让它用中文回答，可以在末尾加一句“请用中文回答。”
 
-2027 年 1 月 1 日，这段提示词在 Claude Code 里用三个页面试了五次。五次的结果里，文字一个没少也一个没多，脚本没有改动，手机宽度下也没有横向滚动。其中两次有小毛病：一次是标题“Ticket”在单词中间断开了，另一次是有一行字碰到了深色的横条。提示词本身没有检查步骤，所以请自己看一眼结果，在手机上也看一看。
+2027 年 1 月 1 日，这段提示词在还没有最后一行的时候，在 Claude Code 里用三个页面试了五次。五次的结果里，文字一个没少也一个没多，脚本没有改动，手机宽度下也没有横向滚动。其中两次有小毛病：一次是标题“Ticket”在单词中间断开了，另一次是有一行字碰到了深色的横条。最后一行就是因此加上的。
+
+外观页面上的按钮会复制一段较短的提示词，最后一行是一样的。**如果智能体问能不能打开浏览器，请同意。**这段较短的提示词一共试了 13 次：有五次智能体能看到自己做的页面，这五个页面都没有这样的毛病；另外八次它打不开浏览器，其中两个页面有一眼就能看出的毛病。所以请自己也看一眼结果，在手机上也看一看。
+
+[![同一个 React 应用的四个版本：原来的样子、果酱罐、车站翻页显示牌和金星表](examples/habit-tracker/habit-tracker.jpg)](examples/habit-tracker)
+
+图片是这个 React 应用在其中三次运行之前和之后的样子。[四个版本都可以直接使用，也可以看改了什么](examples/habit-tracker)（英文）。
 
 ## 作为 skill 安装
 
