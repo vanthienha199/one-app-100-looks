@@ -6,7 +6,7 @@ The MIT licence of this repository does not cover the HTML pages in this folder,
 
 `before.html` is the file `examples/dashboard.html` of [heydamir/unslop](https://github.com/heydamir/unslop), commit `86c7e48a902b3ebab404a79489efdf16ae068773`, by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)). It is licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). It is unchanged.
 
-`unslopped.html` and the four files named `index.html`, in `woodblock/`, `ferry-timetable/`, `blueprint/` and `split-flap/`, are adapted from it. The comment at the top of each file says what was changed. The two pictures show all six pages, made smaller and with labels. The adapted pages and the pictures are under the same licence, CC BY 4.0. If you use them, credit Damir Sokolovsky and link to his repository. A link to this one is welcome too.
+`unslopped.html` and the four files named `index.html`, in `woodblock/`, `ferry-timetable/`, `blueprint/` and `split-flap/`, are adapted from it. The comment at the top of each file says what was changed. The two pictures show all six pages, made smaller and with labels. The adapted pages and the pictures are under the same licence, CC BY 4.0. If you use them, credit Damir Sokolovsky and link to the unslop repository. A link to this one is welcome too.
 
 Damir Sokolovsky had no part in this test and has not endorsed it.
 

@@ -1,31 +1,58 @@
-# one-app-100-looks: 100 DESIGN.md looks for coding agents
+# one-app-100-looks: 100 looks for coding agents, each one a DESIGN.md
 
 **Your app is clean, but does it look like every other one? Pick one of 100 looks yourself, and your coding agent restyles your app with it.**
 
+English | [简体中文](README.zh-CN.md) | [See all 100 looks](https://vanthienha199.github.io/one-app-100-looks/) | [Try it without installing anything](#try-it-without-installing-anything)
+
 <p>
-<picture>
+<a href="https://github.com/vanthienha199/one-app-100-looks/tree/main/examples/dashboard"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/dashboard-steps.png">
   <img src="assets/dashboard.webp" alt="One dashboard, six pages in a loop. Before: purple gradients and emoji. Step 1, cleaned with unslop: a dark page with till receipts as bars. Step 2, four looks: a woodblock print, a ferry timetable, a blueprint and a split-flap board.">
-</picture>
+</picture></a>
 </p>
+
+**100 looks for your app. Each one is a DESIGN.md that a coding agent can follow.** Every look starts from a real object or an old screen, such as a ferry timetable, a seed packet or a teletext page. One small to-do app is drawn in all of them, and you can [see them on one page](https://vanthienha199.github.io/one-app-100-looks/). The file is in [Google's DESIGN.md format](https://github.com/google-labs-code/design.md): colours, type, spacing and components as data, then the rules in plain words.
+
+The picture above shows one dashboard that gets a new look in two steps.
 
 **Step 1 is [unslop](https://github.com/heydamir/unslop), another project by another author, Damir Sokolovsky.** If your page looks AI-made, use it first. It cleans the page up and finds one idea for it: here the seven days became till receipts.
 
-**Step 2 is this repository, and it is optional.** It is for you if you want to choose the look yourself. A look brings its own colours and fonts.
+**Step 2 is this repository, and it is optional.** It is for you if you want to choose the look yourself. A look brings its own colours and fonts. This was the request, and for the other three looks only the name changed:
 
-<sub>One test on January 1, 2027, on unslop's own example dashboard. Coding agents (Claude Code with the Opus model) made the five new pages, one run for each page, and repaired them after a look at the pictures. Two judges, AI agents and not people, compared each look with the unslopped page. They were not told which was which, but a folder name could give it away. In all four pairs both picked the look as the page they would recognise again tomorrow. As the page to read their numbers on every day, both picked the unslopped page in three pairs and the look in one, the ferry timetable. The pages, the requests, the checks, all answers and the limits of this test are in [examples/dashboard](examples/dashboard).</sub>
+> This dashboard is clean now, but it has no character. Restyle it with the woodblock look.
 
-**100 looks for your app. Each one is a DESIGN.md that a coding agent can follow.** One small to-do app is drawn 100 ways. Every look starts from a real everyday object, such as a ferry timetable, a seed packet or a card catalogue.
+Five things were checked on all four pages:
 
-![The same to-do app changes its look again and again: a ticket roll, an airmail envelope, an almanac page, a bakery box and 96 more](assets/looks.webp)
+1. Contrast: text has at least 4.5 to 1, large text 3 to 1.
+2. Size: every button, link and field is at least 24 by 24 pixels.
+3. Phone: at 390 pixels nothing scrolls sideways.
+4. Keyboard: the Tab key shows a ring on every control.
+5. Same page: all 58 words and numbers are there, none is new, and the script is unchanged.
 
-The film, 25 seconds:
-
-https://github.com/user-attachments/assets/0e02d1d1-515b-4486-be28-f727dc832cc6
+<sub>One exception: on the phone, a few pixels of wood grain have 4.4 to 1. Agents made the pages (Claude Code, Opus model) from a longer brief and repaired them after a look at the pictures. Two AI judges would recognise every look again, but for reading numbers each day they preferred the page without a look in three of four pairs. All of it is in [examples/dashboard](examples/dashboard).</sub>
 
 If this is useful to you, a star helps other people find it.
 
-## Give your app one of these looks
+## Try it without installing anything
+
+Open your coding agent in the folder of your app and paste this. It names three looks that fit and changes nothing until you choose one. The button in the corner of the box copies all of it.
+
+```text
+Read https://raw.githubusercontent.com/vanthienha199/one-app-100-looks/main/plugins/100-looks/skills/100-looks/INDEX.md,
+a list of looks for apps.
+Pick the three that fit this app best and show me each in one line,
+with the address of its page: https://vanthienha199.github.io/one-app-100-looks/looks/<name>/.
+Change nothing until I choose one.
+Then download
+https://raw.githubusercontent.com/vanthienha199/one-app-100-looks/main/looks/<name>/DESIGN.md
+into this project as DESIGN.md. If a DESIGN.md is already there, ask me first.
+Read the whole file, then restyle this app with it. Change how it looks, not what it does.
+Keep every word and number visible, also on a phone. Add no words, no numbers and no scripts.
+```
+
+On January 1, 2027 this text was tried five times in Claude Code, on three pages. In all five results every word was kept, none was added, the script was unchanged, and nothing scrolled sideways on a phone. Two of them had a small fault: in one the heading "Ticket" broke inside the word, and in the other a line of writing touched a dark bar. The prompt has no check step, so look at the result yourself, also on a phone.
+
+## Install it as a skill
 
 In Claude Code:
 
@@ -36,76 +63,45 @@ For other coding agents that read skills:
 
     npx skills add vanthienha199/one-app-100-looks
 
-Then ask in your own words, for example "restyle this page with the seed-packet look" or "this app looks generic, give it a look that fits a bakery". The skill names three looks that fit, or chooses one if you tell it to. Then it puts the `DESIGN.md` of that look into your project and styles the UI from it.
+Then ask in your own words, for example "restyle this page with the seed-packet look" or "this app looks generic, give it a look that fits a bakery". The skill also checks the five points above and repairs what fails, for at most three rounds.
 
-![Before and after: a plain HTML page with bakery orders, and the same page as a cake box tied with red and white twine](assets/skill-demo.png)
+[![Before and after: a plain HTML page with bakery orders, and the same page as a cake box tied with red and white twine](assets/skill-demo.png)](examples/bakery)
 
-<sub>One real run on December 26, 2026, with Claude Code and the Sonnet model. The request was the sentence in the picture and did not name the skill. The agent named three looks, the answer was "The first one.", and 70 seconds after the request the page was done. Both pages, the look file and the agent's own report are in [examples/bakery](examples/bakery).</sub>
+On January 1, 2027 the skill was tried three times on one page, the repair jobs of a bicycle shop:
 
-The looks are not copies of company websites. Each one is original and starts from an object. They were drawn with coding agents, then checked by the script below and by eye.
+- twice in Claude Code 2.1.358 with the model claude-sonnet-5-6, for the looks luggage-tag and carbon-copy
+- once in Codex 0.160.1 with the model gpt-6.1-terra, for the look time-card
 
-Without a skill, copy one file and ask your agent to follow it:
+All three pages passed the five points, measured in a browser after each run. Three runs before them, with earlier drafts of the skill, had failed. What went wrong is written down in [examples/bike-shop](examples/bike-shop). Other agents were not tried. The picture above is an older run: [examples/bakery](examples/bakery).
 
-    cp looks/seed-packet/DESIGN.md /path/to/your-project/DESIGN.md
+## See all 100 looks
 
-The file uses [Google's DESIGN.md format](https://github.com/google-labs-code/design.md): colours, type, spacing and components as data, then the rules in plain words. `look.css` is written for the markup in `app.html`, so it is a reference for other projects rather than a drop-in theme.
+[Open the live wall](https://vanthienha199.github.io/one-app-100-looks/) and click a tile. You see the look at full size, with its name, a button that copies the prompt for your agent, and its DESIGN.md. The picture leads there too.
 
-## See all 100
+[![All 100 looks of the to-do app, each shown as a small screenshot with its name](assets/wall.jpg)](https://vanthienha199.github.io/one-app-100-looks/)
 
-[Open the live wall](https://vanthienha199.github.io/one-app-100-looks/) and click a tile to use that look.
+The same app in motion:
 
-![All 100 looks of the to-do app, each shown as a small screenshot with its name](assets/wall.jpg)
+[![The same to-do app changes its look again and again: a ticket roll, an airmail envelope, an almanac page, a bakery box and more](assets/looks.webp)](https://vanthienha199.github.io/one-app-100-looks/)
 
-## Try a look in the browser
+The film has 25 seconds. The robot is only the opening title. After it the to-do app changes its look, and then one request restyles a page with bakery orders.
 
-Run this in the repository folder. It needs Python 3 and nothing else.
+https://github.com/user-attachments/assets/0e02d1d1-515b-4486-be28-f727dc832cc6
 
-    python3 -m http.server 8000 --bind 127.0.0.1
+## Questions
 
-Then open http://localhost:8000/app.html?look=seed-packet
+**Were the looks tested, or are they random?** They are not random, and they were not tested on users. Each one starts from a real object or an old screen and has to change layout, type and spacing. Coding agents drew them on the same app. A script opens each look at two sizes and fails it for sideways scroll, hidden text or small controls. Contrast and focus rings on the page were checked by eye. None is a copy of a company website.
 
-Change the name after `look=` to any folder name in `looks/`. To see all of them live on one page, open http://localhost:8000/wall.html and click a tile.
-
-Without `look=` the page loads `looks/plain`, the baseline: browser defaults with controls large enough to press. It is not counted among the 100. Many looks load fonts from Google Fonts, so offline they use fallback fonts.
-
-## How a look is made
-
-`app.html` never changes. A look is one folder:
-
-    looks/<name>/look.css     the whole look, CSS only
-    looks/<name>/DESIGN.md    the same look described for a coding agent
-
-The rules are in [CONTRACT.md](CONTRACT.md). The plugin is the folder `plugins/100-looks/`, and that folder is all an install copies: Markdown files, a few pictures and no script. Its skill in `plugins/100-looks/skills/100-looks/` holds a copy of every `DESIGN.md` and a list of them. `node scripts/skill.mjs` writes it from `looks/`.
+**Does this replace a designer?** No. It takes a plain page to a decent starting point. What fits a brand is still a designer's call.
 
 ## Add a look
 
-1. Pick a real object that is not in `looks/` yet.
-2. Read [CONTRACT.md](CONTRACT.md), `app.html` and one finished look.
-3. Write `looks/<your-name>/look.css` and `looks/<your-name>/DESIGN.md`. Names use lower case letters, digits and hyphens.
-4. Check it, then look at the two pictures it writes to `shots/`.
-
-        npm ci
-        node scripts/shot.mjs <your-name>
-        npx design.md lint looks/<your-name>/DESIGN.md
-        node scripts/skill.mjs
-
-To redraw the wall picture and `wall.html`, run `npm test` first and then `node scripts/wall.mjs assets/wall.jpg`. The count 100 is written by hand in this README, in the files of `plugins/100-looks/` and in `.claude-plugin/marketplace.json`. With a new look, change it in those places, or `npm test` stops and says so.
-
-## How the check works
+Pick a real object that is not in `looks/` yet, read [CONTRACT.md](CONTRACT.md) and write two files: `looks/<name>/look.css` and `looks/<name>/DESIGN.md`. Two lines do the rest. They need Node and Google Chrome:
 
     npm ci
-    npm test
+    npm run look -- <name>
 
-It needs Node and Google Chrome (or Playwright's headless shell on macOS). Set `CHROME=/path/to/chrome` to choose a browser. GitHub Actions runs the same two commands on every push.
-
-First it compares `plugins/100-looks/skills/100-looks/` with `looks/` and fails if they differ. Then, for every look, the check:
-
-- requires both `look.css` and `DESIGN.md`
-- opens the app at 1200x900 and at 390x844, and saves a screenshot of each
-- fails on sideways scroll of more than 1 px, on task text that is not visible, or on a checkbox or button smaller than 24x24 px (the task checkboxes, the delete buttons, Add, the filters and Clear done)
-- lints `DESIGN.md` and fails on lint errors; lint warnings are printed but do not fail
-
-It does not check contrast on the rendered page, focus rings, reduced motion, or whether a look resembles another one. Those rules in CONTRACT.md are checked by eye.
+The second line checks the look and says in plain words what is wrong. When nothing is, it writes the page of the look, the wall with its picture and the copy in the skill, counts the looks, and changes the number in the README files, the docs and the skill. The method behind a look, also for your own app, is in [docs/how-a-look-is-made.md](docs/how-a-look-is-made.md). If you want to show this project to others, [docs/share.md](docs/share.md) has pictures and facts to copy.
 
 ## Licence
 

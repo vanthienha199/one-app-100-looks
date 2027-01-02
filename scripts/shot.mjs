@@ -1,10 +1,6 @@
 // node scripts/shot.mjs seed-packet ferry-timetable   -> shots/<look>.png (1200x900) and shots/<look>-phone.png (390 wide), plus a small report
-import { createServer } from "node:http"; import { readFile, mkdir } from "node:fs/promises"; import { extname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
-const root = fileURLToPath(new URL("..", import.meta.url)); import pw from "playwright-core"; import { launch } from "./browser.mjs";
-const types = { ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
-const srv = createServer(async (q, s) => { try { const f = normalize(decodeURIComponent(new URL(q.url, "http://x").pathname)); const b = await readFile(join(root, f)); s.writeHead(200, { "content-type": types[extname(f)] || "text/plain" }); s.end(b); } catch { s.writeHead(404); s.end(); } }).listen(0);
-await new Promise(r => srv.once("listening", r)); const base = `http://127.0.0.1:${srv.address().port}/app.html?look=`; await mkdir(join(root, "shots"), { recursive: true });
+import { mkdir } from "node:fs/promises"; import { join } from "node:path"; import { launch, serve } from "./browser.mjs"; import { root } from "./shared.mjs";
+const srv = await serve(), base = srv.base + "app.html?look="; await mkdir(join(root, "shots"), { recursive: true });
 const b = await launch(); let bad = 0;
 for (const look of process.argv.slice(2)) {
   for (const [name, w, h] of [["", 1200, 900], ["-phone", 390, 844]]) {

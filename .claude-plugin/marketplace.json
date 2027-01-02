@@ -1,12 +1,12 @@
 {
   "name": "one-app-100-looks",
-  "description": "100 complete looks for an app, each one a DESIGN.md that a coding agent can follow.",
+  "description": "100 looks for an app, each one a DESIGN.md that a coding agent can follow.",
   "owner": { "name": "Ha Le" },
   "plugins": [
     {
       "name": "100-looks",
       "source": "./plugins/100-looks",
-      "description": "100 complete looks for an app. Each look is a DESIGN.md that a coding agent can follow."
+      "description": "100 looks for an app. Each look is a DESIGN.md that a coding agent can follow."
     }
   ]
 }

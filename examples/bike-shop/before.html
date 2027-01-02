@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair jobs</title>
+<style>
+body { font-family: sans-serif; }
+table { border-collapse: collapse; white-space: nowrap; }
+th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+.sort { width: 16px; height: 16px; padding: 0; font-size: 9px; }
+.small { color: #aaa; }
+:focus { outline: none; }
+</style>
+</head>
+<body>
+<h1>Repair jobs</h1>
+<p>In the workshop: <b id="open">5</b>. Ready to collect: <b id="ready">2</b>.</p>
+<form id="take">
+  <label for="bike">Bike</label> <input id="bike" placeholder="green touring bike">
+  <label for="fault">What is wrong</label> <input id="fault" placeholder="back wheel wobbles">
+  <button type="submit">Take in</button>
+</form>
+<p>Sort by promised day <button type="button" class="sort" id="soonest" aria-label="Soonest first">&#9650;</button> <button type="button" class="sort" id="latest" aria-label="Latest first">&#9660;</button></p>
+<table>
+<thead>
+<tr><th>Ready</th><th>Ticket</th><th>Bike</th><th>What is wrong</th><th>Parts</th><th>Stand</th><th>Promised</th><th>Price</th></tr>
+</thead>
+<tbody id="jobs">
+<tr data-day="7"><td><input type="checkbox" aria-label="Ticket 241 is ready"></td><td>241</td><td>Red road bike</td><td>Chain slips in the small gears</td><td>Chain and cassette, in stock</td><td>1</td><td>Thu 7 Jan</td><td>$64.00</td></tr>
+<tr data-day="4"><td><input type="checkbox" aria-label="Ticket 242 is ready" checked></td><td>242</td><td>Child's bike, 20 inch</td><td>Left pedal has come off</td><td>Crank arm, in stock</td><td>-</td><td>Mon 4 Jan</td><td>$22.00</td></tr>
+<tr data-day="6"><td><input type="checkbox" aria-label="Ticket 243 is ready"></td><td>243</td><td>Blue cargo bike</td><td>Front brake rubs after a fall</td><td>Brake disc, arrives on Tuesday</td><td>2</td><td>Wed 6 Jan</td><td>$48.50</td></tr>
+<tr data-day="5"><td><input type="checkbox" aria-label="Ticket 244 is ready"></td><td>244</td><td>Folding bike</td><td>Hinge creaks under load</td><td>None</td><td>3</td><td>Tue 5 Jan</td><td>$18.00</td></tr>
+<tr data-day="5"><td><input type="checkbox" aria-label="Ticket 245 is ready" checked></td><td>245</td><td>Black city bike</td><td>Front light stays dark</td><td>Cable, in stock</td><td>-</td><td>Tue 5 Jan</td><td>$26.00</td></tr>
+<tr data-day="9"><td><input type="checkbox" aria-label="Ticket 246 is ready"></td><td>246</td><td>Tandem</td><td>Three broken spokes, back wheel</td><td>Spokes, arrive on Friday</td><td>4</td><td>Sat 9 Jan</td><td>$57.00</td></tr>
+<tr data-day="8"><td><input type="checkbox" aria-label="Ticket 247 is ready"></td><td>247</td><td>Grey gravel bike</td><td>Yearly service</td><td>Cables and pads, in stock</td><td>5</td><td>Fri 8 Jan</td><td>$95.00</td></tr>
+</tbody>
+</table>
+<p class="small">Prices include parts. A bike that stays longer than 14 days after the call costs $2.00 a day.</p>
+<script>
+const box = id => document.getElementById(id), jobs = box('jobs');
+const tell = () => { const ready = jobs.querySelectorAll('input:checked').length; box('ready').textContent = ready; box('open').textContent = jobs.rows.length - ready; };
+const sort = way => jobs.append(...[...jobs.rows].sort((a, b) => way * (a.dataset.day - b.dataset.day)));
+jobs.addEventListener('change', tell);
+box('soonest').addEventListener('click', () => sort(1));
+box('latest').addEventListener('click', () => sort(-1));
+box('take').addEventListener('submit', e => {
+  e.preventDefault();
+  const bike = box('bike').value.trim(), fault = box('fault').value.trim();
+  if (!bike || !fault) return;
+  const ticket = Math.max(...[...jobs.rows].map(r => +r.cells[1].textContent)) + 1, row = jobs.insertRow();
+  row.dataset.day = 99;
+  row.insertCell().innerHTML = `<input type="checkbox" aria-label="Ticket ${ticket} is ready">`;
+  for (const text of [ticket, bike, fault, 'To be checked', '-', 'To be agreed', 'To be agreed']) row.insertCell().textContent = text;
+  e.target.reset(); tell();
+});
+</script>
+</body>
+</html>

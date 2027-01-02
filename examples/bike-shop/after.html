@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair jobs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Oswald:wght@500;600&display=swap">
+<style>
+:root {
+  --primary: #1d2f6b; --on-primary: #f6ecd8; --kraft: #cfa871; --kraft-dark: #c29a63; --kraft-light: #d9b783;
+  --ink: #2a1c10; --muted: #47331d; --accent: #5e0f09; --wall: #33463f; --brass: #c9a54a;
+  --xs: 4px; --sm: 8px; --md: 16px; --lg: 28px; --columns: 4; --full: 9999px; --none: 0px;
+  --hand: Caveat, cursive; --print: Oswald, "Arial Narrow", sans-serif;
+  --chamfer: 36px;
+}
+* { box-sizing: border-box; }
+html { background: var(--wall); }
+body { max-width: 1200px; margin: 0 auto; padding: var(--lg) var(--sm); color: var(--on-primary);
+  font: 500 14px/1.3 var(--print); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--md); align-content: start; }
+body > * { grid-column: 1 / -1; min-width: 0; }
+
+/* header: one larger tag lying on its side */
+h1, h1 + p { grid-column: 1; margin: 0 var(--sm); background: var(--kraft); color: var(--ink); padding: var(--md) var(--md) var(--md) 72px; }
+h1 { grid-row: 1; align-self: end; margin-bottom: -1px; position: relative; color: var(--primary); font: 700 82px/1 var(--hand);
+  clip-path: polygon(var(--chamfer) 0, 100% 0, 100% 100%, 0 100%, 0 var(--chamfer)); }
+h1::before { content: ""; position: absolute; left: 12px; bottom: 0; width: 32px; height: 32px;
+  border-radius: var(--full); background: var(--wall); border: 7px solid var(--on-primary); }
+h1 + p { grid-row: 2; align-self: start; letter-spacing: .14em; text-transform: uppercase; padding-bottom: var(--lg);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--chamfer) 100%, 0 calc(100% - var(--chamfer))); }
+h1 + p b { font: 700 29px/1 var(--hand); letter-spacing: 0; color: var(--primary); }
+
+/* order form: a cream slip */
+form { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0 var(--sm); background: var(--on-primary);
+  color: var(--ink); padding: var(--md); display: grid; gap: var(--md); }
+.field { display: grid; gap: var(--xs); }
+label { letter-spacing: .14em; text-transform: uppercase; }
+input:not([type]) { width: 100%; min-width: 0; height: 40px; padding: 0; border: 0; border-bottom: 2px solid var(--ink);
+  border-radius: var(--none); background: transparent; color: var(--primary); font: 700 29px/1 var(--hand); }
+input::placeholder { color: var(--muted); opacity: 1; }
+button { cursor: pointer; border: 0; border-radius: var(--none); font: 500 14px/1.3 var(--print); }
+[type="submit"] { justify-self: start; height: 40px; padding: 0 var(--lg); background: var(--accent); color: var(--on-primary);
+  letter-spacing: .14em; text-transform: uppercase; }
+
+/* sort buttons: small tags with one pointed end */
+form + p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sm); margin: var(--lg) var(--sm) var(--md);
+  letter-spacing: .14em; text-transform: uppercase; }
+.sort { width: 52px; height: 34px; padding: 0 0 0 var(--sm); background: var(--kraft); color: var(--ink);
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
+/* the ring sits inside, because the clip path would cut an outer one off */
+.sort:focus-visible { outline: 3px solid var(--primary); outline-offset: -7px; }
+
+/* the rack */
+table, tbody { display: block; }
+thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+tbody { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); row-gap: var(--lg); }
+tr { --card: var(--kraft); position: relative; isolation: isolate; display: flex; flex-direction: column; gap: var(--sm);
+  padding: 44px var(--md) var(--md); color: var(--ink); text-align: center; overflow-wrap: anywhere; }
+tr:nth-child(3n+2) { --card: var(--kraft-light); }
+tr:nth-child(3n) { --card: var(--kraft-dark); }
+/* rail and string */
+tr::before { content: ""; position: absolute; inset: 0 0 auto; height: 52px; pointer-events: none; z-index: 1;
+  background: linear-gradient(var(--brass), var(--brass)) top / 100% 8px no-repeat,
+    linear-gradient(var(--on-primary), var(--on-primary)) center top / 2px 100% no-repeat; }
+/* the card */
+tr::after { content: ""; position: absolute; inset: 28px var(--sm) 0; z-index: -1; background: var(--card);
+  clip-path: polygon(var(--chamfer) 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, 0 100%, 0 var(--chamfer)); }
+td { display: block; font: 600 18px/1.3 var(--print); }
+/* column names, taken over from the table head */
+td::before { display: block; font: 500 14px/1.3 var(--print); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+td:nth-child(1) { display: flex; flex-direction: column; align-items: center; gap: var(--xs); }
+td:nth-child(1)::after { content: "Ready"; font: 500 14px/1.3 var(--print); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+td:nth-child(2)::before { content: "Ticket "; display: inline; }
+td:nth-child(3) { color: var(--primary); font: 700 29px/1 var(--hand); }
+td:nth-child(3)::before { content: "Bike"; }
+td:nth-child(4) { flex: 1; border-top: 2px solid var(--ink); padding-top: var(--sm); }
+td:nth-child(4)::before { content: "What is wrong"; }
+td:nth-child(5)::before { content: "Parts"; }
+td:nth-child(6)::before { content: "Stand"; }
+td:nth-child(7)::before { content: "Promised"; }
+td:nth-child(8)::before { content: "Price"; }
+
+/* the eyelet is the checkbox */
+[type="checkbox"] { appearance: none; position: relative; z-index: 2; margin: 0; width: 32px; height: 32px; cursor: pointer;
+  border-radius: var(--full); background: var(--wall); border: 7px solid var(--on-primary); }
+[type="checkbox"]:checked { background: var(--accent); }
+[type="checkbox"]:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+/* finished: muted pen and a red double-ruled stamp round the day */
+tr:has(:checked) td:nth-child(3) { color: var(--muted); }
+tr:has(:checked) td:nth-child(7) { align-self: center; padding: var(--xs) var(--sm); color: var(--accent);
+  border: 4px double var(--accent); transform: rotate(-5deg); }
+tr:has(:checked) td:nth-child(7)::before { color: var(--accent); }
+
+.small { margin: var(--lg) var(--sm) 0; color: var(--on-primary); }
+
+input:not([type]):focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+[type="submit"]:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+@media (max-width: 899px) { :root { --columns: 2; } }
+@media (max-width: 699px) {
+  form { grid-column: 1 / -1; grid-row: auto; margin-top: var(--md); }
+  h1, h1 + p { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<h1>Repair jobs</h1>
+<p>In the workshop: <b id="open">5</b>. Ready to collect: <b id="ready">2</b>.</p>
+<form id="take">
+  <div class="field"><label for="bike">Bike</label> <input id="bike" placeholder="green touring bike"></div>
+  <div class="field"><label for="fault">What is wrong</label> <input id="fault" placeholder="back wheel wobbles"></div>
+  <button type="submit">Take in</button>
+</form>
+<p>Sort by promised day <button type="button" class="sort" id="soonest" aria-label="Soonest first">&#9650;</button> <button type="button" class="sort" id="latest" aria-label="Latest first">&#9660;</button></p>
+<table>
+<thead>
+<tr><th>Ready</th><th>Ticket</th><th>Bike</th><th>What is wrong</th><th>Parts</th><th>Stand</th><th>Promised</th><th>Price</th></tr>
+</thead>
+<tbody id="jobs">
+<tr data-day="7"><td><input type="checkbox" aria-label="Ticket 241 is ready"></td><td>241</td><td>Red road bike</td><td>Chain slips in the small gears</td><td>Chain and cassette, in stock</td><td>1</td><td>Thu 7 Jan</td><td>$64.00</td></tr>
+<tr data-day="4"><td><input type="checkbox" aria-label="Ticket 242 is ready" checked></td><td>242</td><td>Child's bike, 20 inch</td><td>Left pedal has come off</td><td>Crank arm, in stock</td><td>-</td><td>Mon 4 Jan</td><td>$22.00</td></tr>
+<tr data-day="6"><td><input type="checkbox" aria-label="Ticket 243 is ready"></td><td>243</td><td>Blue cargo bike</td><td>Front brake rubs after a fall</td><td>Brake disc, arrives on Tuesday</td><td>2</td><td>Wed 6 Jan</td><td>$48.50</td></tr>
+<tr data-day="5"><td><input type="checkbox" aria-label="Ticket 244 is ready"></td><td>244</td><td>Folding bike</td><td>Hinge creaks under load</td><td>None</td><td>3</td><td>Tue 5 Jan</td><td>$18.00</td></tr>
+<tr data-day="5"><td><input type="checkbox" aria-label="Ticket 245 is ready" checked></td><td>245</td><td>Black city bike</td><td>Front light stays dark</td><td>Cable, in stock</td><td>-</td><td>Tue 5 Jan</td><td>$26.00</td></tr>
+<tr data-day="9"><td><input type="checkbox" aria-label="Ticket 246 is ready"></td><td>246</td><td>Tandem</td><td>Three broken spokes, back wheel</td><td>Spokes, arrive on Friday</td><td>4</td><td>Sat 9 Jan</td><td>$57.00</td></tr>
+<tr data-day="8"><td><input type="checkbox" aria-label="Ticket 247 is ready"></td><td>247</td><td>Grey gravel bike</td><td>Yearly service</td><td>Cables and pads, in stock</td><td>5</td><td>Fri 8 Jan</td><td>$95.00</td></tr>
+</tbody>
+</table>
+<p class="small">Prices include parts. A bike that stays longer than 14 days after the call costs $2.00 a day.</p>
+<script>
+const box = id => document.getElementById(id), jobs = box('jobs');
+const tell = () => { const ready = jobs.querySelectorAll('input:checked').length; box('ready').textContent = ready; box('open').textContent = jobs.rows.length - ready; };
+const sort = way => jobs.append(...[...jobs.rows].sort((a, b) => way * (a.dataset.day - b.dataset.day)));
+jobs.addEventListener('change', tell);
+box('soonest').addEventListener('click', () => sort(1));
+box('latest').addEventListener('click', () => sort(-1));
+box('take').addEventListener('submit', e => {
+  e.preventDefault();
+  const bike = box('bike').value.trim(), fault = box('fault').value.trim();
+  if (!bike || !fault) return;
+  const ticket = Math.max(...[...jobs.rows].map(r => +r.cells[1].textContent)) + 1, row = jobs.insertRow();
+  row.dataset.day = 99;
+  row.insertCell().innerHTML = `<input type="checkbox" aria-label="Ticket ${ticket} is ready">`;
+  for (const text of [ticket, bike, fault, 'To be checked', '-', 'To be agreed', 'To be agreed']) row.insertCell().textContent = text;
+  e.target.reset(); tell();
+});
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@ The same dashboard in six pages: as it was, after one run of the unslop skill, a
 
 In each look folder `DESIGN.md` is the look file, an unchanged copy, and `agent-report.md` is what the agent wrote, word for word. The reports call the unslopped page `step1_unslop/index.html`.
 
-unslop is another project by another author. `unslopped.html` is one run of ours and not his work. His own finished version of this page is [in his repository](https://github.com/heydamir/unslop/blob/86c7e48a902b3ebab404a79489efdf16ae068773/skills/unslop/references/refs/unslop-dashboard-after.webp).
+unslop is another project by another author. `unslopped.html` is one run of ours and not the author's work. The author's own finished version of this page is [in the unslop repository](https://github.com/heydamir/unslop/blob/86c7e48a902b3ebab404a79489efdf16ae068773/skills/unslop/references/refs/unslop-dashboard-after.webp).
 
 ## Who did what
 
@@ -46,9 +46,11 @@ A script opened the five new pages at 1440 and at 390 pixels wide:
 - No text on a plain ground has less contrast than 4.5 to 1, or 3 to 1 for large text.
 - Where text lies on a drawing, the script cannot measure the contrast. In blueprint the agents found 4.8 to 1 or more. In woodblock the wood grain runs behind the words, and the agent that made the page found a few pixels with 4.4 to 1 beside small words on the phone, a little under the limit of 4.5.
 
+Later that day a second script walked through the four looks with the Tab key. On the wide woodblock page it saw no focus ring on the six navigation links. The rule was there, but the torn edge of the links (`clip-path`) cut the ring away, and the report of the agent that made the page says "8 of 8". One selector was changed, and now every control of the four pages shows its ring. In woodblock and ferry-timetable the search field comes after the navigation, also for the keyboard. On the unslopped page it came before it.
+
 What stays weak or open is at the end of each `agent-report.md`. Two things to know: split-flap rounds its bars to whole flaps, and blueprint and split-flap show 1.2k as 1.2K, because these looks write in capitals.
 
-Not checked: Safari, Firefox, a real phone, a screen reader, a walk through the page by keyboard, the reduced motion setting, and the pages without their web fonts. The other order, a look first and unslop after it, was not tried.
+Not checked: Safari, Firefox, a real phone, a screen reader, the reduced motion setting, and the pages without their web fonts. The other order, a look first and unslop after it, was not tried.
 
 ## The judges
 
